@@ -24,6 +24,9 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           default_bump: patch
           tag_prefix: v
+          # v7 defaults to conventionalcommits, which reads `chore(deps)!:` (Renovate
+          # majors) as breaking and would bump the app to 1.0.0. Keep the v6 behaviour.
+          commit_analyzer_preset: angular
 
       - name: Create GitHub Release
         uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1
