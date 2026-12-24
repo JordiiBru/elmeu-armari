@@ -147,12 +147,13 @@ export interface Assessment {
    * built on pieces with a colour of their own rather than on black and
    * white, which go with anything and so say nothing. */
   examples: Example[];
-  /** The coloured pieces of those looks (black and white only when there
-   * is nothing else): a preview of the detail, never a piece the detail
-   * does not show. */
-  featured: GarmentWithColors[];
   verdict: Verdict;
 }
+
+/** A top and trousers are enough to read what a colour adds: shoes are
+ * optional here (not in the outfits the app shows), so a wardrobe with no
+ * shoes yet still gets suggestions. */
+const SHOES_OPTIONAL = true;
 
 /** The id the hypothetical piece carries inside the engine. */
 export const CANDIDATE_ID = "__candidate__";
@@ -188,6 +189,9 @@ function hypothetical(category: ShoppingCategory, hex: string): GarmentWithColor
 export interface WardrobeReach {
   pieces: GarmentWithColors[];
   reached: Set<number>;
+  /** The palettes reached by looks that wear shoes: what a new pair is
+   * measured against, since a top and trousers alone reach more. */
+  reachedShod: Set<number>;
   /** Ids of the pieces that ride in every palette (black, white, a grey
    * shoe): they fit any colour, so they say nothing about a match. */
   wild: Set<string>;
@@ -200,13 +204,16 @@ export function wardrobeReach(
   // Clean or dirty does not matter: you are buying for the whole wardrobe.
   const pieces = garments.filter((g) => !EXTRA_CATEGORIES.has(g.category) && g.colors.length > 0);
   const reached = new Set<number>();
+  const reachedShod = new Set<number>();
   for (const g of pieces) {
-    for (const group of allOutfitGroupsForGarment(g, pieces, palettes)) {
-      reached.add(group.palettes[0].palette.id);
+    for (const group of allOutfitGroupsForGarment(g, pieces, palettes, SHOES_OPTIONAL)) {
+      const id = group.palettes[0].palette.id;
+      reached.add(id);
+      if (group.garments.some((x) => x.category === "SHOES")) reachedShod.add(id);
     }
   }
   const wild = new Set(pieces.filter(isWildcardGarment).map((g) => g.id));
-  return { pieces, reached, wild };
+  return { pieces, reached, reachedShod, wild };
 }
 
 /** Same piece again: one of its colours has the same Sanzo name, or sits
@@ -221,8 +228,10 @@ function isDuplicate(hex: string, anchor: string | null, garment: GarmentWithCol
 }
 
 function verdictFor(a: Omit<Assessment, "verdict">): Verdict {
-  if (a.examples.length === 0) return "none";
+  // A colour already owned is a duplicate even when no outfit reaches it:
+  // "you have it" is the true answer, not "it does not fit".
   if (a.duplicates.length > 0) return "duplicate";
+  if (a.examples.length === 0) return "none";
   if (a.newPalettes.length >= GREAT_NEW_PALETTES) return "great";
   const share = a.partnerPool === 0 ? 0 : a.partners.length / a.partnerPool;
   if (a.newPalettes.length > 0 || share >= GOOD_PARTNER_SHARE) return "good";
@@ -240,7 +249,7 @@ export function assessColour(
 ): Assessment {
   // Uncapped: the ranked list keeps 60 groups, and the palettes only a
   // larger look reaches would fall out of the count.
-  const groups = allOutfitGroupsForGarment(hypothetical(category, hex), reach.pieces, palettes);
+  const groups = allOutfitGroupsForGarment(hypothetical(category, hex), reach.pieces, palettes, SHOES_OPTIONAL);
 
   const paletteUse = new Map<number, { palette: SanzoPalette; n: number }>();
   const partnerUse = new Map<string, { garment: GarmentWithColors; n: number }>();
@@ -254,7 +263,8 @@ export function assessColour(
   }
   const byUse = <T extends { n: number }>(m: Map<unknown, T>) => [...m.values()].sort((a, b) => b.n - a.n);
   const usedPalettes = byUse(paletteUse).map((u) => u.palette);
-  const newPalettes = usedPalettes.filter((p) => !reach.reached.has(p.id));
+  const reached = category === "SHOES" ? reach.reachedShod : reach.reached;
+  const newPalettes = usedPalettes.filter((p) => !reached.has(p.id));
   const fresh = new Set(newPalettes.map((p) => p.id));
 
   // One example per palette, the new ones first, then the looks carried
@@ -286,19 +296,6 @@ export function assessColour(
     if (examples.length === MAX_EXAMPLE_OUTFITS) break;
   }
 
-  const seen = new Set<string>();
-  const inExamples: GarmentWithColors[] = [];
-  for (const ex of examples) {
-    for (const g of ex.group.garments) {
-      if (g.id === CANDIDATE_ID || seen.has(g.id)) continue;
-      seen.add(g.id);
-      inExamples.push(g);
-    }
-  }
-  // Black and white only when the looks have nothing else to show.
-  const coloured = inExamples.filter((g) => !isWild(g));
-  const featured = coloured.length > 0 ? coloured : inExamples;
-
   const name = anchorFor(hex)?.canonical.name ?? null;
   const base = {
     hex,
@@ -314,7 +311,6 @@ export function assessColour(
       .filter((g) => !isWild(g)),
     partnerPool: reach.pieces.filter((g) => g.category !== category && !isWild(g)).length,
     examples,
-    featured,
   };
   return { ...base, verdict: verdictFor(base) };
 }

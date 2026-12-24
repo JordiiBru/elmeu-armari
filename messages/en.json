@@ -399,11 +399,9 @@
       "SHOES": "shoes"
     },
     "owned": "you have {count}",
-    "modeLabel": "Mode",
-    "mode": {
-      "suggest": "suggest",
-      "check": "check a colour"
-    },
+    "yours": "what you own",
+    "needTop": "Add a shirt or a sweater to see what it goes with.",
+    "needPants": "Add a pair of trousers to see what it goes with.",
     "thinking": "thinking…",
     "family": {
       "neutral": "neutral",
@@ -414,13 +412,12 @@
       "red": "red"
     },
     "suggest": {
-      "title": "Colours",
-      "look": "details",
+      "title": "Colours to complete",
       "more": "see more",
       "empty": "No new colour goes with what you own."
     },
     "check": {
-      "title": "Your colour",
+      "title": "One in mind?",
       "pick": "choose a colour",
       "fromPhoto": "from a photo",
       "photoNone": "no colour in the photo",
@@ -435,7 +432,6 @@
     },
     "unusual": "unusual for this piece",
     "outside": "outside the dictionary",
-    "outfits": "outfits",
     "newBadge": "new",
     "candidate": "The new piece"
   },
@@ -676,7 +672,7 @@
       "compra": {
         "title": "what should I buy?",
         "p1": "Before buying, see what the piece would bring.",
-        "p2": "Choose whether you are after trousers, t-shirts, sweaters or shoes. The app tries every colour in the dictionary as if you already owned it and tells you which ones open palettes no outfit of yours can wear today, and how many of your pieces it would go with. The ones you already own are left out, and of colours too alike only one is shown.",
+        "p2": "Choose whether you are after trousers, t-shirts, sweaters or shoes. The app tries every colour in the dictionary as if you already owned it and tells you which ones open palettes no outfit of yours can wear today, and how many of your pieces it would go with. The ones you already own are left out, and of colours too alike only one is shown. Here a top and trousers are enough: shoes are not needed.",
         "p3": "Not every colour works for everything: for trousers and shoes only neutrals, earth tones, muted greens and blues and deep reds are suggested; for t-shirts and sweaters, everything except the loudest.",
         "p4": "If you already have a colour in mind, choose it (or take it from a photo) and we tell you whether it fits, why, and which outfits you would wear it in. Coats and accessories are not here because they take no part in colour matching."
       }

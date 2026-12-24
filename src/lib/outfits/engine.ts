@@ -381,6 +381,7 @@ function enumerateOutfits(
   target: Ctx,
   candidates: Ctx[],
   onOutfit: (ctxs: Ctx[], commonPalettes: Set<number>) => void,
+  shoesOptional = false,
 ) {
   const maxAddOn = Math.min(candidates.length, 4);
   const pick = (start: number, current: Ctx[], commonSets: Set<number>[]) => {
@@ -388,7 +389,7 @@ function enumerateOutfits(
       const common = intersectSets(commonSets);
       if (common.size > 0) {
         const cats = new Set([target.garment.category, ...current.map((c) => c.garment.category)]);
-        if (hasBottom(cats) && hasTop(cats) && hasShoes(cats)) {
+        if (hasBottom(cats) && hasTop(cats) && (shoesOptional || hasShoes(cats))) {
           onOutfit([target, ...current], common);
         }
       }
@@ -586,6 +587,7 @@ function collectGroups(
   targets: Ctx[],
   candidatesOf: (target: Ctx) => Ctx[],
   palettes: SanzoPalette[],
+  shoesOptional = false,
 ): OutfitGroup[] {
   const groupsByKey = new Map<string, OutfitGroup>();
   for (const target of targets) {
@@ -600,7 +602,7 @@ function collectGroups(
         palettes: paletteMatches,
         bestDistance: paletteMatches[0].totalDistance,
       });
-    });
+    }, shoesOptional);
   }
   return Array.from(groupsByKey.values());
 }
@@ -680,6 +682,7 @@ function collectForGarment(
   allGarments: GarmentWithColors[],
   palettes: SanzoPalette[],
   membership: number,
+  shoesOptional = false,
 ): OutfitGroup[] {
   const targetCtx = buildContext(targetGarment, membership);
   if (!targetCtx) return [];
@@ -697,7 +700,7 @@ function collectForGarment(
     if (shared.size === 0) continue;
     candidates.push(ctx);
   }
-  return collectGroups([targetCtx], () => candidates, palettes);
+  return collectGroups([targetCtx], () => candidates, palettes, shoesOptional);
 }
 
 export function generateOutfitGroupsForGarment(
@@ -729,11 +732,15 @@ export function allOutfitGroupsForGarment(
   targetGarment: GarmentWithColors,
   allGarments: GarmentWithColors[],
   palettes: SanzoPalette[],
+  /** Accept a top and trousers with no shoes. Only for `/compra`, which
+   * reads colour reach: a wardrobe without shoes still has colours worth
+   * completing. Every outfit the app shows still needs shoes. */
+  shoesOptional = false,
 ): OutfitGroup[] {
-  const strict = collectForGarment(targetGarment, allGarments, palettes, MEMBERSHIP_THRESHOLD);
+  const strict = collectForGarment(targetGarment, allGarments, palettes, MEMBERSHIP_THRESHOLD, shoesOptional);
   if (strict.length >= LOOSE_FALLBACK_BELOW) return strict;
   const seen = new Set(strict.map(groupKey));
-  const loose = collectForGarment(targetGarment, allGarments, palettes, VOCABULARY_THRESHOLD).filter(
+  const loose = collectForGarment(targetGarment, allGarments, palettes, VOCABULARY_THRESHOLD, shoesOptional).filter(
     (g) => !seen.has(groupKey(g)),
   );
   return [...strict, ...loose];

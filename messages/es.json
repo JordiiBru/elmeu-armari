@@ -399,11 +399,9 @@
       "SHOES": "zapatos"
     },
     "owned": "ya tienes {count}",
-    "modeLabel": "Modo",
-    "mode": {
-      "suggest": "recomiéndame",
-      "check": "comprueba un color"
-    },
+    "yours": "lo que tienes",
+    "needTop": "Añade una camiseta o un jersey para ver con qué combina.",
+    "needPants": "Añade unos pantalones para ver con qué combina.",
     "thinking": "pensando…",
     "family": {
       "neutral": "neutro",
@@ -414,13 +412,12 @@
       "red": "rojo"
     },
     "suggest": {
-      "title": "Colores",
-      "look": "detalle",
+      "title": "Colores para completar",
       "more": "ver más",
       "empty": "Ningún color nuevo combina con lo que tienes."
     },
     "check": {
-      "title": "Tu color",
+      "title": "¿Uno en mente?",
       "pick": "elige un color",
       "fromPhoto": "desde una foto",
       "photoNone": "ningún color en la foto",
@@ -435,7 +432,6 @@
     },
     "unusual": "poco habitual en esta prenda",
     "outside": "fuera del diccionario",
-    "outfits": "outfits",
     "newBadge": "nueva",
     "candidate": "La prenda nueva"
   },
@@ -676,7 +672,7 @@
       "compra": {
         "title": "¿qué me compro?",
         "p1": "Antes de comprar, mira qué te aportaría la prenda.",
-        "p2": "Elige si buscas pantalones, camisetas, jerséis o zapatos. La app prueba cada color del diccionario como si ya lo tuvieras y te dice cuáles abren paletas que hoy ningún outfit tuyo puede vestir, y con cuántas de tus prendas combinaría. Los que ya tienes quedan fuera, y de los que se parecen demasiado entre sí solo sale uno.",
+        "p2": "Elige si buscas pantalones, camisetas, jerséis o zapatos. La app prueba cada color del diccionario como si ya lo tuvieras y te dice cuáles abren paletas que hoy ningún outfit tuyo puede vestir, y con cuántas de tus prendas combinaría. Los que ya tienes quedan fuera, y de los que se parecen demasiado entre sí solo sale uno. Aquí basta con una parte de arriba y unos pantalones: los zapatos no hacen falta.",
         "p3": "No todos los colores valen para todo: en pantalones y zapatos solo se proponen neutros, tierras, verdes y azules apagados y rojos oscuros; en camisetas y jerséis, todo menos los más estridentes.",
         "p4": "Si ya tienes un color en la cabeza, elígelo (o sácalo de una foto) y te decimos si encaja, por qué, y con qué outfits lo llevarías. Abrigos y complementos no están porque no entran en las combinaciones de color."
       }

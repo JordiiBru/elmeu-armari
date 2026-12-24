@@ -181,7 +181,6 @@ describe("assessColour", () => {
     const a = assessColour("PANTS", hexOf("Ecru"), onlyTrousers);
     expect(a.verdict).toBe("none");
     expect(a.examples).toEqual([]);
-    expect(a.featured).toEqual([]);
   });
 
   it("still assesses a colour that is unusual for the category, and flags it", () => {
@@ -190,7 +189,7 @@ describe("assessColour", () => {
   });
 });
 
-describe("the preview of a card", () => {
+describe("the example looks", () => {
   // A coloured wardrobe beside the black and white that fits everything.
   const coloured = [
     ...WARDROBE,
@@ -200,32 +199,9 @@ describe("the preview of a card", () => {
   ];
   const reach = wardrobeReach(coloured);
 
-  it("only features pieces the example looks wear", () => {
-    for (const hex of [hexOf("Ecru"), hexOf("Mars Brown / Tobacco"), hexOf("Dark Tyrian Blue")]) {
-      const a = assessColour("PANTS", hex, reach);
-      const inLooks = new Set(a.examples.flatMap((e) => e.group.garments.map((x) => x.id)));
-      for (const p of a.featured) expect(inLooks.has(p.id)).toBe(true);
-    }
-  });
-
-  it("leaves black and white out when the looks have coloured pieces", () => {
+  it("are built on the coloured pieces, not on black", () => {
     const a = assessColour("PANTS", hexOf("Ecru"), reach);
-    const ids = a.featured.map((p) => p.id);
-    expect(ids).toEqual(expect.arrayContaining(["sweater-navy", "sweater-olive", "tee-teal"]));
-    expect(ids).not.toContain("tee-black");
-    expect(ids).not.toContain("tee-white");
-    expect(ids).not.toContain("sneakers");
-    // The looks themselves are built on the coloured pieces, not on black.
     expect(a.examples.every((e) => !e.group.garments.some((x) => x.id === "tee-black"))).toBe(true);
-  });
-
-  it("falls back to black and white when nothing else goes", () => {
-    const plain = wardrobeReach([
-      g("tee-black", "SHIRT", [BLACK]),
-      g("sneakers", "SHOES", [WHITE]),
-    ]);
-    const a = assessColour("PANTS", hexOf("Ecru"), plain);
-    expect(a.featured.map((p) => p.id).sort()).toEqual(["sneakers", "tee-black"]);
   });
 });
 
@@ -254,5 +230,29 @@ describe("recommendColours", () => {
 
   it("returns nothing, not an error, for an empty wardrobe", () => {
     expect(recommendColours("SHIRT", wardrobeReach([]))).toEqual([]);
+  });
+});
+
+describe("a wardrobe with no shoes", () => {
+  // Shoes are optional in /compra: a top and trousers are enough to read
+  // what a colour adds, so a wardrobe without shoes still gets answers.
+  const reach = wardrobeReach(WARDROBE.filter((x) => x.category !== "SHOES"));
+
+  it("still reaches palettes and recommends trousers and tops", () => {
+    expect(reach.reached.size).toBeGreaterThan(0);
+    expect(recommendColours("PANTS", reach).length).toBeGreaterThan(0);
+    expect(recommendColours("SHIRT", reach).length).toBeGreaterThan(0);
+  });
+
+  it("builds looks of a top and trousers only", () => {
+    const a = assessColour("PANTS", hexOf("Ecru"), reach);
+    expect(a.examples.length).toBeGreaterThan(0);
+    for (const ex of a.examples) {
+      expect(ex.group.garments.some((x) => x.category === "SHOES")).toBe(false);
+    }
+  });
+
+  it("calls a colour already owned a duplicate", () => {
+    expect(assessColour("PANTS", hexOf("Dark Tyrian Blue"), reach).verdict).toBe("duplicate");
   });
 });
