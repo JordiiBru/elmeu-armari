@@ -34,9 +34,13 @@ export function SectionHeader({
       {eyebrow && <Text variant="caption">{eyebrow}</Text>}
       <PageTitleSentinel title={title}>
         {aside ? (
-          <div className="flex items-end gap-2">
-            {heading}
-            <span className="shrink-0">{aside}</span>
+          // Inline, so the aside follows the last line of a wrapped title
+          // instead of the far edge of the row.
+          <div>
+            <Heading level={level} className="inline">
+              {title}
+            </Heading>
+            <span className="ml-2 inline-block align-baseline">{aside}</span>
           </div>
         ) : (
           heading
