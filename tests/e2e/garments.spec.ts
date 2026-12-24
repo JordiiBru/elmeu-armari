@@ -20,54 +20,36 @@ async function selectCustom(page: Page, name: string, optionLabel: string) {
   await page.getByRole("option", { name: optionLabel, exact: true }).click();
 }
 
-/** Fills the garment add/edit form with a minimal valid SHIRT payload. */
+/** Answers the add form's questions in order, by their visible label. */
+async function describePiece(page: Page, ...answers: string[]) {
+  for (const name of answers) {
+    await page.getByRole("button", { name, exact: true }).click();
+  }
+}
+
+/** Fills the garment add form with a minimal valid SHIRT payload. */
 async function fillShirtForm(page: Page) {
-  await selectCustom(page, "category", "Samarreta");
-  await selectCustom(page, "subtype", "Samarreta");
+  await describePiece(page, "Samarretes i camises", "Samarreta", "White");
+  await page.getByRole("button", { name: "més detalls" }).click();
   await selectCustom(page, "texture", "Cotó");
   await selectCustom(page, "pattern", "Llis");
-  // Checkbox.tsx puts the real <input> inside sr-only styling with a
-  // decorative overlay <span> on top of it; clicking the visible label
-  // text (as a real user would) forwards the click via the wrapping
-  // <label>, whereas targeting the input's own box gets intercepted.
-  await page.getByText("Tot l'any", { exact: true }).click();
+  // The season is suggested from the type: nothing to tick.
+  await expect(page.locator('input[name="season"]')).not.toHaveCount(0);
   await selectCustom(page, "size", "M");
   await selectCustom(page, "fit", "Regular");
-  // inject a colour via hidden input (ColorPickers renders them)
-  // ColorPickers appends <input name="color" type="hidden" value="#rrggbb">
-  // Easier: inject the hidden input directly.
-  await page.evaluate(() => {
-    const form = document.querySelector("form")!;
-    const input = document.createElement("input");
-    input.type = "hidden";
-    input.name = "color";
-    input.value = "#c0392b";
-    form.appendChild(input);
-  });
 }
 
 /** Fills the garment form with a minimal valid PANTS payload including length. */
 async function fillPantsForm(page: Page, length: "SHORT" | "LONG") {
-  await selectCustom(page, "category", "Pantalons");
-  await selectCustom(page, "subtype", "Chino");
-  await selectCustom(page, "length", length === "SHORT" ? "Curts" : "Llargs");
+  await describePiece(page, "Pantalons", "Chino", length === "SHORT" ? "Curts" : "Llargs", "Black");
+  await page.getByRole("button", { name: "més detalls" }).click();
   await selectCustom(page, "texture", "Cotó");
   await selectCustom(page, "pattern", "Llis");
-  // Checkbox.tsx puts the real <input> inside sr-only styling with a
-  // decorative overlay <span> on top of it; clicking the visible label
-  // text (as a real user would) forwards the click via the wrapping
-  // <label>, whereas targeting the input's own box gets intercepted.
+  // Shorts are suggested for summer, and /armari opens on the current
+  // season: all year keeps the piece on screen whatever the month.
   await page.getByText("Tot l'any", { exact: true }).click();
   await selectCustom(page, "size", "32");
   await selectCustom(page, "fit", "Straight");
-  await page.evaluate(() => {
-    const form = document.querySelector("form")!;
-    const input = document.createElement("input");
-    input.type = "hidden";
-    input.name = "color";
-    input.value = "#2c3e50";
-    form.appendChild(input);
-  });
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
@@ -77,12 +59,78 @@ test.describe("wardrobe — add garment", () => {
     await page.goto("/add");
     await fillShirtForm(page);
     await page.getByRole("button", { name: /guardar peça/i }).click();
-    await page.waitForURL("/armari");
+    await page.waitForURL(/\/armari(\?|$)/);
     // "Samarreta" is both the SHIRT category label and the TEE subtype
     // label, and also appears in nav — scope to the grid card.
     await expect(
       page.locator('[data-testid="garment-card"]').filter({ hasText: "Samarreta" }).first(),
     ).toBeVisible();
+  });
+});
+
+test.describe("wardrobe — quick add", () => {
+  test("a photo, a type and nothing else, twice in a row", async ({ page }) => {
+    await page.goto("/add");
+    // A navy square on white: the colour the form should come up with.
+    const photo = await page.evaluate(() => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 200;
+      const ctx = canvas.getContext("2d")!;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 200, 200);
+      ctx.fillStyle = "#1b2c50";
+      ctx.fillRect(50, 50, 100, 100);
+      return canvas.toDataURL("image/png").split(",")[1];
+    });
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "tee.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(photo, "base64"),
+    });
+    await describePiece(page, "Jerseis i dessuadores", "Hoodie");
+    await expect(page.locator('input[name="color"]')).toHaveCount(1);
+
+    const uploaded = page.waitForResponse((r) => /\/api\/garments\/.+\/image/.test(r.url()));
+    await page.getByRole("button", { name: "guardar i afegir-ne una altra" }).click();
+    expect((await uploaded).ok()).toBe(true);
+    await expect(page.getByText("peça guardada")).toBeVisible();
+
+    // Same page, same type, no colour and no photo left over.
+    await expect(page).toHaveURL("/add");
+    await expect(page.locator('input[name="subtype"]')).toHaveValue("HOODIE");
+    await expect(page.locator('input[name="color"]')).toHaveCount(0);
+    await expect(page.getByRole("img", { name: "canviar foto" })).toHaveCount(0);
+
+    // Only the colour is asked again; until then there is nothing to save.
+    await expect(page.getByRole("button", { name: "guardar peça" })).toHaveCount(0);
+    await describePiece(page, "Black");
+    await expect(page.locator('input[name="season"]')).toHaveCount(3);
+
+    // Changing the type keeps the colour.
+    await page.getByRole("button", { name: "Canviar Hoodie" }).click();
+    await describePiece(page, "Cardigan");
+    await expect(page.locator('input[name="color"]')).toHaveValue("#000000");
+    await page.getByRole("button", { name: "guardar peça" }).click();
+    await page.waitForURL(/\/armari/);
+  });
+});
+
+test.describe("wardrobe — a piece just added", () => {
+  test("comes first whatever its season, drawn when it has no photo", async ({ page }) => {
+    // One season at a time: at least one of the two is not the current one.
+    // Two types, because the second of a type follows the seasons of the first.
+    for (const [type, name, value] of [["Polo", "Estiu", "SUMMER"], ["Henley", "Hivern", "WINTER"]]) {
+      await page.goto("/add");
+      await describePiece(page, "Samarretes i camises", type, "White", "Tot l'any", name);
+      await expect(page.locator('input[name="season"]')).toHaveValue(value);
+      await page.getByRole("button", { name: "guardar peça" }).click();
+      await page.waitForURL(/\/armari(\?|$)/);
+      const cards = page.locator('[data-testid="garment-card"]');
+      await expect(cards.first()).toContainText("Samarreta");
+      await expect(cards.first().locator("svg path").first()).toHaveCSS("fill", "rgb(255, 255, 255)");
+      const total = await cards.count();
+      await expect(page.getByText(`${total} / ${total}`)).toBeVisible();
+    }
   });
 });
 
@@ -94,10 +142,10 @@ test.describe("wardrobe — length regression (H1)", () => {
     await page.goto("/add");
     await fillPantsForm(page, "SHORT");
     await page.getByRole("button", { name: /guardar peça/i }).click();
-    await page.waitForURL("/armari");
+    await page.waitForURL(/\/armari(\?|$)/);
 
     // 2. Open the garment via the first card in the grid.
-    await page.locator('[data-testid="garment-card"]').first().click();
+    await page.locator('[data-testid="garment-card"]').filter({ hasText: "Pantalons" }).first().click();
 
     // 3. Click edit inside the modal — "editar" is a Link, not a button.
     await page.getByRole("link", { name: /editar/i }).click();
@@ -107,10 +155,10 @@ test.describe("wardrobe — length regression (H1)", () => {
     await expect(page.locator('input[name="length"]')).toHaveValue("SHORT");
     await selectCustom(page, "length", "Llargs");
     await page.getByRole("button", { name: /guardar canvis/i }).click();
-    await page.waitForURL("/armari");
+    await page.waitForURL(/\/armari(\?|$)/);
 
     // 5. Re-open the garment and confirm the length change persisted.
-    await page.locator('[data-testid="garment-card"]').first().click();
+    await page.locator('[data-testid="garment-card"]').filter({ hasText: "Pantalons" }).first().click();
     await page.getByRole("link", { name: /editar/i }).click();
     await page.waitForURL(/\/edit\/.+/);
     await expect(page.locator('input[name="length"]')).toHaveValue("LONG");

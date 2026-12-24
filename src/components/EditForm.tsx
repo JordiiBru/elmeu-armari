@@ -6,7 +6,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { ColorPickers } from "@/components/ColorPickers";
 import { shrinkForUpload } from "@/lib/image-client";
-import { SeasonCheckboxes } from "@/components/SeasonCheckboxes";
+import { SeasonPicker } from "@/components/SeasonPicker";
 import { updateGarmentAction } from "@/app/edit/[id]/actions";
 import {
   CATEGORIES,
@@ -76,6 +76,7 @@ export function EditForm({ garment, defaultSeasons, defaultHexColors }: Props) {
   const [fit, setFit] = useState<string>(
     garment.fit && initialFits.includes(garment.fit) ? garment.fit : "",
   );
+  const [seasons, setSeasons] = useState<Season[]>(defaultSeasons);
   const [currentImage, setCurrentImage] = useState<string | null>(garment.image);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageStatus, setImageStatus] = useState<"idle" | "uploading" | "error">("idle");
@@ -212,17 +213,16 @@ export function EditForm({ garment, defaultSeasons, defaultHexColors }: Props) {
       )}
 
       <Field label={t("seasons")} required>
-        <SeasonCheckboxes defaultValues={defaultSeasons} />
+        <SeasonPicker value={seasons} onChange={setSeasons} />
       </Field>
 
       {sizes.length > 0 && (
-        <Field label={t("size")} required>
+        <Field label={t("size")}>
           <Select
             name="size"
-            required
             value={size}
             onChange={setSize}
-            options={sizes.map((s) => ({ value: s, label: s }))}
+            options={withUnspecified(t("unspecified"), sizes.map((s) => ({ value: s, label: s })))}
           />
         </Field>
       )}

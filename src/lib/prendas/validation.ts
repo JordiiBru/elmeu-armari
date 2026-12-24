@@ -25,9 +25,13 @@ export type ValidationError =
   | "minOneColor"
   | "invalidColor";
 
-export type ValidationResult =
-  | { ok: true; data: GarmentInput }
-  | { ok: false; error: ValidationError; field?: keyof GarmentInput };
+export interface ValidationFailure {
+  ok: false;
+  error: ValidationError;
+  field: keyof GarmentInput;
+}
+
+export type ValidationResult = { ok: true; data: GarmentInput } | ValidationFailure;
 
 export function isHex(s: string): boolean {
   return /^#[0-9a-fA-F]{6}$/.test(s);
@@ -86,7 +90,7 @@ export function validateGarmentForm(formData: FormData): ValidationResult {
   const fitResult = pickOptional(fit, FITS_BY_CATEGORY[category], "fit", { optional: true });
   if (!fitResult.ok) return fitResult;
 
-  const sizeResult = pickOptional(size, SIZES_BY_CATEGORY[category], "size");
+  const sizeResult = pickOptional(size, SIZES_BY_CATEGORY[category], "size", { optional: true });
   if (!sizeResult.ok) return sizeResult;
 
   const subtypeResult = pickOptional(subtype, SUBTYPES_BY_CATEGORY[category], "subtype");

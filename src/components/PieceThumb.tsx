@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import type { GarmentWithColors } from "@/lib/prendas/types";
 import { garmentImageSrc, garmentThumbSrc } from "@/lib/prendas/image";
+import { GarmentDrawing } from "./GarmentDrawing";
 
 interface Props {
   garment: GarmentWithColors;
@@ -15,8 +16,6 @@ interface Props {
   priority?: boolean;
   /** Pass through to `next/image` as `sizes`. */
   sizes?: string;
-  /** Direction of the coloured-stripes fallback. */
-  fallbackDirection?: "horizontal" | "vertical";
   /** `contain` shows the whole piece, uncropped: how an outfit figure
    * lays its pieces out, one above the other. */
   fit?: "cover" | "contain";
@@ -27,8 +26,8 @@ interface Props {
 }
 
 /**
- * Renders a garment's photo, or a fallback of vertical/horizontal colour
- * stripes when there is no photo. The wrapper is `relative` so the caller
+ * Renders a garment's photo or, without one, the drawing of its kind of
+ * piece in its colours. The wrapper is `relative` so the caller
  * only has to size it (`h-16 w-16`, `aspect-[3/4]`, etc.).
  *
  * Photos below the fold crossfade in on load via `opacity`; the ones above it
@@ -40,7 +39,6 @@ export function PieceThumb({
   loading,
   priority,
   sizes,
-  fallbackDirection = "horizontal",
   fit = "cover",
   flat = false,
   className,
@@ -60,7 +58,7 @@ export function PieceThumb({
    * A photo can go missing — a file lost to a restore, an upload that
    * never landed — and the tile then stayed empty forever, because the
    * crossfade only ever runs on `load`. An empty tile in a grid reads as
-   * a broken app; the colours read as a garment nobody has photographed
+   * a broken app; the drawing reads as a garment nobody has photographed
    * yet, which is what it is.
    */
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -88,20 +86,11 @@ export function PieceThumb({
           onError={() => setFailedSrc(src)}
         />
       ) : (
-        <div
-          className={`flex ${
-            fit === "contain" ? "mx-auto aspect-square h-full max-w-full" : "h-full w-full"
-          } ${fallbackDirection === "vertical" ? "flex-col" : ""}`}
-        >
-          {garment.colors.map((c) => (
-            <div
-              key={c.id}
-              className="flex-1"
-              style={{ backgroundColor: c.hex }}
-              title={c.hex}
-            />
-          ))}
-        </div>
+        <GarmentDrawing
+          piece={garment}
+          colours={garment.colors.map((c) => c.hex)}
+          className="h-full w-full p-[8%] text-text-primary"
+        />
       )}
     </div>
   );
