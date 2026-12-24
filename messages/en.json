@@ -334,8 +334,7 @@
   },
   "maleta": {
     "title": "suitcase",
-    "trip": "The trip",
-    "preferences": "Preferences",
+    "weatherNow": "Weather: {weather}",
     "start": "Leaving",
     "end": "Back",
     "length": "{days, plural, one {# day} other {# days}} · {nights, plural, one {# night} other {# nights}}",
@@ -353,13 +352,20 @@
       "label": "I'll do laundry during the trip"
     },
     "pool": {
-      "clothes": "Clothes",
-      "shoes": "Shoes",
-      "accessories": "Accessories",
+      "title": "What you take",
+      "kinds": {
+        "OUTERWEAR": "coats",
+        "SHIRT": "shirts",
+        "SWEATER": "sweaters",
+        "PANTS": "trousers",
+        "SHOES": "shoes",
+        "ACCESSORI": "accessories"
+      },
       "count": "{selected} of {total}",
       "all": "all",
       "none": "none",
-      "empty": "you have none in the wardrobe."
+      "removeAll": "remove all",
+      "addAll": "add all"
     },
     "submit": "Pack the suitcase",
     "submitting": "thinking…",
@@ -382,7 +388,6 @@
         "colour": "No combination: the pieces left don't go together. A black or white piece goes with everything.",
         "uncoloured": "No combination: a piece has no colour. Give it one so it can join the outfits."
       },
-      "weather": "Weather: {weather}",
       "laundryHere": "Laundry at the end of the day"
     }
   },
@@ -656,7 +661,7 @@
       },
       "maleta": {
         "title": "the suitcase",
-        "p1": "Tick the pieces you take, your shoes and accessories, and pick the dates. The app proposes what to wear each day from what you ticked, and saves nothing.",
+        "p1": "Pick the dates and press the pack button: the whole wardrobe is in to begin with. Open a kind of piece to leave something at home. The app proposes what to wear each day, and saves nothing.",
         "p2": "The weather comes from what you tick: with a coat, cold; with a sweater, mixed; with neither, warm. Accessories you take choose the day's palette: a look that matches one wins.",
         "p3": "With laundry, the app washes every two days and reuses pieces: shirts and sweaters, one wear between washes; trousers, three. Without laundry those limits hold for the whole trip, and the day says what is missing.",
         "p4": "Another proposal changes the looks without adding pieces. If you change anything in the form, the list starts again. If the trip starts today, dirty pieces stay home."
