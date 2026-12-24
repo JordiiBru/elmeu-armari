@@ -262,7 +262,6 @@
   },
   "modal": {
     "sheetLabel": "Prenda {category}",
-    "eyebrow": "prenda",
     "combine": "Con qué combina",
     "texture": "Tejido",
     "pattern": "Dibujo",
@@ -273,14 +272,11 @@
     "colorExact": "exacto",
     "colorNearest": "Sanzo Wada",
     "outsideVocabulary": "ningún color de Sanzo Wada se le acerca",
-    "paletteCount": "{count, plural, =0 {ninguna paleta} one {# paleta} other {# paletas}}",
-    "paletteSize": "{count} colores",
     "noPalettes": "Este color no sale en ninguna paleta."
   },
   "armari": {
     "title": "mi armario",
     "empty": "el armario está vacío, por ahora: empieza por la prenda que más te pones.",
-    "count": "{count, plural, one {# prenda registrada.} other {# prendas registradas.}}",
     "filters": "filtros",
     "searchPlaceholder": "busca por talla o nota",
     "autoSeason": "temporada actual",
@@ -300,16 +296,13 @@
     "addGarment": "añadir una prenda"
   },
   "add": {
-    "eyebrow": "nueva prenda",
-    "title": "añadir al catálogo"
+    "title": "nueva prenda"
   },
   "edit": {
-    "eyebrow": "editar prenda",
-    "title": "revisar la ficha"
+    "title": "editar prenda"
   },
   "bugaderia": {
     "title": "lavandería",
-    "subtitle": "qué tienes limpio y qué tienes en el cesto.",
     "viewsLabel": "Qué montón miras",
     "views": {
       "clean": "limpias",
@@ -317,13 +310,11 @@
     },
     "picker": {
       "soil": {
-        "subtitle": "elige las prendas que van al cesto.",
         "submit": "Al cesto",
         "submitting": "marcando…",
         "empty": "todas las prendas ya están en el cesto."
       },
       "wash": {
-        "subtitle": "elige las prendas que has lavado.",
         "submit": "Lavado",
         "submitting": "marcando…",
         "empty": "ninguna prenda en el cesto. todo limpio.",
@@ -339,7 +330,6 @@
   },
   "maleta": {
     "title": "maleta",
-    "subtitle": "los días del viaje y qué te llevas; te decimos qué ponerte cada día.",
     "trip": "El viaje",
     "preferences": "Preferencias",
     "start": "Salida",
@@ -356,13 +346,12 @@
       "noRepeat": "no repetir"
     },
     "laundry": {
-      "label": "Haré colada durante el viaje",
-      "hint": "Una colada cada {every} días. Camisetas y jerséis, {tops, plural, one {# uso} other {# usos}} entre coladas; pantalones, {pants, plural, one {# uso} other {# usos}}. Sin colada, estos límites valen para todo el viaje."
+      "label": "Haré colada durante el viaje"
     },
     "pool": {
-      "clothes": "Piezas que pueden ir en la maleta",
-      "shoes": "Zapatos que te llevas",
-      "accessories": "Accesorios que te llevas",
+      "clothes": "Ropa",
+      "shoes": "Zapatos",
+      "accessories": "Accesorios",
       "count": "{selected} de {total}",
       "all": "todas",
       "none": "ninguna",
@@ -391,12 +380,10 @@
       },
       "laundry": "Coladas",
       "laundryAfter": "Al final del día {n} · {date}",
-      "summaryEyebrow": "Tu viaje",
       "facts": {
         "weather": "Tiempo",
         "mode": "Criterio",
-        "laundry": "Coladas",
-        "packed": "En la maleta"
+        "laundry": "Coladas"
       },
       "laundryCount": "{count, plural, =0 {ninguna} one {# colada} other {# coladas}}",
       "laundryHere": "Colada al final del día"
@@ -404,7 +391,6 @@
   },
   "compra": {
     "title": "¿qué me compro?",
-    "subtitle": "los colores que te faltan.",
     "what": "Qué quieres comprar",
     "category": {
       "PANTS": "pantalones",
@@ -427,7 +413,6 @@
       "purple": "violeta",
       "red": "rojo"
     },
-    "stats": "+{fresh} {fresh, plural, one {paleta} other {paletas}}{pool, plural, =0 {} other { · {partners}/{pool} prendas de color}}",
     "suggest": {
       "title": "Colores",
       "look": "detalle",
@@ -544,7 +529,6 @@
       "ACCESSORIES": "complementos"
     },
     "slotsAria": "Prenda a elegir",
-    "palettes": "{count, plural, =0 {ninguna paleta} one {# paleta} other {# paletas}}",
     "wildcard": "va con todo",
     "noFit": "cierra la paleta",
     "noColour": "sin color",
@@ -587,21 +571,17 @@
     "next": "Semana siguiente"
   },
   "paleta": {
-    "eyebrow": "catálogo cromático",
     "title": "sanzo wada",
-    "subtitle": "{count} colores de <jp>配色事典</jp> — «a dictionary of color combinations», seis volúmenes publicados en tokio entre 1933 y 1934. elige un color para ver con qué combinaba.",
+    "subtitle": "<jp>配色事典</jp> · Tokio, 1933",
     "searchPlaceholder": "busca un color — en inglés (pink, ochre, cerulian…)",
     "count": "{shown} / {total} colores",
     "noResults": "ningún color coincide.",
     "noResultsHint": "prueba con otro nombre en inglés.",
-    "combinations": "{count, plural, one {# combinación} other {# combinaciones}}",
     "sheetLabel": "Combinaciones de {color}",
-    "colorEyebrow": "color",
     "sheetEmpty": "este color no forma parte de ninguna combinación catalogada.",
     "unnamed": "sin nombre"
   },
   "stats": {
-    "eyebrow": "archivo",
     "title": "estadísticas",
     "empty": "nada que contar, todavía.",
     "emptyHint": "las cifras llegan con la primera prenda.",
@@ -616,18 +596,15 @@
     }
   },
   "settings": {
-    "eyebrow": "archivo",
     "title": "configuración",
     "export": {
       "title": "exportar",
-      "description": "descarga todas tus prendas en formato json. útil como copia de seguridad o para migrar a otro dispositivo.",
       "count": "{count, plural, one {# prenda en el archivo} other {# prendas en el archivo}}",
       "json": "descargar json",
       "zip": "descargar zip (con fotos)"
     },
     "import": {
       "title": "importar",
-      "description": "sube un fichero json exportado previamente.",
       "modeLabel": "modo",
       "modeAriaLabel": "Modo de importación",
       "merge": "fusionar",
@@ -659,7 +636,7 @@
       "flow": {
         "title": "el día a día",
         "p1": "Añade tus prendas con foto, color, temporada y talla. Si pones una foto, la app te propone los colores. En el armario, abre una prenda para ver cada color junto al color del diccionario con el que se lee y todas las paletas en las que sale.",
-        "p2": "En «¿Qué me pongo?» combinas prenda a prenda en cuatro cajas: parte de arriba (jersey o camiseta), pantalones, zapatos y, si quieres, complementos. Cada opción dice cuántas paletas deja abiertas y la paleta se va formando: los colores que ya llevas se levantan y los que faltan quedan bajos. Un complemento que lleva un color que aún falta sale marcado como «completa». El outfit que construyes se queda siempre a la vista; al lado (debajo, en el móvil) eliges entre combinar, los guardados y la semana.",
+        "p2": "En «¿Qué me pongo?» combinas prenda a prenda en cuatro cajas: parte de arriba (jersey o camiseta), pantalones, zapatos y, si quieres, complementos. La paleta se va formando: los colores que ya llevas se levantan y los que faltan quedan bajos. Una opción que no encaja sale apagada; una negra o blanca dice «va con todo». Un complemento que lleva un color que aún falta sale marcado como «completa». El outfit que construyes se queda siempre a la vista; al lado (debajo, en el móvil) eliges entre combinar, los guardados y la semana.",
         "p3": "Guárdalo cuando tenga arriba, pantalones, zapatos y paleta; si aún no se puede, al pulsar «guardar outfit» te dice qué falta. Los complementos se guardan con el outfit porque forman parte de su paleta: el mismo outfit con bolso y sin él son dos outfits. Abre uno guardado para ponértelo hoy u otro día; un día pasado queda registrado sin ensuciar nada.",
         "p4": "En la colada ves qué tienes limpio y qué está en el cesto. Marca lo que va a lavar y, cuando has hecho la colada, márcalo como lavado.",
         "steps": {
@@ -693,7 +670,7 @@
         "title": "la maleta",
         "p1": "Marca las prendas que te llevas, los zapatos y los accesorios, y elige las fechas. La app te propone qué ponerte cada día con lo que has marcado, sin guardar nada.",
         "p2": "El tiempo sale de lo que marcas: con abrigo, frío; con jersey, mixto; sin ninguno de los dos, calor. Los accesorios que te llevas eligen la paleta del día: si un look combina con uno, gana.",
-        "p3": "Con colada, la app lava cada dos días y reutiliza las prendas. Sin colada, cada prenda aguanta tantos usos como permitan los límites entre lavados, y el día dice qué falta.",
+        "p3": "Con colada, la app lava cada dos días y reutiliza las prendas: camisetas y jerséis, un uso entre coladas; pantalones, tres. Sin colada, esos límites valen para todo el viaje, y el día dice qué falta.",
         "p4": "«Otra propuesta» cambia los looks sin añadir prendas. Si tocas algo del formulario, la lista vuelve a empezar. Si el viaje empieza hoy, las prendas sucias se quedan en casa."
       },
       "compra": {

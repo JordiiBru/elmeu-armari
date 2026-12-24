@@ -4,12 +4,7 @@ import { useCallback, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { GarmentWithColors } from "@/lib/prendas/types";
 import { palettes } from "@/lib/colors";
-import {
-  planTrip,
-  LAUNDRY_EVERY_DAYS,
-  MAX_TRIP_DAYS,
-  MAX_WEARS_BETWEEN_WASHES,
-} from "@/lib/outfits/pack";
+import { planTrip, MAX_TRIP_DAYS } from "@/lib/outfits/pack";
 import { weatherFor } from "@/lib/outfits/pack";
 import type { PackMode, TripDay, TripError, TripPlan, TripWeather } from "@/lib/outfits/pack";
 import { addDays, daysBetween, dayToISO, isoToDay } from "@/lib/outfits/week";
@@ -264,13 +259,9 @@ function Summary({
     { label: t("result.facts.weather"), value: t(`weather.${weather}`) },
     { label: t("result.facts.mode"), value: t(`mode.${mode}`) },
     { label: t("result.facts.laundry"), value: t("result.laundryCount", { count: plan.laundry.length }) },
-    { label: t("result.facts.packed"), value: t("result.packedCount", { count: plan.packed.length }) },
   ];
   return (
     <Stack as="header" gap={4} align="center" className="border-y border-border-strong py-12 text-center">
-      <Text variant="caption" tone="secondary" as="p">
-        {t("result.summaryEyebrow")}
-      </Text>
       <Heading level="hero" as="h2" className="tabular-nums sm:text-[length:var(--font-size-display)]">
         {t("length", { days: plan.days.length, nights: plan.nights })}
       </Heading>
@@ -487,16 +478,7 @@ export function PackPlanner({
           />
         </Stack>
 
-        <Stack gap={2}>
-          <Checkbox label={t("laundry.label")} checked={laundry} onChange={(e) => setLaundry(e.target.checked)} />
-          <Text variant="small" italic tone="secondary" className="font-serif pl-7">
-            {t("laundry.hint", {
-              every: LAUNDRY_EVERY_DAYS,
-              tops: MAX_WEARS_BETWEEN_WASHES.SHIRT ?? 1,
-              pants: MAX_WEARS_BETWEEN_WASHES.PANTS ?? 1,
-            })}
-          </Text>
-        </Stack>
+        <Checkbox label={t("laundry.label")} checked={laundry} onChange={(e) => setLaundry(e.target.checked)} />
       </Section>
 
       <PiecePicker title={t("pool.clothes")} garments={pool} selected={poolIds} onChange={setPoolIds} />

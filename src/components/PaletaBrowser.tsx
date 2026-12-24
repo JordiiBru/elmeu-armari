@@ -45,11 +45,13 @@ export default function PaletaBrowser({
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("searchPlaceholder")}
         />
-        <div className="flex items-baseline justify-between pt-2">
-          <span className="type-caption tabular-nums">
-            {t("count", { shown: filtered.length, total: colors.length })}
-          </span>
-        </div>
+        {query.trim() !== "" && (
+          <div className="flex items-baseline justify-between pt-2">
+            <span className="type-caption tabular-nums">
+              {t("count", { shown: filtered.length, total: colors.length })}
+            </span>
+          </div>
+        )}
       </div>
 
       {filtered.length === 0 ? (
@@ -79,16 +81,9 @@ export default function PaletaBrowser({
                   n{String(c.index).padStart(3, "0")}
                 </Text>
               </div>
-              <div className="flex items-baseline justify-between mt-0.5">
-                <Text variant="mono" tone="secondary" as="span">
-                  {c.hex.toUpperCase()}
-                </Text>
-                {c.combinations.length > 0 && (
-                  <Text variant="small" italic tone="secondary" className="font-serif">
-                    {t("combinations", { count: c.combinations.length })}
-                  </Text>
-                )}
-              </div>
+              <Text variant="mono" tone="secondary" as="span" className="mt-0.5 block">
+                {c.hex.toUpperCase()}
+              </Text>
             </Card>
           ))}
         </div>

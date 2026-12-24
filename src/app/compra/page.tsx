@@ -20,15 +20,10 @@ export default async function CompraPage() {
     <PageContainer width="wide">
       <SectionHeader
         title={t("title")}
-        subtitle={
-          <>
-            {t("subtitle")}
-            <span className="ml-3">
-              <InfoHint label={tHelp("hintLabel")} href="/ajuda#compra" moreLabel={tHelp("more")}>
-                {tHelp("hints.compra")}
-              </InfoHint>
-            </span>
-          </>
+        aside={
+          <InfoHint label={tHelp("hintLabel")} href="/ajuda#compra" moreLabel={tHelp("more")}>
+            {tHelp("hints.compra")}
+          </InfoHint>
         }
       />
       <ShoppingAdvisor garments={garments} />

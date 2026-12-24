@@ -21,7 +21,6 @@ export default async function EditPage({
   return (
     <PageContainer width="narrow">
       <SectionHeader
-        eyebrow={t("eyebrow")}
         title={t("title")}
         level="title-xl"
       />

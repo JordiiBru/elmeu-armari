@@ -10,6 +10,8 @@ interface Props {
   eyebrow?: string;
   title: string;
   subtitle?: ReactNode;
+  /** Sits right after the title, e.g. an InfoHint when there is no subtitle. */
+  aside?: ReactNode;
   level?: Level;
   className?: string;
 }
@@ -22,14 +24,23 @@ export function SectionHeader({
   eyebrow,
   title,
   subtitle,
+  aside,
   level = "hero",
   className,
 }: Props) {
+  const heading = <Heading level={level}>{title}</Heading>;
   return (
     <Stack as="header" gap={2} className={`pt-2 pb-8 md:pb-10 ${className ?? ""}`}>
       {eyebrow && <Text variant="caption">{eyebrow}</Text>}
       <PageTitleSentinel title={title}>
-        <Heading level={level}>{title}</Heading>
+        {aside ? (
+          <div className="flex items-end gap-2">
+            {heading}
+            <span className="shrink-0">{aside}</span>
+          </div>
+        ) : (
+          heading
+        )}
       </PageTitleSentinel>
       {subtitle && (
         <Text variant="subtitle" tone="secondary" as="p" className="max-w-lg leading-relaxed">

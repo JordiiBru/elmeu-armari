@@ -76,7 +76,7 @@ export default async function StatsPage() {
   if (total === 0) {
     return (
       <PageContainer width="wide">
-        <SectionHeader eyebrow={t("eyebrow")} title={t("title")} level="title-xl" />
+        <SectionHeader title={t("title")} level="title-xl" />
         <EmptyState
           title={t("empty")}
           hint={t("emptyHint")}
@@ -105,7 +105,7 @@ export default async function StatsPage() {
 
   return (
     <PageContainer width="wide">
-      <SectionHeader eyebrow={t("eyebrow")} title={t("title")} level="title-xl" />
+      <SectionHeader title={t("title")} level="title-xl" />
 
       {/* The wardrobe, first as a number and then as itself: the strip is
           every colour it holds, as wide as how often it turns up. */}

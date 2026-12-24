@@ -8,7 +8,6 @@ export default async function AddPage() {
   return (
     <PageContainer width="narrow">
       <SectionHeader
-        eyebrow={t("eyebrow")}
         title={t("title")}
         level="title-xl"
       />

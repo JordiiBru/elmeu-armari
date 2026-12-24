@@ -23,7 +23,7 @@ export default async function BugaderiaPage() {
     // front of the wardrobe; at max-w-lg a desktop showed a phone-sized
     // column stranded in the middle of the screen.
     <PageContainer width="wide">
-      <SectionHeader title={t("title")} subtitle={t("subtitle")} />
+      <SectionHeader title={t("title")} />
 
       <Suspense fallback={null}>
         <LaundryBoard
