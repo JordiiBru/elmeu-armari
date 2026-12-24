@@ -76,7 +76,8 @@ export function AddForm({ precedents }: { precedents: SeasonPrecedent[] }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   // null = not touched: the suggestion shows, and follows the type.
   const [chosenSeasons, setChosenSeasons] = useState<Season[] | null>(null);
-  const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [error, setError] = useState<ValidationError | null>(null);
   // An answered step opened again to change it.
   const [reopened, setReopened] = useState<Step | null>(null);
@@ -135,8 +136,9 @@ export function AddForm({ precedents }: { precedents: SeasonPrecedent[] }) {
 
   function changePhoto(file: File | null) {
     photoTurn.current++;
-    if (photo) URL.revokeObjectURL(photo.url);
-    setPhoto(file ? { file, url: URL.createObjectURL(file) } : null);
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    setPhoto(file);
+    setPhotoUrl(file ? URL.createObjectURL(file) : null);
     // Emptied so that picking the same file again still fires a change.
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
@@ -201,7 +203,7 @@ export function AddForm({ precedents }: { precedents: SeasonPrecedent[] }) {
       let photoSaved = true;
       if (photo) {
         setSaving("photo");
-        photoSaved = await uploadPhoto(result.id, photo.file);
+        photoSaved = await uploadPhoto(result.id, photo);
       }
       if (photoSaved) toast.show(t("saved"), "success");
       else toast.show(tPhoto("savedWithoutPhoto"), "danger");
@@ -277,9 +279,9 @@ export function AddForm({ precedents }: { precedents: SeasonPrecedent[] }) {
           onClick={() => fileInputRef.current?.click()}
           className="flex h-36 w-32 flex-shrink-0 flex-col items-center justify-center gap-2 border border-border text-text-secondary outline-none transition-colors hover:border-text-primary hover:text-text-primary focus-visible:ring-1 focus-visible:ring-focus-ring"
         >
-          {photo ? (
+          {photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo.url} alt="" className="h-full w-full object-cover" />
+            <img src={photoUrl} alt="" className="h-full w-full object-cover" />
           ) : category ? (
             <GarmentDrawing piece={{ category, subtype, length: trouserLength }} colours={colours} className="h-28 w-28 text-text-primary" />
           ) : (
