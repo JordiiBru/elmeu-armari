@@ -76,7 +76,8 @@ export function ArmariGrid({ garments, defaultSeason }: Props) {
   );
   const [seasons, setSeasons] = useState<Season[]>(() =>
     initialParams.has("season")
-      ? (initialParams.getAll("season") as Season[])
+      ? // `?season=` on its own asks for every season, not for the default.
+        (initialParams.getAll("season").filter((s) => SEASONS.includes(s as Season)) as Season[])
       : defaultSeason
         ? [defaultSeason]
         : []

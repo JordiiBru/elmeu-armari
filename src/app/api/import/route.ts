@@ -74,7 +74,7 @@ function validate(
 
     const validSizes = SIZES_BY_CATEGORY[category];
     const size = gr.size as string | null | undefined;
-    if (size ? !validSizes.includes(size) : validSizes.length > 0)
+    if (size && !validSizes.includes(size))
       return { ok: false, error: `Peça ${i}: size invàlid per categoria ${category}` };
 
     const colorsRequired = !CATEGORIES_WITH_OPTIONAL_COLOR.has(category);
@@ -157,7 +157,7 @@ export async function POST(req: NextRequest) {
       texture: g.texture,
       pattern: g.pattern,
       seasons: g.seasons,
-      size: g.size,
+      size: g.size ?? null,
       subtype: g.subtype ?? null,
       length: g.length ?? null,
       fit: g.fit,

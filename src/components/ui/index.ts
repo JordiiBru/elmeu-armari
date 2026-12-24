@@ -13,6 +13,7 @@ export { Field } from "./Field";
 export { Input } from "./Input";
 export { Select } from "./Select";
 export { Checkbox } from "./Checkbox";
+export { Chip } from "./Chip";
 export { SegmentedControl } from "./SegmentedControl";
 export { Card } from "./Card";
 export { Sheet } from "./Sheet";

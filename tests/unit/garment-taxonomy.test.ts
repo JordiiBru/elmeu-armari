@@ -39,6 +39,14 @@ describe("descriptive fields are optional", () => {
     }
   });
 
+  it("accepts a piece with no size, but not a size that does not exist", () => {
+    const noSize: Record<string, string | string[]> = { ...tee };
+    delete noSize.size;
+    const result = validateGarmentForm(form(noSize));
+    expect(result.ok && result.data.size).toBe(null);
+    expect(validateGarmentForm(form({ ...tee, size: "32" })).ok).toBe(false);
+  });
+
   it("still validates what is given", () => {
     expect(validateGarmentForm(form({ ...tee, texture: "GOLD" })).ok).toBe(false);
     expect(validateGarmentForm(form({ ...tee, fit: "PRETZEL" })).ok).toBe(false);
@@ -52,8 +60,8 @@ describe("descriptive fields are optional", () => {
     expect(result.ok).toBe(true);
   });
 
-  it("keeps what defines a piece required: subtype, size, season and colour", () => {
-    for (const drop of ["subtype", "size", "season", "color"]) {
+  it("keeps what defines a piece required: subtype, season and colour", () => {
+    for (const drop of ["subtype", "season", "color"]) {
       const fields: Record<string, string | string[]> = { ...tee };
       delete fields[drop];
       expect(validateGarmentForm(form(fields)).ok, drop).toBe(false);
