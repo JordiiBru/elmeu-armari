@@ -36,15 +36,10 @@ export default function PaletteSheet({
       mediaHeight="h-24 sm:h-32"
       header={
         <Stack gap={1}>
-          <Text variant="caption">{t("colorEyebrow")}</Text>
           <h2 className="type-title-xl">{color.name}</h2>
-          <p className="font-serif italic type-small text-text-secondary">
-            <Text as="span" variant="mono" tone="secondary" className="not-italic">
-              {color.hex.toUpperCase()}
-            </Text>
-            {" · "}
-            {t("combinations", { count: palettes.length })}
-          </p>
+          <Text variant="mono" tone="secondary" as="p">
+            {color.hex.toUpperCase()}
+          </Text>
         </Stack>
       }
     >

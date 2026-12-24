@@ -13,13 +13,10 @@ export default async function SettingsPage() {
 
   return (
     <PageContainer width="wide">
-      <SectionHeader eyebrow={t("eyebrow")} title={t("title")} level="title-xl" />
+      <SectionHeader title={t("title")} level="title-xl" />
 
       <div>
         <PageRow number="01" title={t("export.title")}>
-          <Text variant="subtitle" tone="secondary" as="p" className="max-w-md">
-            {t("export.description")}
-          </Text>
           <Stack gap={3}>
             <Text variant="caption" tabular>
               {t("export.count", { count: garments.length })}
@@ -58,9 +55,6 @@ export default async function SettingsPage() {
         </PageRow>
 
         <PageRow number="02" title={t("import.title")}>
-          <Text variant="subtitle" tone="secondary" as="p" className="max-w-md">
-            {t("import.description")}
-          </Text>
           <ImportForm />
         </PageRow>
       </div>

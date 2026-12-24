@@ -544,7 +544,9 @@ export function OutfitStudio({
                               ? t("noFit")
                               : o.wildcard || o.palettes === null
                                 ? t("wildcard")
-                                : t("palettes", { count: o.palettes })
+                                : // An ordinary fit needs no caption: how many
+                                  // palettes it keeps open is noise at a glance.
+                                  null
                         }
                         marks={{ completes: t("completes"), dirty: tOutfits("inBasket") }}
                         onPick={() => pick(o.garment)}
@@ -951,7 +953,7 @@ function OptionCard({
   picked: boolean;
   fits: boolean;
   completes: boolean;
-  caption: string;
+  caption: string | null;
   marks: { completes: string; dirty: string };
   onPick: () => void;
 }) {
@@ -988,7 +990,7 @@ function OptionCard({
         )}
       </span>
       <span className="mt-2 block truncate font-serif type-small lowercase">{pieceTint(garment) ?? "—"}</span>
-      <span className="type-caption tabular-nums text-text-secondary">{caption}</span>
+      {caption && <span className="type-caption text-text-secondary">{caption}</span>}
     </button>
   );
 }

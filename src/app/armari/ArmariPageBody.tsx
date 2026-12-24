@@ -24,11 +24,9 @@ export async function ArmariPageBody() {
     <PageContainer width="wide">
       <SectionHeader
         title={t("title")}
-        subtitle={
-          garments.length === 0
-            ? t("empty")
-            : t("count", { count: garments.length })
-        }
+        // The count lives in the filter bar ("43 / 44"); saying it here too
+        // was the same fact twice.
+        subtitle={garments.length === 0 ? t("empty") : undefined}
       />
 
       <Suspense fallback={<GridSkeleton />}>

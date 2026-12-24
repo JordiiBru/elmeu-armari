@@ -82,7 +82,6 @@ export function GarmentModal({ garment, onClose }: Props) {
       mediaHeight="h-40"
       header={
         <Stack gap={1}>
-          <Text variant="caption">{t("eyebrow")}</Text>
           <h2 className="type-title">
             {tLabel(`category.${garment.category}`)}
             {garment.subtype && (
@@ -297,9 +296,6 @@ function AnchorSection({ group }: { group: AnchorPalettes }) {
           <Swatch hex={group.anchor.hex} className="h-5 w-5" />
           <span className="truncate">{group.anchor.name}</span>
         </h3>
-        <Text variant="caption" tabular className="shrink-0">
-          {t("paletteCount", { count: group.palettes.length })}
-        </Text>
       </header>
       {group.palettes.length === 0 ? (
         <Text italic tone="secondary" className="font-serif">
@@ -307,8 +303,7 @@ function AnchorSection({ group }: { group: AnchorPalettes }) {
         </Text>
       ) : (
         [...bySize.entries()].map(([size, list]) => (
-          <div key={size} className="flex flex-col gap-3">
-            <Text variant="caption">{t("paletteSize", { count: size })}</Text>
+          <div key={size}>
             <ul className="grid grid-cols-1 xl:grid-cols-2 gap-x-6 gap-y-4">
               {list.map((p) => (
                 <PaletteRow key={p.id} palette={p} />

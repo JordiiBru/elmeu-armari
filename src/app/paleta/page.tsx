@@ -23,12 +23,10 @@ export default async function PaletaPage() {
   return (
     <PageContainer width="wide">
       <SectionHeader
-        eyebrow={t("eyebrow")}
         title={t("title")}
         subtitle={
           <>
             {t.rich("subtitle", {
-              count: colors.length,
               // The title of the book, in its own script: it is a name, not a
               // string to translate, and it must not inherit the italic.
               jp: (chunks) => (

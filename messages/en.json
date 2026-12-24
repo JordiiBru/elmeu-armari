@@ -262,7 +262,6 @@
   },
   "modal": {
     "sheetLabel": "{category} garment",
-    "eyebrow": "garment",
     "combine": "What goes with it",
     "texture": "Fabric",
     "pattern": "Pattern",
@@ -273,14 +272,11 @@
     "colorExact": "exact",
     "colorNearest": "Sanzo Wada",
     "outsideVocabulary": "no Sanzo Wada colour comes close",
-    "paletteCount": "{count, plural, =0 {no palettes} one {# palette} other {# palettes}}",
-    "paletteSize": "{count} colours",
     "noPalettes": "This colour is not in any palette."
   },
   "armari": {
     "title": "my wardrobe",
     "empty": "the wardrobe is empty, for now: start with the piece you wear most.",
-    "count": "{count, plural, one {# garment on record.} other {# garments on record.}}",
     "filters": "filters",
     "searchPlaceholder": "search by size or note",
     "autoSeason": "current season",
@@ -300,16 +296,13 @@
     "addGarment": "add a garment"
   },
   "add": {
-    "eyebrow": "new garment",
-    "title": "add to the catalogue"
+    "title": "new garment"
   },
   "edit": {
-    "eyebrow": "edit garment",
-    "title": "review the entry"
+    "title": "edit garment"
   },
   "bugaderia": {
     "title": "laundry",
-    "subtitle": "what is clean and what is in the basket.",
     "viewsLabel": "Which pile you are looking at",
     "views": {
       "clean": "clean",
@@ -317,13 +310,11 @@
     },
     "picker": {
       "soil": {
-        "subtitle": "pick the garments going into the basket.",
         "submit": "To the basket",
         "submitting": "marking…",
         "empty": "every garment is already in the basket."
       },
       "wash": {
-        "subtitle": "pick the garments you have washed.",
         "submit": "Washed",
         "submitting": "marking…",
         "empty": "nothing in the basket. all clean.",
@@ -339,7 +330,6 @@
   },
   "maleta": {
     "title": "suitcase",
-    "subtitle": "the days of the trip and what you take; we tell you what to wear each day.",
     "trip": "The trip",
     "preferences": "Preferences",
     "start": "Leaving",
@@ -356,13 +346,12 @@
       "noRepeat": "no repeats"
     },
     "laundry": {
-      "label": "I'll do laundry during the trip",
-      "hint": "One wash every {every} days. Shirts and sweaters, {tops, plural, one {# wear} other {# wears}} between washes; trousers, {pants, plural, one {# wear} other {# wears}}. Without laundry, these limits hold for the whole trip."
+      "label": "I'll do laundry during the trip"
     },
     "pool": {
-      "clothes": "Pieces that can go in the suitcase",
-      "shoes": "Shoes you're taking",
-      "accessories": "Accessories you're taking",
+      "clothes": "Clothes",
+      "shoes": "Shoes",
+      "accessories": "Accessories",
       "count": "{selected} of {total}",
       "all": "all",
       "none": "none",
@@ -391,12 +380,10 @@
       },
       "laundry": "Laundry",
       "laundryAfter": "At the end of day {n} · {date}",
-      "summaryEyebrow": "Your trip",
       "facts": {
         "weather": "Weather",
         "mode": "Approach",
-        "laundry": "Laundry",
-        "packed": "In the suitcase"
+        "laundry": "Laundry"
       },
       "laundryCount": "{count, plural, =0 {none} one {# wash} other {# washes}}",
       "laundryHere": "Laundry at the end of the day"
@@ -404,7 +391,6 @@
   },
   "compra": {
     "title": "what should I buy?",
-    "subtitle": "the colours you are missing.",
     "what": "What you want to buy",
     "category": {
       "PANTS": "trousers",
@@ -427,7 +413,6 @@
       "purple": "violet",
       "red": "red"
     },
-    "stats": "+{fresh} {fresh, plural, one {palette} other {palettes}}{pool, plural, =0 {} other { · {partners}/{pool} coloured pieces}}",
     "suggest": {
       "title": "Colours",
       "look": "details",
@@ -544,7 +529,6 @@
       "ACCESSORIES": "accessories"
     },
     "slotsAria": "Piece to choose",
-    "palettes": "{count, plural, =0 {no palette} one {# palette} other {# palettes}}",
     "wildcard": "goes with all",
     "noFit": "closes the palette",
     "noColour": "no colour",
@@ -587,21 +571,17 @@
     "next": "Next week"
   },
   "paleta": {
-    "eyebrow": "colour catalogue",
     "title": "sanzo wada",
-    "subtitle": "{count} colours from <jp>配色事典</jp> — «a dictionary of color combinations», six volumes published in tokyo between 1933 and 1934. pick a colour to see what it combined with.",
+    "subtitle": "<jp>配色事典</jp> · Tokyo, 1933",
     "searchPlaceholder": "search a colour — in english (pink, ochre, cerulian…)",
     "count": "{shown} / {total} colours",
     "noResults": "no colour matches.",
     "noResultsHint": "try another name in english.",
-    "combinations": "{count, plural, one {# combination} other {# combinations}}",
     "sheetLabel": "Combinations of {color}",
-    "colorEyebrow": "colour",
     "sheetEmpty": "this colour is not part of any catalogued combination.",
     "unnamed": "unnamed"
   },
   "stats": {
-    "eyebrow": "archive",
     "title": "statistics",
     "empty": "nothing to count, yet.",
     "emptyHint": "the numbers arrive with the first piece.",
@@ -616,18 +596,15 @@
     }
   },
   "settings": {
-    "eyebrow": "archive",
     "title": "settings",
     "export": {
       "title": "export",
-      "description": "download every garment as json. handy as a backup or to move to another device.",
       "count": "{count, plural, one {# garment on file} other {# garments on file}}",
       "json": "download json",
       "zip": "download zip (with photos)"
     },
     "import": {
       "title": "import",
-      "description": "upload a json file exported earlier.",
       "modeLabel": "mode",
       "modeAriaLabel": "Import mode",
       "merge": "merge",
@@ -659,7 +636,7 @@
       "flow": {
         "title": "the daily flow",
         "p1": "Add your pieces with a photo, colour, season and size. If you add a photo, the app suggests its colours. In the wardrobe, open a piece to see each colour beside the dictionary colour it is read as, and every palette it appears in.",
-        "p2": "In “What do I wear?” you build piece by piece in four boxes: a top (sweater or shirt), trousers, shoes and, if you like, accessories. Each option says how many palettes it keeps open and the palette forms as you go: colours you already wear stand up, the missing ones stay low. An accessory wearing a colour still missing is marked “completes”. The outfit you are building always stays in view; beside it (below it, on a phone) you switch between build, saved and the week.",
+        "p2": "In “What do I wear?” you build piece by piece in four boxes: a top (sweater or shirt), trousers, shoes and, if you like, accessories. The palette forms as you go: colours you already wear stand up, the missing ones stay low. An option that does not fit is dimmed; a black or white one says “goes with all”. An accessory wearing a colour still missing is marked “completes”. The outfit you are building always stays in view; beside it (below it, on a phone) you switch between build, saved and the week.",
         "p3": "Save it once it has a top, trousers, shoes and a palette; if it cannot be saved yet, pressing “save outfit” tells you what is missing. Accessories are saved with the outfit because they are part of its palette: the same outfit with and without the bag are two outfits. Open a saved one to wear it today or on another day; a past day is recorded without dirtying anything.",
         "p4": "In the laundry you see what is clean and what is in the basket. Mark what goes to be washed and, once you have done the laundry, mark it as washed.",
         "steps": {
@@ -693,7 +670,7 @@
         "title": "the suitcase",
         "p1": "Tick the pieces you take, your shoes and accessories, and pick the dates. The app proposes what to wear each day from what you ticked, and saves nothing.",
         "p2": "The weather comes from what you tick: with a coat, cold; with a sweater, mixed; with neither, warm. Accessories you take choose the day's palette: a look that matches one wins.",
-        "p3": "With laundry, the app washes every two days and reuses pieces. Without it, each piece lasts as many wears as the limits between washes allow, and the day says what is missing.",
+        "p3": "With laundry, the app washes every two days and reuses pieces: shirts and sweaters, one wear between washes; trousers, three. Without laundry those limits hold for the whole trip, and the day says what is missing.",
         "p4": "Another proposal changes the looks without adding pieces. If you change anything in the form, the list starts again. If the trip starts today, dirty pieces stay home."
       },
       "compra": {

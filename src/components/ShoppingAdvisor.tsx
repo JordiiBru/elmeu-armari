@@ -106,16 +106,6 @@ function Thumb({ garment }: { garment: GarmentWithColors }) {
   );
 }
 
-/** The numbers that decide, on one line: "+13 paletes · 21/28 peces". */
-function Stats({ a, className = "" }: { a: Assessment; className?: string }) {
-  const t = useTranslations("compra");
-  return (
-    <Text variant="small" tone="secondary" tabular as="p" className={className}>
-      {t("stats", { fresh: a.newPalettes.length, partners: a.partners.length, pool: a.partnerPool })}
-    </Text>
-  );
-}
-
 function Recommendation({ a, n, onLook }: { a: Assessment; n: number; onLook: () => void }) {
   const t = useTranslations("compra");
   return (
@@ -140,7 +130,6 @@ function Recommendation({ a, n, onLook }: { a: Assessment; n: number; onLook: ()
           </Text>
         </Stack>
       </button>
-      <Stats a={a} />
       {/* A preview of the detail: its first three looks, by palette, and the
           coloured pieces they are built on. */}
       <Stack gap={2}>
@@ -202,7 +191,6 @@ function Verdict({ a }: { a: Assessment }) {
         <Heading level="hero" as="h3" className="text-balance">
           {t(`verdict.${a.verdict}`)}
         </Heading>
-        <Stats a={a} />
         {(!a.name || !a.wearable) && (
           <Text variant="small" italic tone="secondary" as="p">
             {a.name ? t("unusual") : t("outside")}

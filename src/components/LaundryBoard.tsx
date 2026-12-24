@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { GarmentWithColors } from "@/lib/prendas/types";
 import { LaundryPicker } from "./LaundryPicker";
-import { InfoHint, SegmentedControl, Stack, Text } from "@/components/ui";
+import { InfoHint, SegmentedControl, Stack } from "@/components/ui";
 
 type View = "clean" | "basket";
 
@@ -65,24 +65,20 @@ export function LaundryBoard({
   return (
     <Stack gap={5}>
       <Stack gap={2}>
-        <SegmentedControl<View>
-          value={view}
-          onChange={changeView}
-          ariaLabel={t("viewsLabel")}
-          options={[
-            { value: "clean", label: countLabel(t("views.clean"), clean.length) },
-            { value: "basket", label: countLabel(t("views.basket"), basket.length) },
-          ]}
-          className="self-start"
-        />
-        <Text variant="small" italic tone="secondary">
-          {t(`picker.${mode}.subtitle`)}
-          <span className="ml-3">
-            <InfoHint label={tHelp("hintLabel")} href="/ajuda#flow" moreLabel={tHelp("more")}>
-              {tHelp("hints.laundry")}
-            </InfoHint>
-          </span>
-        </Text>
+        <div className="flex items-center gap-3">
+          <SegmentedControl<View>
+            value={view}
+            onChange={changeView}
+            ariaLabel={t("viewsLabel")}
+            options={[
+              { value: "clean", label: countLabel(t("views.clean"), clean.length) },
+              { value: "basket", label: countLabel(t("views.basket"), basket.length) },
+            ]}
+          />
+          <InfoHint label={tHelp("hintLabel")} href="/ajuda#flow" moreLabel={tHelp("more")}>
+            {tHelp("hints.laundry")}
+          </InfoHint>
+        </div>
       </Stack>
 
       {/* Keyed on the view so the picker remounts and drops a selection

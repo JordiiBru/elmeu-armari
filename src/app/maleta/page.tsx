@@ -19,7 +19,7 @@ export default async function MaletaPage() {
 
   return (
     <PageContainer width="wide">
-      <SectionHeader title={t("title")} subtitle={t("subtitle")} />
+      <SectionHeader title={t("title")} />
       <PackPlanner garments={garments} todayISO={dayToISO(today())} />
     </PageContainer>
   );

@@ -262,7 +262,6 @@
   },
   "modal": {
     "sheetLabel": "Peça {category}",
-    "eyebrow": "peça",
     "combine": "Què hi combina",
     "texture": "Teixit",
     "pattern": "Dibuix",
@@ -273,14 +272,11 @@
     "colorExact": "exacte",
     "colorNearest": "Sanzo Wada",
     "outsideVocabulary": "cap color de Sanzo Wada s'hi acosta",
-    "paletteCount": "{count, plural, =0 {cap paleta} one {# paleta} other {# paletes}}",
-    "paletteSize": "{count} colors",
     "noPalettes": "Aquest color no surt a cap paleta."
   },
   "armari": {
     "title": "el meu armari",
     "empty": "l'armari és buit, per ara: comença per la peça que et poses més sovint.",
-    "count": "{count, plural, one {# peça registrada.} other {# peces registrades.}}",
     "filters": "filtres",
     "searchPlaceholder": "cerca per talla o nota",
     "autoSeason": "temporada actual",
@@ -300,16 +296,13 @@
     "addGarment": "afegir una peça"
   },
   "add": {
-    "eyebrow": "nova peça",
-    "title": "afegir al catàleg"
+    "title": "nova peça"
   },
   "edit": {
-    "eyebrow": "editar peça",
-    "title": "revisar la fitxa"
+    "title": "editar peça"
   },
   "bugaderia": {
     "title": "bugaderia",
-    "subtitle": "què tens net i què tens al cistell.",
     "viewsLabel": "Quina pila mires",
     "views": {
       "clean": "netes",
@@ -317,13 +310,11 @@
     },
     "picker": {
       "soil": {
-        "subtitle": "tria les peces que van al cistell.",
         "submit": "Al cistell",
         "submitting": "marcant…",
         "empty": "totes les peces ja són al cistell."
       },
       "wash": {
-        "subtitle": "tria les peces que has rentat.",
         "submit": "Rentat",
         "submitting": "marcant…",
         "empty": "cap peça al cistell. tot net.",
@@ -339,7 +330,6 @@
   },
   "maleta": {
     "title": "maleta",
-    "subtitle": "els dies del viatge i què t'hi emportes; et diem què posar-te cada dia.",
     "trip": "El viatge",
     "preferences": "Preferències",
     "start": "Sortida",
@@ -356,13 +346,12 @@
       "noRepeat": "no repetir"
     },
     "laundry": {
-      "label": "Faré bugada durant el viatge",
-      "hint": "Una bugada cada {every} dies. Samarretes i jerseis, {tops, plural, one {# ús} other {# usos}} entre bugades; pantalons, {pants, plural, one {# ús} other {# usos}}. Sense bugada, aquests límits valen per a tot el viatge."
+      "label": "Faré bugada durant el viatge"
     },
     "pool": {
-      "clothes": "Peces que poden anar a la maleta",
-      "shoes": "Sabates que t'emportes",
-      "accessories": "Accessoris que t'emportes",
+      "clothes": "Roba",
+      "shoes": "Sabates",
+      "accessories": "Accessoris",
       "count": "{selected} de {total}",
       "all": "totes",
       "none": "cap",
@@ -391,12 +380,10 @@
       },
       "laundry": "Bugades",
       "laundryAfter": "Al final del dia {n} · {date}",
-      "summaryEyebrow": "El teu viatge",
       "facts": {
         "weather": "Temps",
         "mode": "Criteri",
-        "laundry": "Bugades",
-        "packed": "A la maleta"
+        "laundry": "Bugades"
       },
       "laundryCount": "{count, plural, =0 {cap} one {# bugada} other {# bugades}}",
       "laundryHere": "Bugada al final del dia"
@@ -404,7 +391,6 @@
   },
   "compra": {
     "title": "què em compro?",
-    "subtitle": "els colors que et falten.",
     "what": "Què vols comprar",
     "category": {
       "PANTS": "pantalons",
@@ -427,7 +413,6 @@
       "purple": "violeta",
       "red": "vermell"
     },
-    "stats": "+{fresh} {fresh, plural, one {paleta} other {paletes}}{pool, plural, =0 {} other { · {partners}/{pool} peces de color}}",
     "suggest": {
       "title": "Colors",
       "look": "detall",
@@ -544,7 +529,6 @@
       "ACCESSORIES": "complements"
     },
     "slotsAria": "Peça a triar",
-    "palettes": "{count, plural, =0 {cap paleta} one {# paleta} other {# paletes}}",
     "wildcard": "va amb tot",
     "noFit": "tanca la paleta",
     "noColour": "sense color",
@@ -587,21 +571,17 @@
     "next": "Setmana següent"
   },
   "paleta": {
-    "eyebrow": "catàleg cromàtic",
     "title": "sanzo wada",
-    "subtitle": "{count} colors de <jp>配色事典</jp> — «a dictionary of color combinations», sis volums publicats a tòquio entre 1933 i 1934. tria un color per veure amb què combinava.",
+    "subtitle": "<jp>配色事典</jp> · Tòquio, 1933",
     "searchPlaceholder": "cerca un color — en anglès (pink, ochre, cerulian…)",
     "count": "{shown} / {total} colors",
     "noResults": "cap color coincideix.",
     "noResultsHint": "prova amb un altre nom en anglès.",
-    "combinations": "{count, plural, one {# combinació} other {# combinacions}}",
     "sheetLabel": "Combinacions de {color}",
-    "colorEyebrow": "color",
     "sheetEmpty": "aquest color no forma part de cap combinació catalogada.",
     "unnamed": "sense nom"
   },
   "stats": {
-    "eyebrow": "arxiu",
     "title": "estadístiques",
     "empty": "res a comptar, encara.",
     "emptyHint": "les xifres arriben amb la primera peça.",
@@ -616,18 +596,15 @@
     }
   },
   "settings": {
-    "eyebrow": "arxiu",
     "title": "configuració",
     "export": {
       "title": "exportar",
-      "description": "descarrega totes les teves peces en format json. útil com a còpia de seguretat o per migrar a un altre dispositiu.",
       "count": "{count, plural, one {# peça a l'arxiu} other {# peces a l'arxiu}}",
       "json": "descarregar json",
       "zip": "descarregar zip (amb fotos)"
     },
     "import": {
       "title": "importar",
-      "description": "puja un fitxer json exportat prèviament.",
       "modeLabel": "mode",
       "modeAriaLabel": "Mode d'importació",
       "merge": "fusionar",
@@ -659,7 +636,7 @@
       "flow": {
         "title": "el dia a dia",
         "p1": "Afegeix les teves peces amb foto, color, temporada i talla. Si poses una foto, l'app et proposa els colors. A l'armari, obre una peça per veure cada color al costat del color del diccionari amb què es llegeix i totes les paletes on surt.",
-        "p2": "A «Què em poso?» combines peça a peça en quatre caixes: part de dalt (jersei o samarreta), pantalons, sabates i, si vols, complements. Cada opció diu quantes paletes deixa obertes i la paleta es va formant: els colors que ja portes s'aixequen i els que falten queden baixos. Un complement que porta un color que encara falta surt marcat com a «completa». L'outfit que construeixes es queda sempre a la vista; al costat (a sota, al mòbil) tries entre combinar, els desats i la setmana.",
+        "p2": "A «Què em poso?» combines peça a peça en quatre caixes: part de dalt (jersei o samarreta), pantalons, sabates i, si vols, complements. La paleta es va formant: els colors que ja portes s'aixequen i els que falten queden baixos. Una opció que no hi encaixa surt apagada; una de negra o blanca diu «va amb tot». Un complement que porta un color que encara falta surt marcat com a «completa». L'outfit que construeixes es queda sempre a la vista; al costat (a sota, al mòbil) tries entre combinar, els desats i la setmana.",
         "p3": "Desa'l quan tingui dalt, pantalons, sabates i paleta; si encara no es pot, en prémer «desar outfit» et diu què falta. Els complements es desen amb l'outfit perquè formen part de la seva paleta: el mateix outfit amb bossa i sense són dos outfits. Obre'n un de desat per posar-te'l avui o un altre dia; un dia passat queda registrat sense embrutar res.",
         "p4": "A la bugaderia veus què tens net i què és al cistell. Marca el que va a rentar i, quan has fet la bugada, marca-ho com a rentat.",
         "steps": {
@@ -693,7 +670,7 @@
         "title": "la maleta",
         "p1": "Marca les peces que t'enduus, les sabates i els accessoris, i tria les dates. L'app et proposa què posar-te cada dia amb el que has marcat, sense guardar res.",
         "p2": "El temps surt del que marques: amb abric, fred; amb jersei, mixt; sense cap dels dos, calor. Els accessoris que t'enduus trien la paleta del dia: si un look hi combina, guanya.",
-        "p3": "Amb bugada, l'app renta cada dos dies i reutilitza les peces. Sense bugada, cada peça aguanta tants usos com permetin els límits entre rentats, i el dia diu què falta.",
+        "p3": "Amb bugada, l'app renta cada dos dies i reutilitza les peces: samarretes i jerseis, un ús entre bugades; pantalons, tres. Sense bugada, aquests límits valen per a tot el viatge, i el dia diu què falta.",
         "p4": "«Una altra proposta» canvia els looks sense afegir peces. Si toques alguna cosa del formulari, la llista torna a començar. Si el viatge comença avui, les peces brutes es queden a casa."
       },
       "compra": {
