@@ -272,7 +272,8 @@
     "colorExact": "exacte",
     "colorNearest": "Sanzo Wada",
     "outsideVocabulary": "cap color de Sanzo Wada s'hi acosta",
-    "noPalettes": "Aquest color no surt a cap paleta."
+    "noPalettes": "Aquest color no surt a cap paleta.",
+    "changeColour": "canviar el color"
   },
   "armari": {
     "title": "el meu armari",
@@ -280,13 +281,13 @@
     "filters": "filtres",
     "searchPlaceholder": "cerca per talla o nota",
     "autoSeason": "temporada actual",
+    "clearSeason": "Treure el filtre de temporada",
     "rows": {
       "category": "categoria",
       "season": "temporada",
       "fit": "fit",
       "texture": "teixit",
       "length": "llargada",
-      "state": "estat",
       "color": "color"
     },
     "colorFilter": "Color {hex}",
@@ -303,6 +304,9 @@
   },
   "bugaderia": {
     "title": "bugaderia",
+    "nothing": "res per rentar, encara.",
+    "addGarment": "afegir una peça",
+    "goToBasket": "veure el cistell",
     "viewsLabel": "Quina pila mires",
     "views": {
       "clean": "netes",
@@ -378,14 +382,7 @@
         "colour": "Cap combinació: les peces que queden no combinen entre elles. Una peça negra o blanca combina amb tot.",
         "uncoloured": "Cap combinació: una peça no té color. Posa-li'n un perquè pugui entrar en les combinacions."
       },
-      "laundry": "Bugades",
-      "laundryAfter": "Al final del dia {n} · {date}",
-      "facts": {
-        "weather": "Temps",
-        "mode": "Criteri",
-        "laundry": "Bugades"
-      },
-      "laundryCount": "{count, plural, =0 {cap} one {# bugada} other {# bugades}}",
+      "weather": "Temps: {weather}",
       "laundryHere": "Bugada al final del dia"
     }
   },
@@ -490,7 +487,8 @@
     "changeOutfit": "canviar d'outfit",
     "removeFromDay": "treure del dia",
     "emptyWeek": "la setmana, en blanc.",
-    "emptyWeekHint": "quan desis un outfit, aquí el podràs posar a cada dia.",
+    "emptyWeekHint": "desa un outfit i marca'l com a preferit: aquí el podràs posar cada dia.",
+    "emptyWeekAction": "combinar un outfit",
     "emptyWardrobe": "res per triar, encara.",
     "emptyWardrobeHint": "afegeix les primeres peces i aquí començaran a sortir combinacions.",
     "emptyNoneReady": "toca fer bugada",
@@ -524,8 +522,10 @@
       "SHOES": "sabates",
       "ACCESSORIES": "complements"
     },
-    "slotsAria": "Peça a triar",
-    "wildcard": "va amb tot",
+    "showAll": "veure'ls tots",
+    "savedTitle": "desats",
+    "more": "veure'n més",
+    "chooseDay": "triar dia",
     "noFit": "tanca la paleta",
     "noColour": "sense color",
     "completes": "completa",
@@ -544,13 +544,7 @@
     },
     "savedNoneWithPicks": "cap outfit desat amb aquestes peces.",
     "savedAs": "desat com a n{number}, amb una altra paleta",
-    "withPicks": "amb aquestes peces",
-    "views": {
-      "BUILD": "combinar",
-      "SAVED": "desats",
-      "WEEK": "setmana"
-    },
-    "viewsAria": "Vista"
+    "withPicks": "amb aquestes peces"
   },
   "dayPhoto": {
     "add": "foto",
@@ -621,8 +615,6 @@
   "help": {
     "title": "com funciona",
     "subtitle": "què és aquesta app, el dia a dia i les regles que no es veuen.",
-    "more": "més detalls",
-    "hintLabel": "Què vol dir això?",
     "sections": {
       "what": {
         "title": "què és aquesta app",
@@ -632,8 +624,8 @@
       "flow": {
         "title": "el dia a dia",
         "p1": "Afegeix les teves peces amb foto, color, temporada i talla. Si poses una foto, l'app et proposa els colors. A l'armari, obre una peça per veure cada color al costat del color del diccionari amb què es llegeix i totes les paletes on surt.",
-        "p2": "A «Què em poso?» combines peça a peça en quatre caixes: part de dalt (jersei o samarreta), pantalons, sabates i, si vols, complements. La paleta es va formant: els colors que ja portes s'aixequen i els que falten queden baixos. Una opció que no hi encaixa surt apagada; una de negra o blanca diu «va amb tot». Un complement que porta un color que encara falta surt marcat com a «completa». L'outfit que construeixes es queda sempre a la vista; al costat (a sota, al mòbil) tries entre combinar, els desats i la setmana.",
-        "p3": "Desa'l quan tingui dalt, pantalons, sabates i paleta; si encara no es pot, en prémer «desar outfit» et diu què falta. Els complements es desen amb l'outfit perquè formen part de la seva paleta: el mateix outfit amb bossa i sense són dos outfits. Obre'n un de desat per posar-te'l avui o un altre dia; un dia passat queda registrat sense embrutar res.",
+        "p2": "A «Què em poso?» combines peça a peça en quatre caixes: part de dalt (jersei o samarreta), pantalons, sabates i, si vols, complements. La paleta es va formant: els colors que ja portes s'aixequen i els que falten queden baixos. Una opció que no hi encaixa surt apagada. Un complement que porta un color que encara falta surt marcat com a «completa». Toca una caixa per canviar de peça. A sota hi ha els desats i, al final, la setmana.",
+        "p3": "Desa'l quan tingui dalt, pantalons, sabates i paleta; si encara no es pot, en prémer «desar outfit» et diu què falta. Els complements es desen amb l'outfit perquè formen part de la seva paleta: el mateix outfit amb bossa i sense són dos outfits. Toca'n un de desat per veure'n les peces i tria el dia que te'l poses; un dia passat queda registrat sense embrutar res.",
         "p4": "A la bugaderia veus què tens net i què és al cistell. Marca el que va a rentar i, quan has fet la bugada, marca-ho com a rentat.",
         "steps": {
           "s1": "afegir",
@@ -676,14 +668,6 @@
         "p3": "No tots els colors valen per a tot: en pantalons i sabates només es proposen neutres, terres, verds i blaus apagats i vermells foscos; en samarretes i jerseis, tot menys els més estridents.",
         "p4": "Si ja tens un color al cap, tria'l (o treu-lo d'una foto) i et diem si encaixa, per què, i amb quins outfits el portaries. Abrics i complements no hi són perquè no entren a les combinacions de color."
       }
-    },
-    "hints": {
-      "armariFit": "Com cau la peça: regular, ampla, ajustada...",
-      "armariState": "Net o al cistell: mira quines peces són a la bugaderia.",
-      "armariSeason": "Mostra només el que va bé per a l'època de l'any en què ets.",
-      "laundry": "Netes són les que et pots posar; al cistell, les que esperen bugada. Quan la fas, marca-les com a rentades.",
-      "paleta": "Cada color surt a diverses combinacions del llibre. Les teves peces s'hi assignen pel color més proper, i d'aquí surten els outfits.",
-      "compra": "Una peça que encara no tens, provada contra tot l'armari: quines paletes noves obriria i amb què la portaries."
     },
     "paletteExample": "Una combinació del diccionari, la n{id}: tres colors que el llibre dóna per bons junts."
   }

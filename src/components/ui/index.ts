@@ -18,7 +18,6 @@ export { Card } from "./Card";
 export { Sheet } from "./Sheet";
 export { ToastProvider, useToast } from "./toast";
 export { Icon } from "./Icon";
-export { InfoHint } from "./InfoHint";
 export { EmptyState } from "./EmptyState";
 export { GridSkeleton } from "./GridSkeleton";
 export { Flag } from "./Flag";

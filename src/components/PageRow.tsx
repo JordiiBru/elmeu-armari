@@ -5,8 +5,7 @@ import type { ReactNode } from "react";
  * title on the left, the content on the right, a strong hairline above. On
  * a phone it stacks; on a desktop it uses the width instead of a single
  * narrow column. Shared by `/ajuda`, `/stats` and `/settings`, so the three
- * feel like one book. The id is the anchor the help hints link to
- * (`/ajuda#colours`).
+ * feel like one book. The id is its anchor (`/ajuda#colours`).
  */
 export function PageRow({
   id,

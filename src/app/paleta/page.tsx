@@ -1,10 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { palettes, namedColors, paletteColors } from "@/lib/colors";
 import PaletaBrowser from "@/components/PaletaBrowser";
-import { InfoHint, PageContainer, SectionHeader } from "@/components/ui";
+import { PageContainer, SectionHeader } from "@/components/ui";
 
 export default async function PaletaPage() {
-  const [t, tHelp] = await Promise.all([getTranslations("paleta"), getTranslations("help")]);
+  const t = await getTranslations("paleta");
   const colors = namedColors.map((c) => ({
     index: c.index,
     name: c.name,
@@ -24,24 +24,13 @@ export default async function PaletaPage() {
     <PageContainer width="wide">
       <SectionHeader
         title={t("title")}
-        subtitle={
-          <>
-            {t.rich("subtitle", {
-              // The title of the book, in its own script: it is a name, not a
-              // string to translate, and it must not inherit the italic.
-              jp: (chunks) => (
-                <span className="not-italic tracking-wide text-text-primary">
-                  {chunks}
-                </span>
-              ),
-            })}
-            <span className="ml-3">
-              <InfoHint label={tHelp("hintLabel")} href="/ajuda#colours" moreLabel={tHelp("more")}>
-                {tHelp("hints.paleta")}
-              </InfoHint>
-            </span>
-          </>
-        }
+        subtitle={t.rich("subtitle", {
+          // The title of the book, in its own script: it is a name, not a
+          // string to translate, and it must not inherit the italic.
+          jp: (chunks) => (
+            <span className="not-italic tracking-wide text-text-primary">{chunks}</span>
+          ),
+        })}
       />
 
       <PaletaBrowser colors={colors} palettesById={palettesById} />

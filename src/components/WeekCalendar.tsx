@@ -8,7 +8,7 @@ import type { GarmentWithColors } from "@/lib/prendas/types";
 import { DayPhoto } from "./DayPhoto";
 import { OutfitCollage, OutfitTile, outfitSubtitle } from "./OutfitTile";
 import { OutfitSheet } from "./OutfitSheet";
-import { Card, Icon, Sheet, Text, EmptyState } from "@/components/ui";
+import { Card, Icon, Sheet, Text, EmptyState, TextLink } from "@/components/ui";
 
 function parseDay(iso: string): Date {
   return new Date(`${iso}T00:00:00Z`);
@@ -85,6 +85,7 @@ export function WeekCalendar({
       <EmptyState
         title={t("emptyWeek")}
         hint={t("emptyWeekHint")}
+        action={<TextLink href="#combinar">{t("emptyWeekAction")}</TextLink>}
       />
     );
   }

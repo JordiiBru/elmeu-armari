@@ -54,15 +54,6 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-/** "2 – 4 November", in the active locale, from two day keys. */
-function rangeLabel(startISO: string, endISO: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  }).formatRange(isoToDay(startISO), isoToDay(endISO));
-}
-
 /** Wrapping grid sized to the screen, never a horizontal scroller. */
 const TILE_GRID = "grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-3";
 
@@ -177,11 +168,12 @@ function PieceTile({ garment, note }: { garment: GarmentWithColors; note?: strin
 function DayCell({
   day,
   n,
-  laundryAfter,
+  washed,
 }: {
   day: TripDay;
   n: number;
-  laundryAfter: boolean;
+  /** What goes in the wash once this day is over. */
+  washed: GarmentWithColors[];
 }) {
   const t = useTranslations("maleta.result");
   const locale = useLocale();
@@ -220,12 +212,8 @@ function DayCell({
               </Text>
             </Stack>
           )}
-          {laundryAfter && (
-            <Text variant="small" italic tone="secondary">
-              {t("laundryHere")}
-            </Text>
-          )}
         </Stack>
+        <Stack gap={5}>
         {day.outfit ? (
           <ul className="grid grid-cols-4 gap-2 sm:grid-cols-5 lg:grid-cols-7">
             {pieces.map((g) => (
@@ -237,87 +225,68 @@ function DayCell({
             {t(`missing.${day.missing ?? "colour"}`)}
           </Text>
         )}
+        {washed.length > 0 && (
+          <Stack gap={2}>
+            <Text variant="small" italic tone="secondary" as="p">
+              {t("laundryHere")}
+            </Text>
+            <ul className="grid grid-cols-6 gap-2 sm:grid-cols-8 lg:grid-cols-12">
+              {washed.map((g) => (
+                <li key={g.id} className="min-w-0">
+                  <PieceThumb garment={g} thumb loading="lazy" sizes="60px" className="aspect-[3/4] w-full border border-border" />
+                </li>
+              ))}
+            </ul>
+          </Stack>
+        )}
+        </Stack>
       </div>
     </li>
-  );
-}
-
-function Summary({
-  plan,
-  weather,
-  mode,
-}: {
-  plan: TripPlan;
-  weather: TripWeather;
-  mode: PackMode;
-}) {
-  const t = useTranslations("maleta");
-  const locale = useLocale();
-  const first = plan.days[0].date;
-  const last = plan.days[plan.days.length - 1].date;
-  const facts = [
-    { label: t("result.facts.weather"), value: t(`weather.${weather}`) },
-    { label: t("result.facts.mode"), value: t(`mode.${mode}`) },
-    { label: t("result.facts.laundry"), value: t("result.laundryCount", { count: plan.laundry.length }) },
-  ];
-  return (
-    <Stack as="header" gap={4} align="center" className="border-y border-border-strong py-12 text-center">
-      <Heading level="hero" as="h2" className="tabular-nums sm:text-[length:var(--font-size-display)]">
-        {t("length", { days: plan.days.length, nights: plan.nights })}
-      </Heading>
-      <Text variant="subtitle" italic tone="secondary" as="p">
-        {rangeLabel(first, last, locale)}
-      </Text>
-      <dl className="mt-4 grid grid-cols-2 gap-x-10 gap-y-5 sm:grid-cols-4">
-        {facts.map((f) => (
-          <div key={f.label} className="flex flex-col gap-1">
-            <Text variant="caption" tone="secondary" as="dt">
-              {f.label}
-            </Text>
-            <Text as="dd" className="font-serif text-lg">
-              {f.value}
-            </Text>
-          </div>
-        ))}
-      </dl>
-    </Stack>
   );
 }
 
 function PlanView({
   plan,
   weather,
-  mode,
+  onTryLaundry,
 }: {
   plan: TripPlan;
   weather: TripWeather;
-  mode: PackMode;
+  /** Plan again with laundry on; absent when it already is. */
+  onTryLaundry?: () => void;
 }) {
-  const t = useTranslations("maleta.result");
+  const t = useTranslations("maleta");
   const tLabels = useTranslations("labels");
-  const locale = useLocale();
-  const dayNumber = new Map(plan.days.map((d, i) => [d.date, i + 1]));
-  const washDays = new Set(plan.laundry.map((s) => s.after));
+  const washedAfter = new Map(plan.laundry.map((s) => [s.after, s.garments]));
+  // The missing piece is usually in the wash, not missing from the wardrobe.
+  const laundryHelps = plan.days.some((d) => d.missing === "top" || d.missing === "pants");
   // Scroll the plan into view when it appears: the form above it is long.
   const reveal = useCallback((el: HTMLElement | null) => {
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
   return (
-    <div ref={reveal} className="flex scroll-mt-6 flex-col gap-16">
-      <Summary plan={plan} weather={weather} mode={mode} />
-
-      <Section title={t("days")}>
+    <div ref={reveal} className="flex scroll-mt-[100px] flex-col gap-16">
+      <Section title={t("result.days")}>
+        {/* The one thing worked out for you rather than asked. */}
+        <Text variant="small" italic tone="secondary" as="p">
+          {t("result.weather", { weather: t(`weather.${weather}`) })}
+        </Text>
+        {laundryHelps && onTryLaundry && (
+          <TextButton type="button" onClick={onTryLaundry} className="self-start">
+            {t("tryLaundry")}
+          </TextButton>
+        )}
         <ol>
           {plan.days.map((day, i) => (
-            <DayCell key={day.date} day={day} n={i + 1} laundryAfter={washDays.has(day.date)} />
+            <DayCell key={day.date} day={day} n={i + 1} washed={washedAfter.get(day.date) ?? []} />
           ))}
         </ol>
       </Section>
 
-      <Section title={t("packed")}>
+      <Section title={t("result.packed")}>
         <Text variant="small" tone="secondary">
-          {t("packedCount", { count: plan.packed.length })}
+          {t("result.packedCount", { count: plan.packed.length })}
         </Text>
         <Stack gap={6}>
           {PACK_ORDER.map((category) => {
@@ -339,27 +308,6 @@ function PlanView({
         </Stack>
       </Section>
 
-      {plan.laundry.length > 0 && (
-        <Section title={t("laundry")}>
-          <Stack as="ol" gap={6}>
-            {plan.laundry.map((session) => (
-              <Stack as="li" key={session.after} gap={3}>
-                <Text as="h3" className="font-serif">
-                  {t("laundryAfter", {
-                    n: dayNumber.get(session.after) ?? 0,
-                    date: dayLabel(session.after, locale),
-                  })}
-                </Text>
-                <ul className={TILE_GRID}>
-                  {session.garments.map((g) => (
-                    <PieceTile key={g.id} garment={g} />
-                  ))}
-                </ul>
-              </Stack>
-            ))}
-          </Stack>
-        </Section>
-      )}
     </div>
   );
 }
@@ -389,11 +337,11 @@ export function PackPlanner({
   const [poolIds, setPoolIds] = useState(() => new Set(pool.map((g) => g.id)));
   const [shoeIds, setShoeIds] = useState(() => new Set(shoes.map((g) => g.id)));
   const [accessoryIds, setAccessoryIds] = useState(() => new Set(accessories.map((g) => g.id)));
-  // The plan keeps what it was asked with, so its summary does not change
+  // The plan keeps what it was asked with, so what it says does not change
   // when the form is touched afterwards. A new id remounts the view, which
   // scrolls it into sight again.
   const [result, setResult] = useState<
-    | { id: number; plan: TripPlan; weather: TripWeather; mode: PackMode; laundry: boolean }
+    | { id: number; plan: TripPlan; weather: TripWeather; laundry: boolean }
     | TripError
     | null
   >(null);
@@ -439,7 +387,7 @@ export function PackPlanner({
       }
       setSeen(new Set([...base, ...next.days.flatMap((d) => (d.look ? [d.look] : []))]));
       setSeenFor(key);
-      setResult({ id: (plan?.id ?? 0) + 1, plan: next, weather, mode, laundry: useLaundry });
+      setResult({ id: (plan?.id ?? 0) + 1, plan: next, weather, laundry: useLaundry });
     });
   };
 
@@ -485,38 +433,46 @@ export function PackPlanner({
       <PiecePicker title={t("pool.shoes")} garments={shoes} selected={shoeIds} onChange={setShoeIds} />
       <PiecePicker title={t("pool.accessories")} garments={accessories} selected={accessoryIds} onChange={setAccessoryIds} />
 
-      <Stack gap={3}>
-        <Button type="button" size="lg" onClick={() => submit()} loading={pending} loadingText={t("submitting")} className="self-start">
-          {t("submit")}
-        </Button>
-        {(result === "range" || result === "tooLong") && (
-          <Text variant="small" italic className="font-serif text-danger" role="alert">
-            {t(`errors.${result}`, { max: MAX_TRIP_DAYS })}
-          </Text>
-        )}
-      </Stack>
+      {/* One button for one action: at the foot of the form until there is a
+          plan, then pinned to the corner, so another proposal is a tap away
+          from anywhere in a long result. */}
+      {!plan && (
+        <Stack gap={3}>
+          <Button type="button" size="lg" onClick={() => submit()} loading={pending} loadingText={t("submitting")} className="self-start">
+            {t("submit")}
+          </Button>
+          {(result === "range" || result === "tooLong") && (
+            <Text variant="small" italic className="font-serif text-danger" role="alert">
+              {t(`errors.${result}`, { max: MAX_TRIP_DAYS })}
+            </Text>
+          )}
+        </Stack>
+      )}
 
       {plan && (
-        <Stack gap={5}>
-          <div className="fixed right-6 bottom-6 z-20 flex flex-wrap items-center gap-4 border border-border-strong bg-background p-3">
-            <Button type="button" variant="secondary" onClick={() => submit()} loading={pending} loadingText={t("submitting")}>
+        // Room at the foot for the pinned button: it never covers a piece
+        // at the end of the page.
+        <div className="pb-20">
+          <PlanView
+            key={plan.id}
+            plan={plan.plan}
+            weather={plan.weather}
+            onTryLaundry={
+              plan.laundry
+                ? undefined
+                : () => {
+                    setLaundry(true);
+                    submit({ laundry: true });
+                  }
+            }
+          />
+          {/* The wrapper is what is fixed: Button is `relative` itself. */}
+          <div className="fixed right-6 bottom-6 z-20">
+            <Button type="button" size="lg" onClick={() => submit()} loading={pending} loadingText={t("submitting")}>
               {t("reroll")}
             </Button>
-            {!plan.laundry && plan.plan.days.some((d) => d.missing === "top" || d.missing === "pants") && (
-              <TextButton
-                type="button"
-                tone="secondary"
-                onClick={() => {
-                  setLaundry(true);
-                  submit({ laundry: true });
-                }}
-              >
-                {t("tryLaundry")}
-              </TextButton>
-            )}
           </div>
-          <PlanView key={plan.id} plan={plan.plan} weather={plan.weather} mode={plan.mode} />
-        </Stack>
+        </div>
       )}
     </Stack>
   );

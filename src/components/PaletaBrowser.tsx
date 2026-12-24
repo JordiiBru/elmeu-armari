@@ -60,7 +60,7 @@ export default function PaletaBrowser({
           hint={t("noResultsHint")}
         />
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-6 gap-y-12">
+        <div className="grid grid-cols-3 gap-x-4 gap-y-7 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 md:gap-x-6 md:gap-y-9">
           {filtered.map((c) => (
             <Card
               key={c.index}
@@ -73,16 +73,8 @@ export default function PaletaBrowser({
                 className="aspect-square w-full transition-transform duration-[var(--duration-slow)] ease-[var(--ease-standard)] group-hover:-translate-y-1 group-active:translate-y-0"
                 style={{ backgroundColor: c.hex }}
               />
-              <div className="flex items-baseline justify-between pt-3">
-                <Text as="span" className="font-serif leading-tight">
-                  {c.name}
-                </Text>
-                <Text variant="caption" tabular>
-                  n{String(c.index).padStart(3, "0")}
-                </Text>
-              </div>
-              <Text variant="mono" tone="secondary" as="span" className="mt-0.5 block">
-                {c.hex.toUpperCase()}
+              <Text as="span" className="block pt-2 font-serif type-small leading-tight break-words">
+                {c.name}
               </Text>
             </Card>
           ))}

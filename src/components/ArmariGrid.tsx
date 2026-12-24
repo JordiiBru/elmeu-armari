@@ -5,11 +5,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { GarmentCard, AddGarmentCard } from "@/components/GarmentCard";
 import { filterGarments } from "@/lib/prendas/filtering";
-import type { GarmentState } from "@/lib/prendas/filtering";
 import type { GarmentWithColors, Category, Texture, Season } from "@/lib/prendas/types";
 import { CATEGORIES, SEASONS, ALL_FITS, TEXTURES, ALL_LENGTHS } from "@/lib/prendas/types";
 import { optionLabel } from "@/lib/prendas/labels";
-import { Input, Icon, EmptyState, TextButton, InfoHint } from "@/components/ui";
+import { Input, Icon, EmptyState, TextButton } from "@/components/ui";
 
 interface Props {
   garments: GarmentWithColors[];
@@ -51,19 +50,15 @@ function FilterTag({
 
 function FilterRow({
   label,
-  hint,
   children,
 }: {
   label: string;
-  /** An `InfoHint` for a row whose label alone does not say what it filters. */
-  hint?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <div className="grid grid-cols-[100px_1fr] gap-6 items-baseline">
       <span className="type-caption pt-0.5">
         {label}
-        {hint && <span className="ml-2">{hint}</span>}
       </span>
       <div className="flex flex-wrap gap-x-5 gap-y-2">{children}</div>
     </div>
@@ -73,13 +68,6 @@ function FilterRow({
 export function ArmariGrid({ garments, defaultSeason }: Props) {
   const t = useTranslations("armari");
   const tLabel = useTranslations("labels");
-  const tLaundry = useTranslations("bugaderia.grid");
-  const tHelp = useTranslations("help");
-  const hint = (text: string, section: string) => (
-    <InfoHint label={tHelp("hintLabel")} href={`/ajuda#${section}`} moreLabel={tHelp("more")}>
-      {text}
-    </InfoHint>
-  );
   const initialParams = useSearchParams();
   const [filtersOpen, setFiltersOpen] = useState(false);
 
@@ -101,9 +89,6 @@ export function ArmariGrid({ garments, defaultSeason }: Props) {
     () => initialParams.getAll("len")
   );
   const [colors, setColors] = useState<string[]>(() => initialParams.getAll("color"));
-  const [states, setStates] = useState<GarmentState[]>(
-    () => initialParams.getAll("state") as GarmentState[]
-  );
   const [query, setQuery] = useState<string>(() => initialParams.get("q") ?? "");
   const [isAutoSeason, setIsAutoSeason] = useState(
     () => !initialParams.has("season") && !!defaultSeason
@@ -116,7 +101,6 @@ export function ArmariGrid({ garments, defaultSeason }: Props) {
     textures.length > 0 ||
     lengths.length > 0 ||
     colors.length > 0 ||
-    states.length > 0 ||
     query !== "";
 
   useEffect(() => {
@@ -127,12 +111,11 @@ export function ArmariGrid({ garments, defaultSeason }: Props) {
     textures.forEach((t) => params.append("tex", t));
     lengths.forEach((l) => params.append("len", l));
     colors.forEach((c) => params.append("color", c));
-    states.forEach((s) => params.append("state", s));
     if (query) params.set("q", query);
     const qs = params.toString();
     const next = qs ? `?${qs}` : window.location.pathname;
     window.history.replaceState(null, "", next);
-  }, [categories, seasons, fits, textures, lengths, colors, states, query]);
+  }, [categories, seasons, fits, textures, lengths, colors, query]);
 
   const toggleIn = useCallback(
     <T extends string>(setter: React.Dispatch<React.SetStateAction<T[]>>, value: T) => {
@@ -155,7 +138,6 @@ export function ArmariGrid({ garments, defaultSeason }: Props) {
     setTextures([]);
     setLengths([]);
     setColors([]);
-    setStates([]);
     setQuery("");
     setIsAutoSeason(false);
   }, []);
@@ -183,10 +165,11 @@ export function ArmariGrid({ garments, defaultSeason }: Props) {
         textures,
         lengths,
         colors,
-        states,
+        // Clean or dirty is the laundry's question, asked at /bugaderia.
+        states: [],
         query,
       }),
-    [garments, categories, seasons, fits, textures, lengths, colors, states, query]
+    [garments, categories, seasons, fits, textures, lengths, colors, query]
   );
 
   const activeCount =
@@ -196,18 +179,17 @@ export function ArmariGrid({ garments, defaultSeason }: Props) {
     textures.length +
     lengths.length +
     colors.length +
-    states.length +
     (query ? 1 : 0);
 
   return (
     <>
       <div className="flex flex-col gap-3 mb-6">
         {/* Trigger de filtres */}
-        <div className="flex items-baseline justify-between">
+        <div className="flex min-h-11 items-center justify-between">
           <button
             type="button"
             onClick={() => setFiltersOpen((v) => !v)}
-            className="group inline-flex items-baseline gap-3 type-caption hover:text-text-primary transition-colors"
+            className="group inline-flex min-h-11 items-center gap-3 type-caption hover:text-text-primary transition-colors"
             aria-expanded={filtersOpen}
           >
             <span>{t("filters")}</span>
@@ -224,12 +206,21 @@ export function ArmariGrid({ garments, defaultSeason }: Props) {
               <Icon name="chevron-down" size={12} />
             </span>
           </button>
-          <span className="inline-flex items-baseline gap-2">
+          <span className="inline-flex items-center gap-3">
+            {/* On by default, so it says so and comes off with one tap. */}
             {isAutoSeason && (
-              <span className="font-serif italic text-xs text-text-secondary">
+              <button
+                type="button"
+                onClick={() => {
+                  setSeasons([]);
+                  setIsAutoSeason(false);
+                }}
+                aria-label={t("clearSeason")}
+                className="inline-flex min-h-11 items-center gap-1.5 font-serif italic type-small text-text-secondary transition-colors hover:text-text-primary"
+              >
                 {t("autoSeason")}
-                <span className="ml-2">{hint(tHelp("hints.armariSeason"), "flow")}</span>
-              </span>
+                <Icon name="close" size={12} />
+              </button>
             )}
             <span className="type-caption tabular-nums">
               {filtered.length} / {garments.length}
@@ -274,7 +265,7 @@ export function ArmariGrid({ garments, defaultSeason }: Props) {
                 ))}
               </FilterRow>
 
-              <FilterRow label={t("rows.fit")} hint={hint(tHelp("hints.armariFit"), "flow")}>
+              <FilterRow label={t("rows.fit")}>
                 {ALL_FITS.map((f) => (
                   <FilterTag
                     key={f}
@@ -306,18 +297,6 @@ export function ArmariGrid({ garments, defaultSeason }: Props) {
                     onClick={() => toggleIn(setLengths, l)}
                   >
                     {optionLabel(tLabel, "length", l)}
-                  </FilterTag>
-                ))}
-              </FilterRow>
-
-              <FilterRow label={t("rows.state")} hint={hint(tHelp("hints.armariState"), "flow")}>
-                {(["clean", "dirty"] as const).map((s) => (
-                  <FilterTag
-                    key={s}
-                    active={states.includes(s)}
-                    onClick={() => toggleIn(setStates, s)}
-                  >
-                    {s === "clean" ? tLaundry("clean") : tLaundry("dirty")}
                   </FilterTag>
                 ))}
               </FilterRow>

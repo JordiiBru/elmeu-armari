@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { GarmentWithColors } from "@/lib/prendas/types";
 import { markDirtyAction, markCleanAction } from "@/app/bugaderia/actions";
@@ -54,9 +54,12 @@ function GarmentPickCard({
 export function LaundryPicker({
   mode,
   garments,
+  emptyAction,
 }: {
   mode: Mode;
   garments: GarmentWithColors[];
+  /** What to do about an empty pile. */
+  emptyAction?: ReactNode;
 }) {
   const t = useTranslations("bugaderia.picker");
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -93,7 +96,7 @@ export function LaundryPicker({
   };
 
   if (garments.length === 0) {
-    return <EmptyState title={t(`${mode}.empty`)} />;
+    return <EmptyState title={t(`${mode}.empty`)} action={emptyAction} />;
   }
 
   return (
