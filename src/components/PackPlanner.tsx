@@ -4,9 +4,8 @@ import { useCallback, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { GarmentWithColors } from "@/lib/prendas/types";
 import { palettes } from "@/lib/colors";
-import { planTrip, MAX_TRIP_DAYS } from "@/lib/outfits/pack";
-import { weatherFor } from "@/lib/outfits/pack";
-import type { PackMode, TripDay, TripError, TripPlan, TripWeather } from "@/lib/outfits/pack";
+import { planTrip, weatherFor, MAX_TRIP_DAYS } from "@/lib/outfits/pack";
+import type { PackMode, TripDay, TripError, TripPlan } from "@/lib/outfits/pack";
 import { addDays, daysBetween, dayToISO, isoToDay } from "@/lib/outfits/week";
 import { PieceThumb } from "./PieceThumb";
 import { pieceLabel } from "./OutfitTile";
@@ -23,8 +22,8 @@ import {
   TextButton,
 } from "@/components/ui";
 
-/** What the pool checklist offers: the pieces the plan wears, plus coats. */
-const POOL_CATEGORIES = new Set(["SHIRT", "SWEATER", "PANTS", "OUTERWEAR"]);
+/** What the planner takes as clothes: the pieces the plan wears, plus coats. */
+const CLOTHES = ["SHIRT", "SWEATER", "PANTS", "OUTERWEAR"];
 
 /** A first trip is a long weekend. */
 const DEFAULT_TRIP_DAYS = 3;
@@ -59,6 +58,7 @@ const TILE_GRID = "grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-3";
 
 /** The suitcase grouped the way it is packed: outer layers first. */
 const PACK_ORDER = ["OUTERWEAR", "SHIRT", "SWEATER", "PANTS", "SHOES", "ACCESSORI"] as const;
+type PackCategory = (typeof PACK_ORDER)[number];
 
 function ToggleTile({
   garment,
@@ -95,61 +95,90 @@ function ToggleTile({
   );
 }
 
-function PiecePicker({
-  title,
+/** Pieces shown on a closed row: enough to recognise the group. */
+const ROW_PREVIEW = 4;
+
+/**
+ * One kind of piece as a row, closed by default: the whole wardrobe comes
+ * along until you say otherwise, so choosing is something you open, not
+ * something you scroll past. It says how much of it is coming.
+ */
+function PieceRow({
+  category,
   garments,
   selected,
+  open,
+  onToggle,
   onChange,
 }: {
-  title: string;
+  category: PackCategory;
   garments: GarmentWithColors[];
-  selected: Set<string>;
+  selected: ReadonlySet<string>;
+  open: boolean;
+  onToggle: () => void;
   onChange: (next: Set<string>) => void;
 }) {
   const t = useTranslations("maleta.pool");
   const tLabels = useTranslations("labels");
-  const count = garments.filter((g) => selected.has(g.id)).length;
+  const coming = garments.filter((g) => selected.has(g.id));
+  const all = coming.length === garments.length;
 
-  const toggle = (id: string) => {
+  const set = (ids: string[], on: boolean) => {
     const next = new Set(selected);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
+    for (const id of ids) {
+      if (on) next.add(id);
+      else next.delete(id);
+    }
     onChange(next);
   };
+  const ids = garments.map((g) => g.id);
 
   return (
-    <Section title={title}>
-      {garments.length === 0 ? (
-        <Text variant="small" italic tone="secondary">
-          {t("empty")}
-        </Text>
-      ) : (
-        <>
-          <div className="flex items-center gap-6">
-            <Text variant="small" tone="secondary" tabular>
-              {t("count", { selected: count, total: garments.length })}
-            </Text>
-            <TextButton type="button" tone="secondary" onClick={() => onChange(new Set(garments.map((g) => g.id)))}>
-              {t("all")}
-            </TextButton>
-            <TextButton type="button" tone="secondary" onClick={() => onChange(new Set())}>
-              {t("none")}
-            </TextButton>
-          </div>
-          <div className={TILE_GRID}>
+    <li className="border-b border-border">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggle}
+        className="flex min-h-16 w-full items-center gap-4 py-2.5 text-left outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
+      >
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="font-serif text-lg leading-snug">{t(`kinds.${category}`)}</span>
+          <Text variant="caption" tone={all ? "secondary" : "primary"} tabular as="span">
+            {all
+              ? t("all")
+              : coming.length === 0
+                ? t("none")
+                : t("count", { selected: coming.length, total: garments.length })}
+          </Text>
+        </span>
+        {!open && (
+          <span aria-hidden className="flex flex-shrink-0 gap-1">
+            {coming.slice(0, ROW_PREVIEW).map((g) => (
+              <PieceThumb key={g.id} garment={g} thumb loading="lazy" sizes="36px" className="h-11 w-8 border border-border" />
+            ))}
+          </span>
+        )}
+        <Icon name="chevron-down" size={16} className={`flex-shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="flex flex-col gap-2 pb-6">
+          <TextButton type="button" tone="secondary" onClick={() => set(ids, !all)} className="self-start">
+            {all ? t("removeAll") : t("addAll")}
+          </TextButton>
+          <div className="grid grid-cols-4 gap-3 sm:grid-cols-6">
             {garments.map((g) => (
               <ToggleTile
                 key={g.id}
                 garment={g}
                 selected={selected.has(g.id)}
-                onToggle={() => toggle(g.id)}
+                onToggle={() => set([g.id], !selected.has(g.id))}
                 label={pieceLabel(tLabels, g)}
               />
             ))}
           </div>
-        </>
+        </div>
       )}
-    </Section>
+    </li>
   );
 }
 
@@ -247,11 +276,9 @@ function DayCell({
 
 function PlanView({
   plan,
-  weather,
   onTryLaundry,
 }: {
   plan: TripPlan;
-  weather: TripWeather;
   /** Plan again with laundry on; absent when it already is. */
   onTryLaundry?: () => void;
 }) {
@@ -268,10 +295,6 @@ function PlanView({
   return (
     <div ref={reveal} className="flex scroll-mt-[100px] flex-col gap-16">
       <Section title={t("result.days")}>
-        {/* The one thing worked out for you rather than asked. */}
-        <Text variant="small" italic tone="secondary" as="p">
-          {t("result.weather", { weather: t(`weather.${weather}`) })}
-        </Text>
         {laundryHelps && onTryLaundry && (
           <TextButton type="button" onClick={onTryLaundry} className="self-start">
             {t("tryLaundry")}
@@ -307,7 +330,6 @@ function PlanView({
           })}
         </Stack>
       </Section>
-
     </div>
   );
 }
@@ -325,23 +347,23 @@ export function PackPlanner({
   todayISO: string;
 }) {
   const t = useTranslations("maleta");
-  const pool = garments.filter((g) => POOL_CATEGORIES.has(g.category));
-  const shoes = garments.filter((g) => g.category === "SHOES");
-  const accessories = garments.filter((g) => g.category === "ACCESSORI");
+  const kinds = PACK_ORDER.map((category) => ({
+    category,
+    garments: garments.filter((g) => g.category === category),
+  })).filter((k) => k.garments.length > 0);
 
   const [start, setStart] = useState(todayISO);
   const [end, setEnd] = useState(() => dayToISO(addDays(isoToDay(todayISO), DEFAULT_TRIP_DAYS - 1)));
   const [mode, setMode] = useState<PackMode>("minimize");
   const [laundry, setLaundry] = useState(false);
   // Everything is offered by default: the person takes out what stays home.
-  const [poolIds, setPoolIds] = useState(() => new Set(pool.map((g) => g.id)));
-  const [shoeIds, setShoeIds] = useState(() => new Set(shoes.map((g) => g.id)));
-  const [accessoryIds, setAccessoryIds] = useState(() => new Set(accessories.map((g) => g.id)));
+  const [packing, setPacking] = useState<ReadonlySet<string>>(() => new Set(garments.map((g) => g.id)));
+  const [openKind, setOpenKind] = useState<PackCategory | null>(null);
   // The plan keeps what it was asked with, so what it says does not change
   // when the form is touched afterwards. A new id remounts the view, which
   // scrolls it into sight again.
   const [result, setResult] = useState<
-    | { id: number; plan: TripPlan; weather: TripWeather; laundry: boolean }
+    | { id: number; plan: TripPlan; laundry: boolean }
     | TripError
     | null
   >(null);
@@ -355,6 +377,9 @@ export function PackPlanner({
 
   const span = start && end ? daysBetween(isoToDay(start), isoToDay(end)) + 1 : 0;
 
+  const packedOf = (categories: readonly string[]) =>
+    garments.filter((g) => categories.includes(g.category) && packing.has(g.id));
+
   const submit = (overrides?: { laundry?: boolean }) => {
     if (!start || !end) {
       setResult("range");
@@ -362,10 +387,10 @@ export function PackPlanner({
     }
     const useLaundry = overrides?.laundry ?? laundry;
     // A trip that starts today is not washed yet: a dirty piece stays home.
-    const chosen = pool.filter((g) => poolIds.has(g.id));
+    const chosen = packedOf(CLOTHES);
     const leaving = start === todayISO ? chosen.filter((g) => !g.dirtySince) : chosen;
     const weather = weatherFor(chosen);
-    const key = [start, end, weather, mode, useLaundry, [...poolIds].sort(), [...shoeIds].sort(), [...accessoryIds].sort()].join("|");
+    const key = [start, end, weather, mode, useLaundry, [...packing].sort()].join("|");
     const base = key === seenFor ? seen : new Set<string>();
     startTransition(() => {
       const next = planTrip({
@@ -375,8 +400,8 @@ export function PackPlanner({
         mode,
         laundry: useLaundry,
         pool: leaving,
-        shoes: shoes.filter((g) => shoeIds.has(g.id)),
-        accessories: accessories.filter((g) => accessoryIds.has(g.id)),
+        shoes: packedOf(["SHOES"]),
+        accessories: packedOf(["ACCESSORI"]),
         palettes,
         // Pressing again proposes looks not shown yet, while there are any.
         seen: base,
@@ -387,67 +412,87 @@ export function PackPlanner({
       }
       setSeen(new Set([...base, ...next.days.flatMap((d) => (d.look ? [d.look] : []))]));
       setSeenFor(key);
-      setResult({ id: (plan?.id ?? 0) + 1, plan: next, weather, laundry: useLaundry });
+      setResult({ id: (plan?.id ?? 0) + 1, plan: next, laundry: useLaundry });
     });
   };
 
   return (
-    <Stack gap={7}>
-      <Section title={t("trip")}>
-        <div className="grid grid-cols-2 gap-6 max-w-md">
-          <Field label={t("start")} htmlFor="trip-start">
-            <Input id="trip-start" type="date" value={start} min={todayISO} onChange={(e) => setStart(e.target.value)} />
-          </Field>
-          <Field label={t("end")} htmlFor="trip-end">
-            <Input id="trip-end" type="date" value={end} min={start || todayISO} onChange={(e) => setEnd(e.target.value)} />
-          </Field>
-        </div>
-        {span >= 1 && (
-          <Text variant="subtitle" italic tone="secondary" tabular>
-            {t("length", { days: span, nights: span - 1 })}
-          </Text>
-        )}
-      </Section>
-
-      <Section title={t("preferences")}>
-        <Stack gap={2}>
-          <Text variant="caption" as="h3">
-            {t("mode.label")}
-          </Text>
-          <SegmentedControl<PackMode>
-            value={mode}
-            onChange={setMode}
-            ariaLabel={t("mode.label")}
-            options={[
-              { value: "minimize", label: t("mode.minimize") },
-              { value: "noRepeat", label: t("mode.noRepeat") },
-            ]}
-            className="self-start"
-          />
-        </Stack>
-
-        <Checkbox label={t("laundry.label")} checked={laundry} onChange={(e) => setLaundry(e.target.checked)} />
-      </Section>
-
-      <PiecePicker title={t("pool.clothes")} garments={pool} selected={poolIds} onChange={setPoolIds} />
-      <PiecePicker title={t("pool.shoes")} garments={shoes} selected={shoeIds} onChange={setShoeIds} />
-      <PiecePicker title={t("pool.accessories")} garments={accessories} selected={accessoryIds} onChange={setAccessoryIds} />
-
-      {/* One button for one action: at the foot of the form until there is a
-          plan, then pinned to the corner, so another proposal is a tap away
-          from anywhere in a long result. */}
-      {!plan && (
-        <Stack gap={3}>
-          <Button type="button" size="lg" onClick={() => submit()} loading={pending} loadingText={t("submitting")} className="self-start">
-            {t("submit")}
-          </Button>
-          {(result === "range" || result === "tooLong") && (
-            <Text variant="small" italic className="font-serif text-danger" role="alert">
-              {t(`errors.${result}`, { max: MAX_TRIP_DAYS })}
-            </Text>
+    <Stack gap={9} className="md:gap-16">
+      {/* Dates and the button first: that is a whole answer already. What
+          to leave at home sits under it on a phone, beside it from lg. */}
+      <div className="grid gap-12 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-16">
+        <Stack gap={6}>
+          <Stack gap={3}>
+            <div className="grid grid-cols-2 gap-6">
+              <Field label={t("start")} htmlFor="trip-start">
+                <Input id="trip-start" type="date" value={start} min={todayISO} onChange={(e) => setStart(e.target.value)} />
+              </Field>
+              <Field label={t("end")} htmlFor="trip-end">
+                <Input id="trip-end" type="date" value={end} min={start || todayISO} onChange={(e) => setEnd(e.target.value)} />
+              </Field>
+            </div>
+            {span >= 1 && (
+              <Text variant="subtitle" italic tone="secondary" tabular>
+                {t("length", { days: span, nights: span - 1 })}
+              </Text>
+            )}
+          </Stack>
+          <Stack gap={2}>
+            <SegmentedControl<PackMode>
+              value={mode}
+              onChange={setMode}
+              ariaLabel={t("mode.label")}
+              options={[
+                { value: "minimize", label: t("mode.minimize") },
+                { value: "noRepeat", label: t("mode.noRepeat") },
+              ]}
+              className="self-start"
+            />
+            <Checkbox label={t("laundry.label")} checked={laundry} onChange={(e) => setLaundry(e.target.checked)} />
+          </Stack>
+          {/* One button for one action: here until there is a plan, then
+              pinned to the corner, so another proposal is a tap away from
+              anywhere in a long result. */}
+          {!plan && (
+            <Stack gap={3}>
+              <Button type="button" size="lg" onClick={() => submit()} loading={pending} loadingText={t("submitting")} className="w-full">
+                {t("submit")}
+              </Button>
+              {(result === "range" || result === "tooLong") && (
+                <Text variant="small" italic className="font-serif text-danger" role="alert">
+                  {t(`errors.${result}`, { max: MAX_TRIP_DAYS })}
+                </Text>
+              )}
+            </Stack>
           )}
         </Stack>
-      )}
+
+        <section>
+          <div className="flex items-baseline justify-between gap-4 border-b border-border-strong pb-3">
+            <Heading level="title" as="h2">
+              {t("pool.title")}
+            </Heading>
+            {/* Beside the pieces because they decide it: take the coats out
+                and it turns warm. */}
+            <Text variant="small" italic tone="secondary" as="p" aria-live="polite" className="flex-shrink-0">
+              {t("weatherNow", { weather: t(`weather.${weatherFor(packedOf(CLOTHES))}`) })}
+            </Text>
+          </div>
+          <ul>
+            {kinds.map((k) => (
+              <PieceRow
+                key={k.category}
+                category={k.category}
+                garments={k.garments}
+                selected={packing}
+                open={openKind === k.category}
+                onToggle={() => setOpenKind((c) => (c === k.category ? null : k.category))}
+                onChange={setPacking}
+              />
+            ))}
+          </ul>
+        </section>
+      </div>
 
       {plan && (
         // Room at the foot for the pinned button: it never covers a piece
@@ -456,7 +501,6 @@ export function PackPlanner({
           <PlanView
             key={plan.id}
             plan={plan.plan}
-            weather={plan.weather}
             onTryLaundry={
               plan.laundry
                 ? undefined

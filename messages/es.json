@@ -334,8 +334,7 @@
   },
   "maleta": {
     "title": "maleta",
-    "trip": "El viaje",
-    "preferences": "Preferencias",
+    "weatherNow": "Tiempo: {weather}",
     "start": "Salida",
     "end": "Vuelta",
     "length": "{days, plural, one {# día} other {# días}} · {nights, plural, one {# noche} other {# noches}}",
@@ -353,13 +352,20 @@
       "label": "Haré colada durante el viaje"
     },
     "pool": {
-      "clothes": "Ropa",
-      "shoes": "Zapatos",
-      "accessories": "Accesorios",
+      "title": "Qué te llevas",
+      "kinds": {
+        "OUTERWEAR": "abrigos",
+        "SHIRT": "camisetas",
+        "SWEATER": "jerséis",
+        "PANTS": "pantalones",
+        "SHOES": "zapatos",
+        "ACCESSORI": "accesorios"
+      },
       "count": "{selected} de {total}",
-      "all": "todas",
-      "none": "ninguna",
-      "empty": "no tienes ninguna en el armario."
+      "all": "todo",
+      "none": "nada",
+      "removeAll": "quitar todo",
+      "addAll": "poner todo"
     },
     "submit": "Hacer la maleta",
     "submitting": "pensando…",
@@ -382,7 +388,6 @@
         "colour": "Ninguna combinación: las piezas que quedan no combinan entre sí. Una pieza negra o blanca combina con todo.",
         "uncoloured": "Ninguna combinación: una prenda no tiene color. Ponle uno para que pueda entrar en las combinaciones."
       },
-      "weather": "Tiempo: {weather}",
       "laundryHere": "Colada al final del día"
     }
   },
@@ -656,7 +661,7 @@
       },
       "maleta": {
         "title": "la maleta",
-        "p1": "Marca las prendas que te llevas, los zapatos y los accesorios, y elige las fechas. La app te propone qué ponerte cada día con lo que has marcado, sin guardar nada.",
+        "p1": "Elige las fechas y pulsa «hacer la maleta»: todo el armario entra de entrada. Abre un tipo de prenda para dejar algo en casa. La app te propone qué ponerte cada día, sin guardar nada.",
         "p2": "El tiempo sale de lo que marcas: con abrigo, frío; con jersey, mixto; sin ninguno de los dos, calor. Los accesorios que te llevas eligen la paleta del día: si un look combina con uno, gana.",
         "p3": "Con colada, la app lava cada dos días y reutiliza las prendas: camisetas y jerséis, un uso entre coladas; pantalones, tres. Sin colada, esos límites valen para todo el viaje, y el día dice qué falta.",
         "p4": "«Otra propuesta» cambia los looks sin añadir prendas. Si tocas algo del formulario, la lista vuelve a empezar. Si el viaje empieza hoy, las prendas sucias se quedan en casa."
