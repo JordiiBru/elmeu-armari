@@ -12,7 +12,7 @@ import type {
 } from "@/lib/colors/matches";
 import { cutParts, optionLabel } from "@/lib/prendas/labels";
 import { PieceThumb } from "./PieceThumb";
-import { Sheet, Text, TextButton, Stack } from "@/components/ui";
+import { Sheet, Text, TextButton, TextLink, Stack } from "@/components/ui";
 
 interface Props {
   garment: GarmentWithColors;
@@ -140,7 +140,7 @@ export function GarmentModal({ garment, onClose }: Props) {
             <div className="flex items-center gap-5 pt-1">
               <Link
                 href={`/edit/${garment.id}`}
-                className="inline-flex min-h-9 items-center font-serif italic type-small text-text-primary hover:text-text-secondary transition-colors"
+                className="inline-flex min-h-11 items-center font-serif italic type-small text-text-primary hover:text-text-secondary transition-colors"
               >
                 {tCommon("edit")}
               </Link>
@@ -195,7 +195,7 @@ export function GarmentModal({ garment, onClose }: Props) {
       {matches.length > 0 && <ColourTable matches={matches} />}
 
       {anchorPalettes.map((group) => (
-        <AnchorSection key={group.anchor.hex} group={group} />
+        <AnchorSection key={group.anchor.hex} group={group} garmentId={garment.id} />
       ))}
     </Sheet>
   );
@@ -281,7 +281,7 @@ function ColourTable({ matches }: { matches: ColourMatch[] }) {
 }
 
 /** Every palette with one anchor colour, grouped by how many colours it has. */
-function AnchorSection({ group }: { group: AnchorPalettes }) {
+function AnchorSection({ group, garmentId }: { group: AnchorPalettes; garmentId: string }) {
   const t = useTranslations("modal");
   const bySize = new Map<number, PaletteView[]>();
   for (const p of group.palettes) {
@@ -298,9 +298,12 @@ function AnchorSection({ group }: { group: AnchorPalettes }) {
         </h3>
       </header>
       {group.palettes.length === 0 ? (
-        <Text italic tone="secondary" className="font-serif">
-          {t("noPalettes")}
-        </Text>
+        <div className="flex flex-wrap items-center gap-x-4">
+          <Text italic tone="secondary" className="font-serif">
+            {t("noPalettes")}
+          </Text>
+          <TextLink href={`/edit/${garmentId}`}>{t("changeColour")}</TextLink>
+        </div>
       ) : (
         [...bySize.entries()].map(([size, list]) => (
           <div key={size}>

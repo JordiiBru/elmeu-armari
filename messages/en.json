@@ -272,7 +272,8 @@
     "colorExact": "exact",
     "colorNearest": "Sanzo Wada",
     "outsideVocabulary": "no Sanzo Wada colour comes close",
-    "noPalettes": "This colour is not in any palette."
+    "noPalettes": "This colour is not in any palette.",
+    "changeColour": "change the colour"
   },
   "armari": {
     "title": "my wardrobe",
@@ -280,13 +281,13 @@
     "filters": "filters",
     "searchPlaceholder": "search by size or note",
     "autoSeason": "current season",
+    "clearSeason": "Remove the season filter",
     "rows": {
       "category": "category",
       "season": "season",
       "fit": "fit",
       "texture": "fabric",
       "length": "length",
-      "state": "state",
       "color": "colour"
     },
     "colorFilter": "Colour {hex}",
@@ -303,6 +304,9 @@
   },
   "bugaderia": {
     "title": "laundry",
+    "nothing": "nothing to wash, yet.",
+    "addGarment": "add a garment",
+    "goToBasket": "see the basket",
     "viewsLabel": "Which pile you are looking at",
     "views": {
       "clean": "clean",
@@ -378,14 +382,7 @@
         "colour": "No combination: the pieces left don't go together. A black or white piece goes with everything.",
         "uncoloured": "No combination: a piece has no colour. Give it one so it can join the outfits."
       },
-      "laundry": "Laundry",
-      "laundryAfter": "At the end of day {n} · {date}",
-      "facts": {
-        "weather": "Weather",
-        "mode": "Approach",
-        "laundry": "Laundry"
-      },
-      "laundryCount": "{count, plural, =0 {none} one {# wash} other {# washes}}",
+      "weather": "Weather: {weather}",
       "laundryHere": "Laundry at the end of the day"
     }
   },
@@ -490,7 +487,8 @@
     "changeOutfit": "change outfit",
     "removeFromDay": "clear the day",
     "emptyWeek": "the week, blank.",
-    "emptyWeekHint": "once you save an outfit, you can put it on any day here.",
+    "emptyWeekHint": "save an outfit and mark it as a favourite: you can plan it here for any day.",
+    "emptyWeekAction": "build an outfit",
     "emptyWardrobe": "nothing to choose from, yet.",
     "emptyWardrobeHint": "add your first pieces and combinations will start to appear here.",
     "emptyNoneReady": "time to do the laundry",
@@ -524,7 +522,10 @@
       "SHOES": "shoes",
       "ACCESSORIES": "accessories"
     },
-    "slotsAria": "Piece to choose",
+    "showAll": "see all",
+    "savedTitle": "saved",
+    "more": "see more",
+    "chooseDay": "choose a day",
     "wildcard": "goes with all",
     "noFit": "closes the palette",
     "noColour": "no colour",
@@ -544,13 +545,7 @@
     },
     "savedNoneWithPicks": "no saved outfit with these pieces.",
     "savedAs": "saved as n{number}, with another palette",
-    "withPicks": "with these pieces",
-    "views": {
-      "BUILD": "build",
-      "SAVED": "saved",
-      "WEEK": "week"
-    },
-    "viewsAria": "View"
+    "withPicks": "with these pieces"
   },
   "dayPhoto": {
     "add": "photo",
@@ -621,8 +616,6 @@
   "help": {
     "title": "how it works",
     "subtitle": "what this app is, the daily flow and the rules you cannot see.",
-    "more": "more details",
-    "hintLabel": "What does this mean?",
     "sections": {
       "what": {
         "title": "what this app is",
@@ -632,8 +625,8 @@
       "flow": {
         "title": "the daily flow",
         "p1": "Add your pieces with a photo, colour, season and size. If you add a photo, the app suggests its colours. In the wardrobe, open a piece to see each colour beside the dictionary colour it is read as, and every palette it appears in.",
-        "p2": "In “What do I wear?” you build piece by piece in four boxes: a top (sweater or shirt), trousers, shoes and, if you like, accessories. The palette forms as you go: colours you already wear stand up, the missing ones stay low. An option that does not fit is dimmed; a black or white one says “goes with all”. An accessory wearing a colour still missing is marked “completes”. The outfit you are building always stays in view; beside it (below it, on a phone) you switch between build, saved and the week.",
-        "p3": "Save it once it has a top, trousers, shoes and a palette; if it cannot be saved yet, pressing “save outfit” tells you what is missing. Accessories are saved with the outfit because they are part of its palette: the same outfit with and without the bag are two outfits. Open a saved one to wear it today or on another day; a past day is recorded without dirtying anything.",
+        "p2": "In “What do I wear?” you build piece by piece in four boxes: a top (sweater or shirt), trousers, shoes and, if you like, accessories. The palette forms as you go: colours you already wear stand up, the missing ones stay low. An option that does not fit is dimmed; a black or white one says “goes with all”. An accessory wearing a colour still missing is marked “completes”. Tap a box to change piece. Saved outfits are below, and the week comes last.",
+        "p3": "Save it once it has a top, trousers, shoes and a palette; if it cannot be saved yet, pressing “save outfit” tells you what is missing. Accessories are saved with the outfit because they are part of its palette: the same outfit with and without the bag are two outfits. Tap a saved one to see its pieces and choose the day you wear it; a past day is recorded without dirtying anything.",
         "p4": "In the laundry you see what is clean and what is in the basket. Mark what goes to be washed and, once you have done the laundry, mark it as washed.",
         "steps": {
           "s1": "add",
@@ -676,14 +669,6 @@
         "p3": "Not every colour works for everything: for trousers and shoes only neutrals, earth tones, muted greens and blues and deep reds are suggested; for t-shirts and sweaters, everything except the loudest.",
         "p4": "If you already have a colour in mind, choose it (or take it from a photo) and we tell you whether it fits, why, and which outfits you would wear it in. Coats and accessories are not here because they take no part in colour matching."
       }
-    },
-    "hints": {
-      "armariFit": "How the piece sits: regular, loose, slim...",
-      "armariState": "Clean or in the basket: see which pieces are in the laundry.",
-      "armariSeason": "Shows only what suits the time of year you are in.",
-      "laundry": "Clean are the ones you can wear; in the basket, the ones waiting for a wash. When you do the laundry, mark them as washed.",
-      "paleta": "Each colour appears in several combinations of the book. Your pieces are assigned by the nearest colour, and the outfits come from that.",
-      "compra": "A piece you do not own yet, tried against the whole wardrobe: which new palettes it would open and what you would wear it with."
     },
     "paletteExample": "One combination from the dictionary, n{id}: three colours the book pairs as good together."
   }

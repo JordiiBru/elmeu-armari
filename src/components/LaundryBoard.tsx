@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { GarmentWithColors } from "@/lib/prendas/types";
 import { LaundryPicker } from "./LaundryPicker";
-import { InfoHint, SegmentedControl, Stack } from "@/components/ui";
+import { EmptyState, SegmentedControl, Stack, TextButton, TextLink } from "@/components/ui";
 
 type View = "clean" | "basket";
 
@@ -42,7 +42,6 @@ export function LaundryBoard({
   basket: GarmentWithColors[];
 }) {
   const t = useTranslations("bugaderia");
-  const tHelp = useTranslations("help");
   const initialParams = useSearchParams();
   const [view, setView] = useState<View>(() => parseView(initialParams.get(VIEW_PARAM)));
 
@@ -64,22 +63,15 @@ export function LaundryBoard({
 
   return (
     <Stack gap={5}>
-      <Stack gap={2}>
-        <div className="flex items-center gap-3">
-          <SegmentedControl<View>
-            value={view}
-            onChange={changeView}
-            ariaLabel={t("viewsLabel")}
-            options={[
-              { value: "clean", label: countLabel(t("views.clean"), clean.length) },
-              { value: "basket", label: countLabel(t("views.basket"), basket.length) },
-            ]}
-          />
-          <InfoHint label={tHelp("hintLabel")} href="/ajuda#flow" moreLabel={tHelp("more")}>
-            {tHelp("hints.laundry")}
-          </InfoHint>
-        </div>
-      </Stack>
+      <SegmentedControl<View>
+        value={view}
+        onChange={changeView}
+        ariaLabel={t("viewsLabel")}
+        options={[
+          { value: "clean", label: countLabel(t("views.clean"), clean.length) },
+          { value: "basket", label: countLabel(t("views.basket"), basket.length) },
+        ]}
+      />
 
       {/* Keyed on the view so the picker remounts and drops a selection
           belonging to the other pile. The entrance animation lives on the
@@ -89,10 +81,25 @@ export function LaundryBoard({
           up here the picker's action bar stopped being pinned to the
           viewport and fell to the bottom of the document. */}
       <div key={view}>
-        <LaundryPicker
-          mode={mode}
-          garments={view === "clean" ? clean : basket}
-        />
+        {clean.length + basket.length === 0 ? (
+          <EmptyState
+            title={t("nothing")}
+            action={<TextLink href="/add">{t("addGarment")}</TextLink>}
+          />
+        ) : (
+          <LaundryPicker
+            mode={mode}
+            garments={view === "clean" ? clean : basket}
+            emptyAction={
+              // Nothing clean means there is a wash to do: the way there.
+              view === "clean" && (
+                <TextButton type="button" tone="secondary" onClick={() => changeView("basket")}>
+                  {t("goToBasket")}
+                </TextButton>
+              )
+            }
+          />
+        )}
       </div>
     </Stack>
   );

@@ -26,6 +26,7 @@ import { OutfitStudio } from "@/components/OutfitStudio";
 import {
   PageContainer,
   SectionHeader,
+  Heading,
   Stack,
   Text,
   Icon,
@@ -178,8 +179,11 @@ export default async function AvuiPage({
         season={season}
         numbers={numbers}
       >
-        <Stack as="section" id="setmana" gap={5} aria-label={t("sections.week")}>
-          <div className="flex items-center justify-end border-b border-border pb-3">
+        <Stack as="section" id="setmana" gap={5} className="scroll-mt-[84px]">
+          <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 border-b border-border-strong">
+            <Heading level="title" as="h2">
+              {t("sections.week")}
+            </Heading>
             <WeekNav
               weekStart={weekStart}
               weekEnd={weekEnd}

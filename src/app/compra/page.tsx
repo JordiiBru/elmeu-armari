@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { findAllGarments } from "@/lib/prendas/service";
 import { sortByWardrobeOrder } from "@/lib/prendas/filtering";
 import { ShoppingAdvisor } from "@/components/ShoppingAdvisor";
-import { InfoHint, PageContainer, SectionHeader } from "@/components/ui";
+import { PageContainer, SectionHeader } from "@/components/ui";
 import { requireUserId } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -13,19 +13,12 @@ export const dynamic = "force-dynamic";
  * not matter, you are buying for every day, not for today.
  */
 export default async function CompraPage() {
-  const [t, tHelp] = await Promise.all([getTranslations("compra"), getTranslations("help")]);
+  const t = await getTranslations("compra");
   const garments = sortByWardrobeOrder(await findAllGarments(await requireUserId()));
 
   return (
     <PageContainer width="wide">
-      <SectionHeader
-        title={t("title")}
-        aside={
-          <InfoHint label={tHelp("hintLabel")} href="/ajuda#compra" moreLabel={tHelp("more")}>
-            {tHelp("hints.compra")}
-          </InfoHint>
-        }
-      />
+      <SectionHeader title={t("title")} />
       <ShoppingAdvisor garments={garments} />
     </PageContainer>
   );

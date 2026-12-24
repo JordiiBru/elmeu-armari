@@ -67,45 +67,30 @@ function SheetPaletteRow({
 }) {
   const t = useTranslations("paleta");
   const hi = highlightHex.toLowerCase();
-  const SWATCH = "w-16 sm:w-20";
   return (
     <article className="flex flex-col gap-3 py-6">
-      <div className="flex items-baseline justify-end">
-        <Text variant="caption" tabular>
-          n{String(palette.id).padStart(3, "0")}
-        </Text>
-      </div>
-      <div className="flex h-24 md:h-28">
+      {/* The strip shares the width whatever it holds: six fixed swatches
+          were wider than a phone. */}
+      <div aria-hidden className="flex h-20 w-full md:h-24">
         {palette.colors.map((c, i) => (
-          <div
-            key={i}
-            className={`${SWATCH} shrink-0`}
-            style={{ backgroundColor: c.hex }}
-            title={c.name ?? c.hex}
-          />
+          <span key={i} className="flex-1" style={{ backgroundColor: c.hex }} />
         ))}
       </div>
-      <div className="flex">
-        {palette.colors.map((c, i) => {
-          const isHi = c.hex.toLowerCase() === hi;
-          return (
-            <div
-              key={i}
-              className={`${SWATCH} shrink-0 flex flex-col gap-0.5 pr-3`}
-            >
-              <span
-                className={`font-serif type-small leading-tight ${
-                  isHi ? "text-text-primary" : "text-text-secondary"
-                }`}
-              >
+      <div className="flex items-baseline justify-between gap-4">
+        {/* In the strip's order, the colour you came from in full ink. */}
+        <p className="min-w-0 font-serif type-small leading-snug text-text-secondary">
+          {palette.colors.map((c, i) => (
+            <span key={i}>
+              {i > 0 && " · "}
+              <span className={c.hex.toLowerCase() === hi ? "text-text-primary" : undefined}>
                 {c.name ?? t("unnamed")}
               </span>
-              <Text variant="mono" tone="secondary" as="span">
-                {c.hex.toUpperCase()}
-              </Text>
-            </div>
-          );
-        })}
+            </span>
+          ))}
+        </p>
+        <Text variant="caption" tabular className="flex-shrink-0">
+          n{String(palette.id).padStart(3, "0")}
+        </Text>
       </div>
     </article>
   );

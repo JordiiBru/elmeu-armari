@@ -18,7 +18,6 @@ import {
   buildState,
   completingAccessories,
   isPicked,
-  nextSlot,
   pickedPieces,
   picksFromOutfit,
   savedContaining,
@@ -26,14 +25,16 @@ import {
   slotOf,
   togglePick,
 } from "@/lib/outfits/builder";
-import { AccessoryGrid, BoxPiece, OutfitTile, paletteName, pieceTint } from "./OutfitTile";
+import { AccessoryGrid, BoxPiece, paletteName, pieceTint } from "./OutfitTile";
 import { OutfitSheet } from "./OutfitSheet";
 import { PieceThumb } from "./PieceThumb";
-import { Button, Grid, Icon, Stack, Text } from "@/components/ui";
+import { SavedOutfitRow } from "./SavedOutfitRow";
+import { Button, Heading, Icon, Stack, Text, TextButton } from "@/components/ui";
 
 type SingleSlot = Exclude<Slot, "ACCESSORIES">;
-type View = "BUILD" | "SAVED" | "WEEK";
-const VIEWS: View[] = ["BUILD", "SAVED", "WEEK"];
+
+/** Saved outfits listed at first, and added per "veure'n més". */
+const SAVED_PAGE = 6;
 
 /**
  * "Què em poso?": build an outfit by hand and see its palette form, with
@@ -74,8 +75,7 @@ export function OutfitStudio({
   season: Season;
   /** Catalogue number of every saved outfit, in the order it was saved. */
   numbers: Record<string, number>;
-  /** What follows the collection on the page (the week): it scrolls
-   * beside, or under, the pinned stage like the rest. */
+  /** What follows the collection on the page: the week. */
   children?: React.ReactNode;
 }) {
   const t = useTranslations("builder");
@@ -85,7 +85,8 @@ export function OutfitStudio({
 
   const [picks, setPicks] = useState<Picks>(EMPTY_PICKS);
   const [slot, setSlot] = useState<Slot>("TOP");
-  const [view, setView] = useState<View>("BUILD");
+  const [savedShown, setSavedShown] = useState(SAVED_PAGE);
+  const [openRowId, setOpenRowId] = useState<string | null>(null);
   const [chosenPalette, setChosenPalette] = useState<number | null>(null);
   const [seasonOnly, setSeasonOnly] = useState(true);
   const [cleanOnly, setCleanOnly] = useState(true);
@@ -98,25 +99,6 @@ export function OutfitStudio({
   const stageRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  // What sits pinned above the content: the whole stage band below lg,
-  // the bar of view and slot tabs from lg (the stage is a column there).
-  const barRef = useRef<HTMLDivElement>(null);
-  const pinned = () => {
-    const bar = barRef.current;
-    return bar && bar.offsetParent !== null ? bar : stickyRef.current;
-  };
-  const [pinnedH, setPinnedH] = useState(0);
-  useEffect(() => {
-    const measure = () => setPinnedH(pinned()?.offsetHeight ?? 0);
-    const ro = new ResizeObserver(measure);
-    [stickyRef.current, barRef.current].forEach((e) => e && ro.observe(e));
-    window.addEventListener("resize", measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, []);
-
   // From lg the stage is a column that never moves, so it is pinned at
   // the height that centres it in the screen below the header rather
   // than at the header itself: a screen of its own, not a block hanging
@@ -127,8 +109,7 @@ export function OutfitStudio({
     const el = stickyRef.current;
     if (!el) return;
     const place = () => {
-      const columnLayout = barRef.current?.offsetParent != null;
-      if (!columnLayout) return setStageStickTop(null);
+      if (!isColumn()) return setStageStickTop(null);
       const free = window.innerHeight - HEADER_H - el.offsetHeight;
       setStageStickTop(HEADER_H + Math.max(0, Math.round(free / 2)));
     };
@@ -142,26 +123,18 @@ export function OutfitStudio({
     };
   }, []);
 
-  // Changing view or slot while scrolled down starts the new content at
-  // its top, right under what is pinned, without animating: the old rows
-  // are gone, so there is nothing to glide past.
-  const toContentTop = () => {
-    const content = contentRef.current;
-    const sticky = pinned();
-    if (!content || !sticky) return;
-    const stuckBottom = sticky.getBoundingClientRect().bottom;
-    const top = content.getBoundingClientRect().top;
-    if (top < stuckBottom) window.scrollBy({ top: top - stuckBottom, behavior: "auto" });
-  };
-  const changeView = (next: View) => {
-    setView(next);
-    toContentTop();
-  };
-  // A box of the stage, or a slot tab: always about combining.
+  // Changing slot while scrolled down starts the new pieces at their top,
+  // right under what is pinned, without animating: the old rows are gone,
+  // so there is nothing to glide past.
   const changeSlot = (next: Slot) => {
-    setView("BUILD");
     setSlot(next);
-    toContentTop();
+    const content = contentRef.current;
+    const stage = stickyRef.current;
+    if (!content || !stage) return;
+    // From lg the stage is beside the pieces: only the header covers them.
+    const covered = isColumn() ? HEADER_H : stage.getBoundingClientRect().bottom;
+    const top = content.getBoundingClientRect().top;
+    if (top < covered) window.scrollBy({ top: top - covered, behavior: "auto" });
   };
 
   // What can be tried: the toggles narrow the builder and the collection
@@ -296,16 +269,18 @@ export function OutfitStudio({
     setSlot("TOP");
   };
 
+  const showStage = () =>
+    stageRef.current?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "start",
+    });
   // Scrolled once the sheet has closed: its scroll lock restores the
   // page's position on unmount, and would undo a scroll made before.
   const scrollToStage = useRef(false);
   useEffect(() => {
     if (openOutfitId !== null || !scrollToStage.current) return;
     scrollToStage.current = false;
-    stageRef.current?.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      block: "start",
-    });
+    showStage();
   }, [openOutfitId]);
 
   const tryOutfit = (outfit: SavedOutfit) => {
@@ -319,7 +294,7 @@ export function OutfitStudio({
       });
     }
     setSlot("ACCESSORIES");
-    setView("BUILD");
+    if (openOutfitId === null) return showStage();
     scrollToStage.current = true;
     setOpenOutfitId(null);
   };
@@ -372,7 +347,6 @@ export function OutfitStudio({
   const openOutfit = outfits.find((o) => o.id === openOutfitId) ?? null;
 
   const slotLabel = (s: Slot) => t(`slots.${s}`);
-  const viewLabel = (v: View) => t(`views.${v}`);
   const number = (o: SavedOutfit) => String(numbers[o.id] ?? 0).padStart(3, "0");
   // A saved outfit with these pieces, under this palette or another one.
   const mine = existing ?? samePieces;
@@ -392,7 +366,7 @@ export function OutfitStudio({
             size="sm"
             onClick={() => setOpenOutfitId(existing.id)}
             aria-label={t("open", { number: number(existing) })}
-            className="justify-center tabular-nums max-sm:h-8 max-sm:px-2 sm:min-w-[9.5rem]"
+            className="justify-center tabular-nums max-sm:h-11 max-sm:px-2 sm:min-w-[9.5rem]"
           >
             n{number(existing)}
             <Icon name="arrow-right" size={12} className="ml-2" />
@@ -405,7 +379,7 @@ export function OutfitStudio({
             disabled={pending}
             loading={pending}
             loadingText={t("saving")}
-            className="justify-center max-sm:h-8 max-sm:px-2 sm:min-w-[9.5rem]"
+            className="justify-center max-sm:h-11 max-sm:px-2 sm:min-w-[9.5rem]"
           >
             {t("save")}
           </Button>
@@ -416,7 +390,7 @@ export function OutfitStudio({
           variant="secondary"
           onClick={clear}
           disabled={pieces.length === 0 || pending}
-          className="justify-center max-sm:h-8 max-sm:px-2 sm:min-w-[7.5rem]"
+          className="justify-center max-sm:h-11 max-sm:px-2 sm:min-w-[7.5rem]"
         >
           {t("clear")}
         </Button>
@@ -431,7 +405,7 @@ export function OutfitStudio({
           most of the screen to them. Square boxes, for the same reason.
           On a phone the boxes take most of the row: they are what you
           tap and look at, the palette beside them only needs a strip. */}
-      <div className="w-[clamp(9.75rem,min(58%,27svh),15rem)] flex-shrink-0 sm:w-[clamp(13rem,30vh,20rem)] lg:w-full">
+      <div className="w-[clamp(10.5rem,min(56%,30svh),15rem)] flex-shrink-0 sm:w-[clamp(13rem,30vh,20rem)] lg:w-full">
         <Figure picks={picks} active={slot} onSlot={changeSlot} label={slotLabel} prompt={(s) => t(`prompts.${s}`)} />
       </div>
       <div data-stage-side className="flex min-w-0 flex-1 flex-col gap-2 sm:gap-4 lg:flex-none">
@@ -466,19 +440,14 @@ export function OutfitStudio({
           <FilterToggle on={cleanOnly} onToggle={() => setCleanOnly((v) => !v)} label={tOutfits("cleanOnly")} />
         </div>
 
-        {/* The stage is pinned under the site header for the whole page:
-            whatever the view below it shows, what you are building and its
-            palette stay on screen. Below lg it is a band across the top
-            with the view switch under it; from lg it is a column of its
-            own, centred in the screen, and the view switch (plus the slot
-            tabs while combining) rides over the right-hand column.
-
-            The three views (combinar · desats · setmana) share the space
-            instead of stacking: a short category no longer pulls the
-            collection up under your finger, and the week is one tap away
-            rather than a long scroll. */}
+        {/* The stage is pinned under the site header while the pieces to
+            try scroll: below lg a band across the top, from lg a column of
+            its own, centred in the screen. Its four boxes are the only
+            slot switch. It lets go at the end of the pieces, so the saved
+            outfits and the week below have the whole screen. */}
         <div
           ref={stageRef}
+          id="combinar"
           className="min-w-0 scroll-mt-[84px] lg:grid lg:grid-cols-[var(--stage-w)_minmax(0,1fr)] lg:items-start lg:gap-12 xl:gap-16"
           style={{ ["--stage-w" as string]: "max(15rem, min(22rem, 26vw, calc(100svh - 84px - 20rem)))" }}
         >
@@ -486,119 +455,120 @@ export function OutfitStudio({
             ref={stickyRef}
             data-stage
             style={stageStickTop !== null ? { top: stageStickTop } : undefined}
-            className="sticky top-[84px] z-20 -mt-3 border-b border-border bg-background pt-3 lg:mt-0 lg:border-b-0 lg:pt-0"
+            className="sticky top-[84px] z-20 -mt-3 border-b border-border bg-background pt-3 pb-3 lg:mt-0 lg:border-b-0 lg:py-0"
           >
             {stage}
-            <div className="mt-3 sm:mt-5 lg:hidden">
-              <ViewTabs active={view} onView={changeView} label={viewLabel} ariaLabel={t("viewsAria")} />
-              {/* Pinned with the rest: at the foot of a long category the
-                  next one is still one tap away. */}
-              {view === "BUILD" && (
-                <SlotTabs active={slot} picks={picks} onSlot={changeSlot} label={slotLabel} ariaLabel={t("slotsAria")} />
-              )}
-            </div>
           </div>
 
-          <div className="min-w-0">
-            <div ref={barRef} className="sticky top-[84px] z-20 hidden bg-background lg:block">
-              <ViewTabs active={view} onView={changeView} label={viewLabel} ariaLabel={t("viewsAria")} />
-              {view === "BUILD" && (
-                <div className="mt-1">
-                  <SlotTabs active={slot} picks={picks} onSlot={changeSlot} label={slotLabel} ariaLabel={t("slotsAria")} />
-                </div>
-              )}
-            </div>
-
-            {/* At least one screen tall, whatever the view holds: a short
-                view must not shrink the page and drag the scroll with it. */}
-            <div
-              ref={contentRef}
-              className="pt-5"
-              style={{ minHeight: pinnedH ? `calc(100svh - ${HEADER_H + pinnedH}px)` : undefined }}
-            >
-              {view === "BUILD" && (
-                <div key="build">
-                {shown.length === 0 ? (
-                  <Text italic tone="secondary" className="font-serif py-8">
-                    {t("noOptions")}
-                  </Text>
-                ) : (
-                  <div
-                    key={slot}
-                    // From sm the grid holds as many pieces of a fixed size
-                    // as fit, instead of a column count that grew them with
-                    // the screen: what matters is seeing many at once.
-                    className="panel-enter grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] sm:gap-x-4 sm:gap-y-6"
-                  >
-                    {shown.map((o) => (
-                      <OptionCard
-                        key={o.garment.id}
-                        garment={o.garment}
-                        picked={isPicked(picks, o.garment)}
-                        fits={o.fits}
-                        completes={completing.has(o.garment.id)}
-                        caption={
-                          o.garment.colors.length === 0
-                            ? t("noColour")
-                            : !o.fits
-                              ? t("noFit")
-                              : o.wildcard || o.palettes === null
-                                ? t("wildcard")
-                                : // An ordinary fit needs no caption: how many
-                                  // palettes it keeps open is noise at a glance.
-                                  null
-                        }
-                        marks={{ completes: t("completes"), dirty: tOutfits("inBasket") }}
-                        onPick={() => pick(o.garment)}
-                      />
-                    ))}
-                  </div>
-                )}
-                </div>
-              )}
-
-              {view === "SAVED" && (
-                <Stack key="saved" gap={5} className="panel-enter">
-                  {pieces.length > 0 && (
-                    <div className="-mt-2 flex min-h-11 items-center justify-end">
-                      <FilterToggle on={withPicks} onToggle={() => setWithPicks((v) => !v)} label={t("withPicks")} />
-                    </div>
-                  )}
-              {saved.length === 0 ? (
-                <Text italic tone="secondary" className="font-serif">
-                  {outfits.length === 0
-                    ? t("savedEmpty")
-                    : pieces.length > 0 && withPicks
-                      ? t("savedNoneWithPicks")
-                      : tOutfits("axisEmpty")}
-                </Text>
-              ) : (
-                <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] sm:gap-x-6">
-                  {saved.map((outfit) => (
-                    <OutfitTile
-                      key={outfit.id}
-                      outfit={outfit}
-                      palette={paletteMap.get(outfit.paletteId) ?? null}
-                      index={(numbers[outfit.id] ?? 1) - 1}
-                      mark={outfit.id === todayOutfitId ? tOutfits("today") : null}
-                      onOpen={() => setOpenOutfitId(outfit.id)}
-                      onToggleFavorite={() => toggleFavorite(outfit)}
-                    />
-                  ))}
-                </div>
-              )}
-                </Stack>
-              )}
-
-              {view === "WEEK" && (
-                <div key="week" className="panel-enter">
-                  {children}
-                </div>
-              )}
-            </div>
+          <div ref={contentRef} className="min-w-0 pt-5 lg:pt-0">
+            {shown.length === 0 ? (
+              <Text italic tone="secondary" className="font-serif py-8">
+                {t("noOptions")}
+              </Text>
+            ) : (
+              <div
+                key={slot}
+                role="group"
+                aria-label={slotLabel(slot)}
+                // From sm the grid holds as many pieces of a fixed size
+                // as fit, instead of a column count that grew them with
+                // the screen: what matters is seeing many at once.
+                className="panel-enter grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] sm:gap-x-4 sm:gap-y-6"
+              >
+                {shown.map((o) => (
+                  <OptionCard
+                    key={o.garment.id}
+                    garment={o.garment}
+                    picked={isPicked(picks, o.garment)}
+                    fits={o.fits}
+                    completes={completing.has(o.garment.id)}
+                    caption={
+                      o.garment.colors.length === 0
+                        ? t("noColour")
+                        : !o.fits
+                          ? t("noFit")
+                          : o.wildcard || o.palettes === null
+                            ? t("wildcard")
+                            : // An ordinary fit needs no caption: how many
+                              // palettes it keeps open is noise at a glance.
+                              null
+                    }
+                    marks={{ completes: t("completes"), dirty: tOutfits("inBasket") }}
+                    onPick={() => pick(o.garment)}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </Stack>
+
+      <Stack as="section" gap={5}>
+        <div className="flex min-h-11 items-center justify-between gap-4 border-b border-border-strong">
+          <Heading level="title" as="h2">
+            {t("savedTitle")}
+          </Heading>
+          {pieces.length > 0 && outfits.length > 0 && (
+            <FilterToggle on={withPicks} onToggle={() => setWithPicks((v) => !v)} label={t("withPicks")} />
+          )}
+        </div>
+        {saved.length === 0 ? (
+          <div className="flex flex-wrap items-center gap-x-4">
+            <Text italic tone="secondary" className="font-serif">
+              {outfits.length === 0
+                ? t("savedEmpty")
+                : pieces.length > 0 && withPicks
+                  ? t("savedNoneWithPicks")
+                  : tOutfits("axisEmpty")}
+            </Text>
+            {/* The filters are at the top of the page, out of sight from
+                here: the way out of them is offered where they bite. */}
+            {outfits.length > 0 && (
+              <TextButton
+                type="button"
+                onClick={() => {
+                  setSeasonOnly(false);
+                  setCleanOnly(false);
+                  setWithPicks(false);
+                }}
+              >
+                {t("showAll")}
+              </TextButton>
+            )}
+          </div>
+        ) : (
+          <>
+            <ol className="-mt-5">
+              {saved.slice(0, savedShown).map((outfit) => (
+                <SavedOutfitRow
+                  key={outfit.id}
+                  outfit={outfit}
+                  palette={paletteMap.get(outfit.paletteId) ?? null}
+                  number={number(outfit)}
+                  isToday={outfit.id === todayOutfitId}
+                  open={openRowId === outfit.id}
+                  onToggle={() => setOpenRowId((id) => (id === outfit.id ? null : outfit.id))}
+                  onToggleFavorite={() => toggleFavorite(outfit)}
+                  onWear={() => setOpenOutfitId(outfit.id)}
+                  onTry={() => tryOutfit(outfit)}
+                />
+              ))}
+            </ol>
+            {savedShown < saved.length && (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setSavedShown((n) => n + SAVED_PAGE)}
+                className="w-full sm:w-auto sm:min-w-48 sm:self-center"
+              >
+                {t("more")}
+              </Button>
+            )}
+          </>
+        )}
+      </Stack>
+
+      {children}
 
       {openOutfit && (
         <OutfitSheet
@@ -621,6 +591,9 @@ export function OutfitStudio({
 /** The site header's height (pt-6 + h-11 + pb-4): where pinned things
  * start. */
 const HEADER_H = 84;
+
+/** From lg the stage is a column beside the pieces, not a band over them. */
+const isColumn = () => window.matchMedia("(min-width: 1024px)").matches;
 
 /** How long a refused save explains itself before it goes quiet again. */
 const FLASH_MS = 3200;
@@ -699,7 +672,7 @@ function Figure({
             aria-label={single ? `${label(s)}: ${pieceTint(single) ?? ""}` : prompt(s)}
             aria-pressed={active === s}
             className={`group relative aspect-square w-full overflow-hidden bg-surface outline-none transition-shadow duration-[var(--duration-base)] focus-visible:ring-1 focus-visible:ring-focus-ring ${
-              active === s ? "ring-1 ring-border-strong ring-inset" : ""
+              active === s ? "ring-2 ring-text-primary ring-inset" : ""
             }`}
           >
             {!filled ? (
@@ -804,11 +777,6 @@ function PalettePanel({
         <Text as="span" className="min-w-0 truncate font-serif lowercase leading-tight max-sm:type-small lg:type-subtitle">
           {match ? wornPaletteName(match) : "\u00a0"}
         </Text>
-        {match && (
-          <Text variant="caption" tabular className="hidden flex-shrink-0 lg:inline">
-            {match.palette.nombre}
-          </Text>
-        )}
         {/* Below lg there is no room for the row of alternatives without
             pushing the buttons down, so the palette itself steps through
             them: "2/5 ›" says there are more, and a tap shows the next. */}
@@ -854,88 +822,6 @@ function PalettePanel({
       )}
       {savedLink}
       </div>
-    </div>
-  );
-}
-
-
-/** The three views beside the stage. Set in the serif, larger than the
- * slot tabs under it, so the two rows read as a section and its parts. */
-function ViewTabs({
-  active,
-  onView,
-  label,
-  ariaLabel,
-}: {
-  active: View;
-  onView: (v: View) => void;
-  label: (v: View) => string;
-  ariaLabel: string;
-}) {
-  return (
-    <div role="tablist" aria-label={ariaLabel} className="grid grid-cols-3 border-b border-border">
-      {VIEWS.map((v) => (
-        <button
-          key={v}
-          type="button"
-          role="tab"
-          aria-selected={active === v}
-          onClick={() => onView(v)}
-          className={`-mb-px flex min-h-11 items-center justify-center whitespace-nowrap border-b font-serif lowercase type-body transition-colors duration-[var(--duration-base)] lg:type-subtitle ${
-            active === v
-              ? "border-border-strong text-text-primary"
-              : "border-transparent text-text-secondary hover:text-text-primary"
-          }`}
-        >
-          {label(v)}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function SlotTabs({
-  active,
-  picks,
-  onSlot,
-  label,
-  ariaLabel,
-}: {
-  active: Slot;
-  picks: Picks;
-  onSlot: (s: Slot) => void;
-  label: (s: Slot) => string;
-  ariaLabel: string;
-}) {
-  return (
-    <div role="tablist" aria-label={ariaLabel} className="flex justify-between gap-3 border-b border-border sm:grid sm:grid-cols-4 sm:gap-0">
-      {SLOTS.map((s) => {
-        const filled = s === "ACCESSORIES" ? picks.ACCESSORIES.length : picks[s] ? 1 : 0;
-        return (
-          <button
-            key={s}
-            type="button"
-            role="tab"
-            aria-selected={active === s}
-            onClick={() => onSlot(s)}
-            className={`-mb-px flex min-h-11 items-center justify-center gap-1 whitespace-nowrap border-b type-caption max-sm:tracking-[0.06em] sm:gap-1.5 sm:px-1 transition-colors duration-[var(--duration-base)] ${
-              active === s
-                ? "border-border-strong text-text-primary"
-                : "border-transparent text-text-secondary hover:text-text-primary"
-            }`}
-          >
-            <span>{label(s)}</span>
-            {filled > 0 &&
-              (s === "ACCESSORIES" ? (
-                <span aria-hidden className="tabular-nums text-text-primary">
-                  {filled}
-                </span>
-              ) : (
-                <span aria-hidden className="h-1 w-1 rounded-full bg-text-primary" />
-              ))}
-          </button>
-        );
-      })}
     </div>
   );
 }

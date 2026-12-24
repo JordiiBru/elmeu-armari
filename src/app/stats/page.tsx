@@ -19,11 +19,6 @@ import {
 } from "@/components/ui";
 import { requireUserId } from "@/lib/auth/session";
 
-function pct(n: number, total: number) {
-  if (total === 0) return "0%";
-  return `${Math.round((n / total) * 100)}%`;
-}
-
 /** A label, its count and a hairline that fills to its share. `swatch`
  * puts the colour itself in front, for the rows that are colours. */
 function Bar({
@@ -52,7 +47,7 @@ function Bar({
           <Text as="span" className="font-serif">{label}</Text>
         </Cluster>
         <Text variant="caption" tabular>
-          {count} · {pct(count, total)}
+          {count}
         </Text>
       </Cluster>
       <div className="w-full h-px bg-border relative overflow-hidden">
