@@ -526,7 +526,6 @@
     "savedTitle": "desats",
     "more": "veure'n més",
     "chooseDay": "triar dia",
-    "wildcard": "va amb tot",
     "noFit": "tanca la paleta",
     "noColour": "sense color",
     "completes": "completa",
@@ -625,7 +624,7 @@
       "flow": {
         "title": "el dia a dia",
         "p1": "Afegeix les teves peces amb foto, color, temporada i talla. Si poses una foto, l'app et proposa els colors. A l'armari, obre una peça per veure cada color al costat del color del diccionari amb què es llegeix i totes les paletes on surt.",
-        "p2": "A «Què em poso?» combines peça a peça en quatre caixes: part de dalt (jersei o samarreta), pantalons, sabates i, si vols, complements. La paleta es va formant: els colors que ja portes s'aixequen i els que falten queden baixos. Una opció que no hi encaixa surt apagada; una de negra o blanca diu «va amb tot». Un complement que porta un color que encara falta surt marcat com a «completa». Toca una caixa per canviar de peça. A sota hi ha els desats i, al final, la setmana.",
+        "p2": "A «Què em poso?» combines peça a peça en quatre caixes: part de dalt (jersei o samarreta), pantalons, sabates i, si vols, complements. La paleta es va formant: els colors que ja portes s'aixequen i els que falten queden baixos. Una opció que no hi encaixa surt apagada. Un complement que porta un color que encara falta surt marcat com a «completa». Toca una caixa per canviar de peça. A sota hi ha els desats i, al final, la setmana.",
         "p3": "Desa'l quan tingui dalt, pantalons, sabates i paleta; si encara no es pot, en prémer «desar outfit» et diu què falta. Els complements es desen amb l'outfit perquè formen part de la seva paleta: el mateix outfit amb bossa i sense són dos outfits. Toca'n un de desat per veure'n les peces i tria el dia que te'l poses; un dia passat queda registrat sense embrutar res.",
         "p4": "A la bugaderia veus què tens net i què és al cistell. Marca el que va a rentar i, quan has fet la bugada, marca-ho com a rentat.",
         "steps": {

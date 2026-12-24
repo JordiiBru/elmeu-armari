@@ -487,11 +487,9 @@ export function OutfitStudio({
                         ? t("noColour")
                         : !o.fits
                           ? t("noFit")
-                          : o.wildcard || o.palettes === null
-                            ? t("wildcard")
-                            : // An ordinary fit needs no caption: how many
-                              // palettes it keeps open is noise at a glance.
-                              null
+                          : // A piece that fits needs no caption, black and
+                            // white included: only what stops you is said.
+                            null
                     }
                     marks={{ completes: t("completes"), dirty: tOutfits("inBasket") }}
                     onPick={() => pick(o.garment)}
