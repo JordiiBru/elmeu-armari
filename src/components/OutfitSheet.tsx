@@ -7,7 +7,7 @@ import { deleteOutfitAction, wearOutfitAction } from "@/app/outfits/actions";
 import type { DayEvent, SanzoPalette, SavedOutfit } from "@/lib/outfits/types";
 import type { GarmentWithColors } from "@/lib/prendas/types";
 import { dirtyGarmentsOf } from "@/lib/bugaderia/laundry";
-import { stageOrder } from "@/lib/outfits/layers";
+import { coatLast, stageOrder } from "@/lib/outfits/layers";
 import { lastWornExtras } from "@/lib/outfits/worn";
 import { useFormatLastWorn } from "@/lib/outfits/useLastWorn";
 import { PieceThumb } from "./PieceThumb";
@@ -340,7 +340,7 @@ export function OutfitSheet({
                   </Stack>
                 ) : (
                   <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
-                    {picked.map((g) => (
+                    {coatLast(picked).map((g) => (
                       <PieceThumb
                         key={g.id}
                         garment={g}

@@ -454,7 +454,10 @@ export function OutfitStudio({
             ref={stickyRef}
             data-stage
             style={stageStickTop !== null ? { top: stageStickTop } : undefined}
-            className="sticky top-[84px] z-20 -mt-3 border-b border-border bg-background pt-3 pb-3 lg:mt-0 lg:border-b-0 lg:py-0"
+            // Below lg it reaches 4px into the page gutter: the ring of a
+            // picked piece sits 3px outside the photo, and scrolling under
+            // the stage it showed in the gutter, over the stage.
+            className="sticky top-[84px] z-20 -mt-3 border-b border-border bg-background pt-3 pb-3 max-lg:-mx-1 max-lg:px-1 lg:mt-0 lg:border-b-0 lg:py-0"
           >
             {stage}
           </div>
@@ -786,10 +789,11 @@ function PalettePanel({
               )),
             ]}
       </div>
-      {/* One line, reserved even when empty: the buttons under it must
-          not move as names come and go. */}
-      <div className="flex min-h-5 items-baseline justify-between gap-3 sm:min-h-7">
-        <Text as="span" className="min-w-0 truncate font-serif lowercase leading-tight max-sm:type-small lg:type-subtitle">
+      {/* Two lines, reserved even when empty: the buttons under it must
+          not move as names come and go, and a name cut to "…" in the
+          middle of a word reads as another colour. */}
+      <div className="flex min-h-[2.5em] items-start justify-between gap-3 sm:min-h-7 sm:items-baseline">
+        <Text as="span" className="min-w-0 line-clamp-2 font-serif lowercase leading-tight max-sm:type-small lg:type-subtitle">
           {match ? wornPaletteName(match) : "\u00a0"}
         </Text>
         {/* Below lg there is no room for the row of alternatives without
@@ -803,7 +807,7 @@ function PalettePanel({
               onChoose(matches[(i + 1) % matches.length].palette.id);
             }}
             aria-label={moreLabel}
-            className="-my-3 inline-flex min-h-11 flex-shrink-0 items-center gap-0.5 type-caption tabular-nums text-text-secondary transition-colors hover:text-text-primary lg:hidden"
+            className="-my-3 inline-flex min-h-11 min-w-11 flex-shrink-0 items-center justify-end gap-0.5 type-caption tabular-nums text-text-secondary transition-colors hover:text-text-primary lg:hidden"
           >
             {matches.findIndex((m) => m.palette.id === match.palette.id) + 1}/{matches.length}
             <Icon name="chevron-right" size={10} />
