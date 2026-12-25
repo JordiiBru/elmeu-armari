@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { SanzoPalette, SavedOutfit } from "@/lib/outfits/types";
 import { isWearable } from "@/lib/bugaderia/laundry";
+import { stageOrder } from "@/lib/outfits/layers";
 import { OutfitCollage, outfitSubtitle, paletteName, pieceLabel } from "./OutfitTile";
 import { PieceThumb } from "./PieceThumb";
 import { Button, Icon, Text, TextButton } from "@/components/ui";
@@ -92,7 +93,7 @@ export function SavedOutfitRow({
             {paletteName(palette)}
           </Text>
           <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">
-            {[...outfit.garments, ...outfit.accessories].map((g) => (
+            {stageOrder(outfit.garments, outfit.accessories).map((g) => (
               <li key={g.id} className="min-w-0">
                 <span role="img" aria-label={pieceLabel(tLabel, g)} className="block">
                   <PieceThumb

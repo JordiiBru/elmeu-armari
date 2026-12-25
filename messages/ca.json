@@ -546,6 +546,11 @@
     "more": "veure'n més",
     "chooseDay": "triar dia",
     "noFit": "tanca la paleta",
+    "coatNoFit": "no encaixa",
+    "layer": {
+      "add": "afegir una capa",
+      "name": "capa"
+    },
     "noColour": "sense color",
     "completes": "completa",
     "noOptions": "cap peça d'aquesta mena amb aquests filtres.",
@@ -643,7 +648,7 @@
       "flow": {
         "title": "el dia a dia",
         "p1": "Per afegir una peça n'hi ha prou amb el tipus, el color i la temporada, que ja surt marcada. La foto és opcional: si en poses una, l'app et proposa el color. A l'armari, obre una peça per veure cada color al costat del color del diccionari amb què es llegeix i totes les paletes on surt.",
-        "p2": "A «Què em poso?» combines peça a peça en quatre caixes: part de dalt (jersei o samarreta), pantalons, sabates i, si vols, complements. La paleta es va formant: els colors que ja portes s'aixequen i els que falten queden baixos. Una opció que no hi encaixa surt apagada. Un complement que porta un color que encara falta surt marcat com a «completa». Toca una caixa per canviar de peça. A sota hi ha els desats i, al final, la setmana.",
+        "p2": "A «Què em poso?» combines peça a peça en quatre caixes: part de dalt (jersei o samarreta), pantalons, sabates i, si vols, complements. La paleta es va formant: els colors que ja portes s'aixequen i els que falten queden baixos. Una opció que no hi encaixa surt apagada. Un complement que porta un color que encara falta surt marcat com a «completa». Toca una caixa per canviar de peça. Amb una peça a dalt, «+ capa» n'hi afegeix una altra, a sobre o a sota segons la peça: samarreta i camisa, camisa i jersei. Toca una de les dues meitats per canviar només aquella capa. Dues samarretes o dues camises no van mai juntes. Toca una peça posada per treure-la. L'abric va al final dels complements: no canvia la paleta i, si no hi encaixa, t'ho diu. A sota hi ha els desats i, al final, la setmana.",
         "p3": "Desa'l quan tingui dalt, pantalons, sabates i paleta; si encara no es pot, en prémer «desar outfit» et diu què falta. Els complements es desen amb l'outfit perquè formen part de la seva paleta: el mateix outfit amb bossa i sense són dos outfits. Toca'n un de desat per veure'n les peces i tria el dia que te'l poses; un dia passat queda registrat sense embrutar res.",
         "p4": "A la bugaderia veus què tens net i què és al cistell. Marca el que va a rentar i, quan has fet la bugada, marca-ho com a rentat.",
         "steps": {
@@ -671,7 +676,7 @@
         "r2": "Només les samarretes i els jerseis s'embruten sols. Els pantalons els envies tu al cistell; les sabates, els abrics i els accessoris no van mai a rentar.",
         "r3": "Tot outfit porta sabates: sense sabates no es pot desar.",
         "r4": "El blanc combina amb tot, i les sabates grises també. El negre té les seves paletes, com qualsevol altre color.",
-        "r5": "Els abrics es trien en posar-te l'outfit. Els complements es desen amb l'outfit, però cada dia decideixes si te'ls poses."
+        "r5": "L'abric i els complements es desen amb l'outfit, però cada dia decideixes si te'ls poses. L'abric no compta per saber si un outfit és de temporada."
       },
       "maleta": {
         "title": "la maleta",

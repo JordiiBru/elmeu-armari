@@ -15,9 +15,13 @@ import {
   SLOTS,
   type Picks,
   type Slot,
+  allPicked,
   buildState,
+  canLayer,
   completingAccessories,
+  isFilled,
   isPicked,
+  keptTop,
   pickedPieces,
   picksFromOutfit,
   savedContaining,
@@ -31,7 +35,7 @@ import { PieceThumb } from "./PieceThumb";
 import { SavedOutfitRow } from "./SavedOutfitRow";
 import { Button, Heading, Icon, Stack, Text, TextButton } from "@/components/ui";
 
-type SingleSlot = Exclude<Slot, "ACCESSORIES">;
+type SingleSlot = Exclude<Slot, "ACCESSORIES" | "TOP">;
 
 /** Saved outfits listed at first, and added per "veure'n més". */
 const SAVED_PAGE = 6;
@@ -63,7 +67,7 @@ export function OutfitStudio({
   numbers,
   children,
 }: {
-  /** The whole wardrobe; outerwear is left out here. */
+  /** The whole wardrobe; coats join the accessories. */
   garments: GarmentWithColors[];
   /** Every saved outfit, ranked for today; also what numbers them. */
   outfits: SavedOutfit[];
@@ -126,8 +130,11 @@ export function OutfitStudio({
   // Changing slot while scrolled down starts the new pieces at their top,
   // right under what is pinned, without animating: the old rows are gone,
   // so there is nothing to glide past.
-  const changeSlot = (next: Slot) => {
+  // `keep` is the top that stays while the other layer is chosen. Leaving
+  // without choosing one drops the empty half.
+  const changeSlot = (next: Slot, keep?: string) => {
     setSlot(next);
+    setPicks((p) => ({ ...p, keep: next === "TOP" ? keep : p.TOP.length === 2 ? p.keep : undefined }));
     const content = contentRef.current;
     const stage = stickyRef.current;
     if (!content || !stage) return;
@@ -159,22 +166,27 @@ export function OutfitStudio({
   const [loaded, setLoaded] = useState<{ paletteId: number; clothes: string[] } | null>(null);
   const savedPalette = useMemo(() => {
     if (!loaded) return null;
-    const ids = new Set([picks.TOP, picks.PANTS, picks.SHOES].map((g) => g?.id));
+    const ids = new Set([...picks.TOP, picks.PANTS, picks.SHOES].map((g) => g?.id));
     return loaded.clothes.every((id) => ids.has(id)) ? loaded.paletteId : null;
   }, [loaded, picks]);
   const state = useMemo(() => buildState(picks, palettes, savedPalette), [picks, palettes, savedPalette]);
   const match: PaletteMatch | undefined =
     state.matches.find((m) => m.palette.id === chosenPalette) ?? state.matches[0];
 
-  const options = useMemo(
+  // While a layer is being chosen, only what can be worn with the one that
+  // stays (and what is on, to take it off).
+  const kept = keptTop(picks);
+  const candidates = useMemo(
     () =>
-      scoreOptions(
-        pool.filter((g) => slotOf(g.category) === slot),
-        picks,
-        slot,
-        palettes.length,
+      pool.filter(
+        (g) => slotOf(g.category) === slot && (slot !== "TOP" || !kept || isPicked(picks, g) || canLayer(kept, g)),
       ),
-    [pool, picks, slot, palettes.length],
+    [pool, slot, kept, picks],
+  );
+  const canAddLayer = picks.TOP.length === 1 && pool.some((g) => slotOf(g.category) === "TOP" && canLayer(picks.TOP[0], g));
+  const options = useMemo(
+    () => scoreOptions(candidates, picks, slot, palettes.length),
+    [candidates, picks, slot, palettes.length],
   );
 
   const completing = useMemo(
@@ -190,16 +202,20 @@ export function OutfitStudio({
     [slot, picks, match, options, palettes],
   );
   // The order of a tab is fixed while you pick inside it: it is ranked
-  // against the other slots only, so ticking a bag never reshuffles the
-  // accessories under your finger. Captions and marks stay live. The
-  // accessory that brings the palette's missing colour in leads, judged
-  // on the clothes alone.
+  // against the other slots only, so ticking a bag, or putting a second
+  // layer on, never reshuffles the list under your finger. Captions and
+  // marks stay live. The accessory that brings the palette's missing
+  // colour in leads, judged on the clothes alone.
   const orderPicks = useMemo<Picks>(
-    () => (slot === "ACCESSORIES" ? { ...picks, ACCESSORIES: [] } : picks),
-    [slot, picks],
+    () =>
+      slot === "ACCESSORIES"
+        ? { ...picks, ACCESSORIES: [], OUTER: undefined }
+        : slot === "TOP"
+          ? { ...picks, TOP: kept ? [kept] : [] }
+          : picks,
+    [slot, picks, kept],
   );
   const shown = useMemo(() => {
-    const candidates = pool.filter((g) => slotOf(g.category) === slot);
     const ranked = scoreOptions(candidates, orderPicks, slot, palettes.length).map((o) => o.garment.id);
     const leads =
       slot === "ACCESSORIES"
@@ -208,11 +224,14 @@ export function OutfitStudio({
     const order = [...ranked.filter((id) => leads.has(id)), ...ranked.filter((id) => !leads.has(id))];
     const byId = new Map(options.map((o) => [o.garment.id, o]));
     return order.map((id) => byId.get(id)!).filter(Boolean);
-  }, [pool, slot, orderPicks, palettes, options]);
+  }, [candidates, slot, orderPicks, palettes, options]);
 
+  // `pieces` is what the palette is read from; `onStage` adds the coat,
+  // and is what is saved and what names the outfit.
   const pieces = pickedPieces(picks);
+  const onStage = allPicked(picks);
   const complete = state.missing.length === 0;
-  const key = match ? outfitKey(pieces.map((g) => g.id), match.palette.id) : null;
+  const key = match ? outfitKey(onStage.map((g) => g.id), match.palette.id) : null;
   const savedKeys = useMemo(() => new Set([...savedOutfitKeys, ...savedHere]), [savedOutfitKeys, savedHere]);
   const existing = key
     ? (outfits.find((o) => outfitKey([...o.garments, ...o.accessories].map((g) => g.id), o.paletteId) === key) ??
@@ -221,7 +240,7 @@ export function OutfitStudio({
   const isSaved = key !== null && savedKeys.has(key);
   // The same pieces, saved under a palette the engine no longer leads
   // with (or one picked by hand): still yours, so it is offered to open.
-  const pieceIds = pieces.map((g) => g.id).sort().join(",");
+  const pieceIds = onStage.map((g) => g.id).sort().join(",");
   const samePieces =
     existing ??
     (complete
@@ -275,15 +294,13 @@ export function OutfitStudio({
   }, [openOutfitId]);
 
   const tryOutfit = (outfit: SavedOutfit) => {
-    setPicks(picksFromOutfit(outfit));
+    const p = picksFromOutfit(outfit);
+    setPicks(p);
     setChosenPalette(outfit.paletteId);
-    {
-      const p = picksFromOutfit(outfit);
-      setLoaded({
-        paletteId: outfit.paletteId,
-        clothes: [p.TOP, p.PANTS, p.SHOES].flatMap((g) => (g ? [g.id] : [])),
-      });
-    }
+    setLoaded({
+      paletteId: outfit.paletteId,
+      clothes: [...p.TOP, p.PANTS, p.SHOES].flatMap((g) => (g ? [g.id] : [])),
+    });
     setSlot("ACCESSORIES");
     if (openOutfitId === null) return showStage();
     scrollToStage.current = true;
@@ -293,7 +310,7 @@ export function OutfitStudio({
   // What stops a save, said only when a save is tried: the stage itself
   // already shows what is missing, so nothing is spelled out until then.
   const blocker = (): string | null => {
-    if (pieces.length === 0) return t("blocked.empty");
+    if (onStage.length === 0) return t("blocked.empty");
     if (!complete) {
       return t("blocked.missing", {
         pieces: state.missing.map((s) => t(`slots.${s}`)).join(tOutfits("piecesJoin")),
@@ -310,7 +327,7 @@ export function OutfitStudio({
       return;
     }
     if (!match || !key) return;
-    const ids = pieces.map((g) => g.id);
+    const ids = onStage.map((g) => g.id);
     const paletteId = match.palette.id;
     startTransition(async () => {
       await saveOutfitAction(paletteId, ids);
@@ -380,7 +397,7 @@ export function OutfitStudio({
           size="sm"
           variant="secondary"
           onClick={clear}
-          disabled={pieces.length === 0 || pending}
+          disabled={onStage.length === 0 || pending}
           className="justify-center max-sm:h-11 max-sm:px-2 sm:min-w-[7.5rem]"
         >
           {t("clear")}
@@ -396,8 +413,16 @@ export function OutfitStudio({
           most of the screen to them. Square boxes, for the same reason.
           On a phone the boxes take most of the row: they are what you
           tap and look at, the palette beside them only needs a strip. */}
-      <div className="w-[clamp(10.5rem,min(56%,30svh),15rem)] flex-shrink-0 sm:w-[clamp(13rem,30vh,20rem)] lg:w-full">
-        <Figure picks={picks} active={slot} onSlot={changeSlot} label={slotLabel} prompt={(s) => t(`prompts.${s}`)} />
+      <div className="w-[clamp(10.5rem,min(56%,30svh),15rem)] min-[360px]:w-[clamp(11.5rem,min(56%,30svh),15rem)] flex-shrink-0 sm:w-[clamp(13rem,30vh,20rem)] lg:w-full">
+        <Figure
+          picks={picks}
+          active={slot}
+          canAddLayer={canAddLayer}
+          onSlot={changeSlot}
+          label={slotLabel}
+          prompt={(s) => t(`prompts.${s}`)}
+          layer={{ add: t("layer.add"), name: t("layer.name") }}
+        />
       </div>
       <div data-stage-side className="flex min-w-0 flex-1 flex-col gap-2 sm:gap-4 lg:flex-none">
         <PalettePanel
@@ -446,7 +471,10 @@ export function OutfitStudio({
             ref={stickyRef}
             data-stage
             style={stageStickTop !== null ? { top: stageStickTop } : undefined}
-            className="sticky top-[84px] z-20 -mt-3 border-b border-border bg-background pt-3 pb-3 lg:mt-0 lg:border-b-0 lg:py-0"
+            // Below lg it reaches 4px into the page gutter: the ring of a
+            // picked piece sits 3px outside the photo, and scrolling under
+            // the stage it showed in the gutter, over the stage.
+            className="sticky top-[84px] z-20 -mt-3 border-b border-border bg-background pt-3 pb-3 max-lg:-mx-1 max-lg:px-1 lg:mt-0 lg:border-b-0 lg:py-0"
           >
             {stage}
           </div>
@@ -466,26 +494,39 @@ export function OutfitStudio({
                 // the screen: what matters is seeing many at once.
                 className="panel-enter grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] sm:gap-x-4 sm:gap-y-6"
               >
-                {shown.map((o) => (
-                  <OptionCard
-                    key={o.garment.id}
-                    garment={o.garment}
-                    picked={isPicked(picks, o.garment)}
-                    fits={o.fits}
-                    completes={completing.has(o.garment.id)}
-                    caption={
-                      o.garment.colors.length === 0
-                        ? t("noColour")
-                        : !o.fits
-                          ? t("noFit")
-                          : // A piece that fits needs no caption, black and
-                            // white included: only what stops you is said.
-                            null
-                    }
-                    marks={{ completes: t("completes"), dirty: tOutfits("inBasket") }}
-                    onPick={() => pick(o.garment)}
-                  />
-                ))}
+                {shown.map((o) => {
+                  const picked = isPicked(picks, o.garment);
+                  const coat = o.garment.category === "OUTERWEAR";
+                  return (
+                    <OptionCard
+                      key={o.garment.id}
+                      garment={o.garment}
+                      picked={picked}
+                      fits={o.fits}
+                      completes={completing.has(o.garment.id)}
+                      caption={
+                        o.garment.colors.length === 0
+                          ? t("noColour")
+                          : o.fits
+                            ? // A piece that fits needs no caption, black and
+                              // white included: only what stops you is said.
+                              null
+                            : coat
+                              ? // A coat never closes anything: it just
+                                // does not go, and can still be worn.
+                                t("coatNoFit")
+                              : // A piece that is on is not closing anything:
+                                // when the look shares no palette, it is the
+                                // look that does not go, not this piece.
+                                picked
+                                ? null
+                                : t("noFit")
+                      }
+                      marks={{ completes: t("completes"), dirty: tOutfits("inBasket") }}
+                      onPick={() => pick(o.garment)}
+                    />
+                  );
+                })}
               </div>
             )}
           </div>
@@ -497,7 +538,7 @@ export function OutfitStudio({
           <Heading level="title" as="h2">
             {t("savedTitle")}
           </Heading>
-          {pieces.length > 0 && outfits.length > 0 && (
+          {onStage.length > 0 && outfits.length > 0 && (
             <FilterToggle on={withPicks} onToggle={() => setWithPicks((v) => !v)} label={t("withPicks")} />
           )}
         </div>
@@ -506,7 +547,7 @@ export function OutfitStudio({
             <Text italic tone="secondary" className="font-serif">
               {outfits.length === 0
                 ? t("savedEmpty")
-                : pieces.length > 0 && withPicks
+                : onStage.length > 0 && withPicks
                   ? t("savedNoneWithPicks")
                   : tOutfits("axisEmpty")}
             </Text>
@@ -638,27 +679,51 @@ function FilterToggle({ on, onToggle, label }: { on: boolean; onToggle: () => vo
 function Figure({
   picks,
   active,
+  canAddLayer,
   onSlot,
   label,
   prompt,
+  layer,
 }: {
   picks: Picks;
   active: Slot;
-  onSlot: (s: Slot) => void;
+  /** There is a top in the wardrobe to wear with the one that is on. */
+  canAddLayer: boolean;
+  onSlot: (s: Slot, keep?: string) => void;
   label: (s: Slot) => string;
   prompt: (s: Slot) => string;
+  layer: { add: string; name: string };
 }) {
+  // One box turning into two halves (and back) unmounts the button that
+  // was pressed, and focus with it: it goes to what is now being chosen.
+  const root = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
+  const go = (s: Slot, keep?: string) => {
+    moved.current = true;
+    onSlot(s, keep);
+  };
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    if (document.activeElement !== document.body) return;
+    root.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  });
   return (
-    <div className="grid w-full grid-cols-2 gap-1.5 lg:gap-2">
+    <div ref={root} className="grid w-full grid-cols-2 gap-1.5 lg:gap-2">
       {SLOTS.map((s) => {
-        const single = s === "ACCESSORIES" ? undefined : picks[s as SingleSlot];
-        const filled = s === "ACCESSORIES" ? picks.ACCESSORIES.length > 0 : Boolean(single);
-        return (
+        if (s === "TOP" && (picks.TOP.length > 1 || picks.keep !== undefined)) {
+          return <LayerBox key={s} picks={picks} active={active === s} onSlot={go} label={label(s)} name={layer.name} />;
+        }
+        const single = s === "ACCESSORIES" ? undefined : s === "TOP" ? picks.TOP[0] : picks[s as SingleSlot];
+        const filled = isFilled(picks, s);
+        const extras = s === "ACCESSORIES" ? allPicked(picks).filter((g) => slotOf(g.category) === s) : [];
+        const tint = single ? (pieceTint(single) ?? "") : null;
+        const box = (
           <button
             key={s}
             type="button"
-            onClick={() => onSlot(s)}
-            aria-label={single ? `${label(s)}: ${pieceTint(single) ?? ""}` : prompt(s)}
+            onClick={() => go(s)}
+            aria-label={tint !== null ? `${label(s)}: ${tint}` : prompt(s)}
             aria-pressed={active === s}
             className={`group relative aspect-square w-full overflow-hidden bg-surface outline-none transition-shadow duration-[var(--duration-base)] focus-visible:ring-1 focus-visible:ring-focus-ring ${
               active === s ? "ring-2 ring-text-primary ring-inset" : ""
@@ -669,11 +734,89 @@ function Figure({
             ) : single ? (
               <BoxPiece garment={single} thumb={false} sizes="(min-width: 1024px) 14rem, 28vw" />
             ) : (
-              <AccessoryGrid pieces={picks.ACCESSORIES} sizes="7rem" />
+              <AccessoryGrid pieces={extras} sizes="7rem" />
             )}
           </button>
         );
+        // Only while tops are being chosen: from another tab the whole box
+        // is the way back to them, and this would sit under the thumb.
+        if (s !== "TOP" || !canAddLayer || active !== s) return box;
+        return (
+          <div key={s} className="relative flex w-full">
+            {box}
+            <button
+              type="button"
+              onClick={() => go("TOP", picks.TOP[0].id)}
+              aria-label={layer.add}
+              className="group absolute right-0 bottom-0 flex min-h-11 min-w-11 items-end justify-end p-1.5 outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
+            >
+              <span className="inline-flex items-center gap-1 bg-elevated px-1.5 py-1 type-caption text-text-secondary transition-colors group-hover:text-text-primary">
+                <Icon name="plus" size={9} />
+                {layer.name}
+              </span>
+            </button>
+          </div>
+        );
       })}
+    </div>
+  );
+}
+
+/**
+ * The top box with two layers, or with one and the place of the next:
+ * two halves side by side, the inner layer on the left. Tapping a half
+ * chooses that layer and leaves the other one on. Never one photo over
+ * the other: nearly all keep an opaque background.
+ */
+function LayerBox({
+  picks,
+  active,
+  onSlot,
+  label,
+  name,
+}: {
+  picks: Picks;
+  active: boolean;
+  onSlot: (s: Slot, keep?: string) => void;
+  label: string;
+  name: string;
+}) {
+  const choosing = picks.TOP.length === 1;
+  const half =
+    "group relative min-w-0 flex-1 overflow-hidden bg-surface outline-none transition-shadow duration-[var(--duration-base)] focus-visible:ring-1 focus-visible:ring-focus-ring";
+  const ring = "ring-2 ring-text-primary ring-inset";
+  return (
+    <div className="flex aspect-square w-full gap-px">
+      {picks.TOP.map((g) => {
+        const other = picks.TOP.find((o) => o.id !== g.id);
+        const on = active && !choosing && g.id !== picks.keep;
+        return (
+          <button
+            key={g.id}
+            type="button"
+            // With one on, its half goes back to swapping it.
+            onClick={() => onSlot("TOP", other?.id)}
+            aria-label={`${label}: ${pieceTint(g) ?? ""}`}
+            aria-pressed={on}
+            className={`${half} ${on ? ring : ""}`}
+          >
+            <span className="panel-enter absolute inset-[6%]">
+              <PieceThumb garment={g} sizes="(min-width: 1024px) 7rem, 14vw" className="h-full w-full" />
+            </span>
+          </button>
+        );
+      })}
+      {choosing && (
+        <button
+          type="button"
+          onClick={() => onSlot("TOP", picks.TOP[0].id)}
+          aria-label={name}
+          aria-pressed={active}
+          className={`${half} ${active ? ring : ""}`}
+        >
+          <EmptySlot text={name} />
+        </button>
+      )}
     </div>
   );
 }
@@ -760,10 +903,11 @@ function PalettePanel({
               )),
             ]}
       </div>
-      {/* One line, reserved even when empty: the buttons under it must
-          not move as names come and go. */}
-      <div className="flex min-h-5 items-baseline justify-between gap-3 sm:min-h-7">
-        <Text as="span" className="min-w-0 truncate font-serif lowercase leading-tight max-sm:type-small lg:type-subtitle">
+      {/* Two lines, reserved even when empty: the buttons under it must
+          not move as names come and go, and a name cut to "…" in the
+          middle of a word reads as another colour. */}
+      <div className="flex min-h-[2.5em] items-start justify-between gap-3 sm:min-h-7 sm:items-baseline">
+        <Text as="span" className={`min-w-0 font-serif lowercase ${savedLink ? "line-clamp-2" : "line-clamp-3 max-[374px]:line-clamp-2"} leading-tight max-sm:type-small lg:type-subtitle`}>
           {match ? wornPaletteName(match) : "\u00a0"}
         </Text>
         {/* Below lg there is no room for the row of alternatives without
@@ -777,7 +921,7 @@ function PalettePanel({
               onChoose(matches[(i + 1) % matches.length].palette.id);
             }}
             aria-label={moreLabel}
-            className="-my-3 inline-flex min-h-11 flex-shrink-0 items-center gap-0.5 type-caption tabular-nums text-text-secondary transition-colors hover:text-text-primary lg:hidden"
+            className="-my-3 inline-flex min-h-11 min-w-11 flex-shrink-0 items-center justify-end gap-0.5 type-caption tabular-nums text-text-secondary transition-colors hover:text-text-primary lg:hidden"
           >
             {matches.findIndex((m) => m.palette.id === match.palette.id) + 1}/{matches.length}
             <Icon name="chevron-right" size={10} />
@@ -787,7 +931,7 @@ function PalettePanel({
       {/* Alternatives and the "saved as" line take whatever room is left
           above the buttons and never more: on a phone they would
           otherwise push the buttons down. */}
-      <div className="flex min-h-0 flex-1 basis-0 flex-col gap-3 overflow-hidden lg:flex-none lg:basis-auto">
+      <div className={`flex min-h-0 flex-1 basis-0 flex-col gap-3 overflow-hidden lg:flex-none lg:basis-auto ${savedLink ? "" : "max-lg:hidden"}`}>
       {alternatives.length > 0 && (
         <div className="hidden flex-wrap items-center gap-3 lg:flex">
           <Text variant="caption" tone="secondary" as="span">
@@ -864,7 +1008,11 @@ function OptionCard({
           <span className="absolute bottom-1.5 left-1.5 type-caption bg-elevated px-1.5 py-0.5">{marks.dirty}</span>
         )}
       </span>
-      <span className="mt-2 block truncate font-serif type-small lowercase">{pieceTint(garment) ?? "—"}</span>
+      {/* Two lines at most, broken between words: a Sanzo name cut to
+          "…" in the middle of a word could not be told from the next. */}
+      <span className="mt-2 block line-clamp-2 font-serif type-small leading-tight lowercase">
+        {pieceTint(garment) ?? "—"}
+      </span>
       {caption && <span className="type-caption text-text-secondary">{caption}</span>}
     </button>
   );

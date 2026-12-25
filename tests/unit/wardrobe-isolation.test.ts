@@ -38,6 +38,8 @@ const prendas = await import("@/lib/prendas/service");
 const outfits = await import("@/lib/outfits/service");
 const { ownsPhoto } = await import("@/lib/photo-access");
 const { palettes } = await import("@/lib/colors");
+const { outfitKey } = await import("@/lib/outfits/key");
+const { isInSeason } = await import("@/lib/bugaderia/laundry");
 const paletteId = palettes[0].id;
 
 let shirtA: string;
@@ -158,5 +160,41 @@ describe("photos", () => {
   it("refuses a filename that is not a photo name", async () => {
     expect(await ownsPhoto(A, "../etc/passwd")).toBe(false);
     expect(await ownsPhoto(A, "nope.webp")).toBe(false);
+  });
+});
+
+describe("a coat saved with an outfit", () => {
+  const coat = () =>
+    input({ category: "OUTERWEAR", subtype: "COAT", length: null, fit: "REGULAR", seasons: ["WINTER"] });
+
+  it("is saved with the account's own clothes, and found again under its key", async () => {
+    const coatA = (await prendas.addGarment(A, coat())).id;
+    const sweaterA = (await prendas.addGarment(A, input({ category: "SWEATER", subtype: "PULLOVER" }))).id;
+    const ids = [shirtA, sweaterA, pantsA, coatA];
+    const saved = await outfits.saveOutfit(A, { paletteId, garmentIds: ids });
+    expect(await outfits.findSavedOutfitKeys(A)).toContain(outfitKey(ids, paletteId));
+    // Saving the same pieces again is the same outfit.
+    expect((await outfits.saveOutfit(A, { paletteId, garmentIds: [...ids].reverse() })).id).toBe(saved.id);
+
+    const row = (await outfits.findAllOutfits(A)).find((o) => o.id === saved.id)!;
+    const outfit = outfits.toSavedOutfit(row);
+    // The coat travels with the accessories, so it never blocks the
+    // outfit from being worn, and it does not decide its season: a winter
+    // coat on an all-year look is still a summer outfit.
+    expect(outfit.accessories.map((g) => g.id)).toEqual([coatA]);
+    expect(outfit.garments.map((g) => g.id)).not.toContain(coatA);
+    expect(isInSeason(outfit, "SUMMER")).toBe(true);
+  });
+
+  it("refuses another account's coat, and a second coat", async () => {
+    const coatB = (await prendas.addGarment(B, coat())).id;
+    await expect(
+      outfits.saveOutfit(A, { paletteId, garmentIds: [shirtA, pantsA, coatB] }),
+    ).rejects.toThrow(/outside this wardrobe/);
+    const one = (await prendas.addGarment(A, coat())).id;
+    const two = (await prendas.addGarment(A, coat())).id;
+    await expect(
+      outfits.saveOutfit(A, { paletteId, garmentIds: [shirtA, pantsA, one, two] }),
+    ).rejects.toThrow(/one coat/);
   });
 });

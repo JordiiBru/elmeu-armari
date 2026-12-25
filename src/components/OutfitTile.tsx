@@ -7,6 +7,7 @@ import { optionLabel, type LabelsTranslator } from "@/lib/prendas/labels";
 import { isWearable } from "@/lib/bugaderia/laundry";
 import { nameOf } from "@/lib/colors";
 import { colourName } from "@/lib/colors/names";
+import { coatLast, stageOrder, topLayers } from "@/lib/outfits/layers";
 import { PieceThumb } from "./PieceThumb";
 import { Card, Icon, Text } from "@/components/ui";
 
@@ -32,10 +33,11 @@ export function pieceTint(garment: GarmentWithColors): string | null {
   return hex ? colourName(hex) : null;
 }
 
-/** The pieces an outfit is made of: "polo · vaquers". No extras — they
+/** The pieces an outfit is made of: "samarreta · camisa · vaquers", the
+ * top layers inside first, as the top box draws them. No extras — they
  * belong to the day, not to the outfit. */
 export function outfitSubtitle(t: LabelsTranslator, outfit: SavedOutfit): string {
-  return outfit.garments.map((g) => pieceLabel(t, g)).join(" · ");
+  return stageOrder(outfit.garments, []).map((g) => pieceLabel(t, g)).join(" · ");
 }
 
 /**
@@ -127,16 +129,43 @@ export function AccessoryGrid({
   );
 }
 
-/** The four boxes of an outfit, in reading order. A sweater over a shirt
- * shows the sweater: it is the one on top. */
+/** The top box: one top fills it; two layers stand side by side, the
+ * inner one on the left, each photo cropped to its column. Never one
+ * over the other: nearly every photo keeps its opaque background, which
+ * would hide the layer underneath. */
+export function TopBox({
+  layers,
+  sizes,
+  thumb = true,
+  cover = false,
+}: {
+  layers: GarmentWithColors[];
+  sizes?: string;
+  thumb?: boolean;
+  cover?: boolean;
+}) {
+  if (layers.length === 0) return null;
+  if (layers.length === 1) return <BoxPiece garment={layers[0]} sizes={sizes} thumb={thumb} cover={cover} />;
+  return (
+    <span className={`absolute flex ${cover ? "inset-0 gap-[2px]" : "inset-[6%] gap-1"}`}>
+      {layers.map((g) => (
+        <span key={g.id} className="relative min-w-0 flex-1">
+          <PieceThumb garment={g} thumb={thumb} sizes={sizes} className="h-full w-full" />
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** The four boxes of an outfit, in reading order: the top layers inside
+ * first, and the coat last among the accessories, as the builder has
+ * them. */
 function outfitBoxes(garments: GarmentWithColors[], accessories: GarmentWithColors[]) {
-  const top =
-    garments.find((g) => g.category === "SWEATER") ?? garments.find((g) => g.category === "SHIRT");
   return {
-    top,
+    top: topLayers(garments),
     pants: garments.find((g) => g.category === "PANTS"),
     shoes: garments.find((g) => g.category === "SHOES"),
-    accessories,
+    accessories: coatLast(accessories),
   };
 }
 
@@ -167,7 +196,10 @@ export function OutfitCollage({
   const cell = "relative min-h-0 min-w-0 overflow-hidden bg-surface";
   return (
     <div className={`grid grid-cols-2 grid-rows-2 gap-[2px] ${className ?? ""}`}>
-      {[boxes.top, boxes.pants, boxes.shoes].map((g, i) => (
+      <div className={cell}>
+        <TopBox layers={boxes.top} thumb={thumb} sizes={sizes} cover />
+      </div>
+      {[boxes.pants, boxes.shoes].map((g, i) => (
         <div key={i} className={cell}>
           {g && <BoxPiece garment={g} thumb={thumb} sizes={sizes} cover />}
         </div>

@@ -143,11 +143,11 @@ export function WearGrid({
           </PickGrid>
         </Stack>
       )}
-      {outerwear.length > 0 && (
+      {accessories.length > 0 && (
         <Stack gap={3}>
-          <Text variant="caption">{t("outerwear")}</Text>
+          <Text variant="caption">{t("accessories")}</Text>
           <PickGrid>
-            {outerwear.map((g) => (
+            {accessories.map((g) => (
               <PickTile
                 key={g.id}
                 garment={g}
@@ -159,11 +159,12 @@ export function WearGrid({
           </PickGrid>
         </Stack>
       )}
-      {accessories.length > 0 && (
+      {/* The coat last, as in the builder's accessories. */}
+      {outerwear.length > 0 && (
         <Stack gap={3}>
-          <Text variant="caption">{t("accessories")}</Text>
+          <Text variant="caption">{t("outerwear")}</Text>
           <PickGrid>
-            {accessories.map((g) => (
+            {outerwear.map((g) => (
               <PickTile
                 key={g.id}
                 garment={g}
