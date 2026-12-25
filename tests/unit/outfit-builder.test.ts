@@ -24,7 +24,7 @@ const CRIMSON = "#cd002d";
 const AMBER = "#fac55f";
 const GREEN = "#009087";
 const RUST = "#d86310";
-const BLACK = "#000000";
+const WHITE = "#ffffff";
 
 function g(id: string, category: Category, hexes: string[]): GarmentWithColors {
   return {
@@ -50,7 +50,7 @@ function g(id: string, category: Category, hexes: string[]): GarmentWithColors {
 const shirt = g("shirt", "SHIRT", [CRIMSON]);
 const sweater = g("sweater", "SWEATER", [RUST]);
 const pants = g("pants", "PANTS", [AMBER]);
-const shoes = g("shoes", "SHOES", [BLACK]);
+const shoes = g("shoes", "SHOES", [WHITE]);
 const greenBag = g("bag", "ACCESSORI", [GREEN]);
 const ring = g("ring", "ACCESSORI", []);
 
@@ -61,7 +61,7 @@ describe("engine helpers for the builder", () => {
     expect((set as Set<number>).size).toBeGreaterThan(0);
   });
 
-  it("treats black as a wildcard and a colourless piece as unmatched", () => {
+  it("treats white as a wildcard and a colourless piece as unmatched", () => {
     expect(paletteSetFor(shoes)).toBe("any");
     expect(paletteSetFor(ring)).toBeNull();
   });

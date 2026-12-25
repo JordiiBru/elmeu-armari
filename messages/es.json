@@ -397,9 +397,9 @@
       "palette": "Paleta {name}",
       "missing": {
         "shoes": "Ninguna combinación: no te llevas zapatos.",
-        "top": "Ninguna combinación: falta una camiseta o un jersey más. Una negra o blanca combina con todo.",
-        "pants": "Ninguna combinación: faltan unos pantalones más. Unos negros o blancos combinan con todo.",
-        "colour": "Ninguna combinación: las piezas que quedan no combinan entre sí. Una pieza negra o blanca combina con todo.",
+        "top": "Ninguna combinación: falta una camiseta o un jersey más. Una blanca combina con todo.",
+        "pants": "Ninguna combinación: faltan unos pantalones más. Unos blancos combinan con todo.",
+        "colour": "Ninguna combinación: las piezas que quedan no combinan entre sí. Una pieza blanca combina con todo.",
         "uncoloured": "Ninguna combinación: una prenda no tiene color. Ponle uno para que pueda entrar en las combinaciones."
       },
       "laundryHere": "Colada al final del día"
@@ -670,7 +670,7 @@
         "r1": "Ponerte un outfit no lo ensucia: solo ocurre cuando el día ya ha pasado.",
         "r2": "Solo las camisetas y los jerséis se ensucian solos. Los pantalones los mandas tú al cesto; los zapatos, los abrigos y los accesorios no van nunca a lavar.",
         "r3": "Todo outfit lleva zapatos: sin zapatos no se puede guardar.",
-        "r4": "El negro y el blanco combinan siempre con todo, no solo los zapatos.",
+        "r4": "El blanco combina con todo, y los zapatos grises también. El negro tiene sus propias paletas, como cualquier otro color.",
         "r5": "Los abrigos se eligen al ponerte el outfit. Los complementos se guardan con el outfit, pero cada día decides si te los pones."
       },
       "maleta": {

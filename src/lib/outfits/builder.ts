@@ -129,7 +129,7 @@ export interface OptionScore {
   palettes: number | null;
   /** False when it leaves no shared palette at all. */
   fits: boolean;
-  /** Black or white: it goes with every palette, so its count says
+  /** White, or a grey shoe: it goes with every palette, so its count says
    * nothing about it. */
   wildcard: boolean;
 }

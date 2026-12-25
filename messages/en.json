@@ -397,9 +397,9 @@
       "palette": "Palette {name}",
       "missing": {
         "shoes": "No combination: you're not taking shoes.",
-        "top": "No combination: one more shirt or sweater is needed. A black or white one goes with everything.",
-        "pants": "No combination: one more pair of trousers is needed. Black or white ones go with everything.",
-        "colour": "No combination: the pieces left don't go together. A black or white piece goes with everything.",
+        "top": "No combination: one more shirt or sweater is needed. A white one goes with everything.",
+        "pants": "No combination: one more pair of trousers is needed. White ones go with everything.",
+        "colour": "No combination: the pieces left don't go together. A white piece goes with everything.",
         "uncoloured": "No combination: a piece has no colour. Give it one so it can join the outfits."
       },
       "laundryHere": "Laundry at the end of the day"
@@ -670,7 +670,7 @@
         "r1": "Wearing an outfit does not make it dirty: that only happens once the day has passed.",
         "r2": "Only shirts and sweaters get dirty on their own. You send trousers to the basket yourself; shoes, outerwear and accessories never go to the wash.",
         "r3": "Every outfit has shoes: without shoes it cannot be saved.",
-        "r4": "Black and white always match, on any piece and not only shoes.",
+        "r4": "White goes with everything, and so do grey shoes. Black has its own palettes, like any other colour.",
         "r5": "Coats are picked when you wear the outfit. Accessories are saved with the outfit, but each day you decide whether to wear them."
       },
       "maleta": {
