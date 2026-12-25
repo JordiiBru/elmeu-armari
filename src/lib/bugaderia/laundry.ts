@@ -1,5 +1,6 @@
 import type { GarmentWithColors, Season } from "@/lib/prendas/types";
 import { WASHABLE_CATEGORIES } from "@/lib/prendas/types";
+import { isGarmentInSeason } from "@/lib/prendas/season";
 import type { SavedOutfit } from "@/lib/outfits/types";
 import { wornRank } from "@/lib/outfits/worn";
 
@@ -42,9 +43,7 @@ export function isWearable(outfit: SavedOutfit): boolean {
  * trousers are all-year.
  */
 export function isInSeason(outfit: SavedOutfit, season: Season): boolean {
-  return outfit.garments.every((g) =>
-    g.seasons.some((s) => s.season === season || s.season === "ALL_YEAR"),
-  );
+  return outfit.garments.every((g) => isGarmentInSeason(g, season));
 }
 
 /**

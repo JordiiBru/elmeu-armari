@@ -30,7 +30,7 @@ export async function ArmariPageBody() {
       />
 
       <Suspense fallback={<GridSkeleton />}>
-        <ArmariGrid garments={garments} defaultSeason={getCurrentSeason()} />
+        <ArmariGrid garments={garments} currentSeason={getCurrentSeason()} />
       </Suspense>
     </PageContainer>
   );

@@ -301,19 +301,10 @@
   "armari": {
     "title": "el meu armari",
     "empty": "l'armari és buit, per ara: comença per la peça que et poses més sovint.",
-    "filters": "filtres",
-    "searchPlaceholder": "cerca per talla o nota",
-    "autoSeason": "temporada actual",
-    "clearSeason": "Treure el filtre de temporada",
-    "rows": {
-      "category": "categoria",
-      "season": "temporada",
-      "fit": "fit",
-      "texture": "teixit",
-      "length": "llargada",
-      "color": "color"
-    },
-    "colorFilter": "Color {hex}",
+    "category": "categoria",
+    "allCategories": "Tot",
+    "season": "temporada",
+    "allSeasons": "Totes",
     "noResults": "Cap peça trobada",
     "noResultsHint": "prova a retirar algun filtre.",
     "clearFilters": "netejar filtres",

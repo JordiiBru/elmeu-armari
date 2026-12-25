@@ -134,6 +134,31 @@ test.describe("wardrobe — a piece just added", () => {
   });
 });
 
+test.describe("wardrobe — season filter", () => {
+  test("summer shorts show in summer and in no other season", async ({ page }) => {
+    await page.goto("/add");
+    await describePiece(page, "Pantalons", "Cargo", "Curts", "Black");
+    await expect(page.locator('input[name="season"]')).toHaveValue("SUMMER");
+    await page.getByRole("button", { name: "guardar peça" }).click();
+    await page.waitForURL(/\/armari(\?|$)/);
+
+    // The only trousers in the wardrobe at this point of the suite.
+    const trousers = page.locator('[data-testid="garment-card"]').filter({ hasText: "Pantalons" });
+    await expect(trousers).toHaveCount(1);
+    for (const [name, count] of [["Estiu", 1], ["Hivern", 0], ["Primavera", 0], ["Tardor", 0]] as const) {
+      await page.getByRole("radio", { name }).click();
+      await expect(trousers).toHaveCount(count);
+    }
+
+    // Every season survives a reload instead of falling back to today's.
+    await page.getByRole("radio", { name: "Totes" }).click();
+    await expect(trousers).toHaveCount(1);
+    await page.reload();
+    await expect(page.getByRole("radio", { name: "Totes" })).toBeChecked();
+    await expect(trousers).toHaveCount(1);
+  });
+});
+
 test.describe("wardrobe — length regression (H1)", () => {
   test("editing a PANTS garment preserves the length field", async ({
     page,

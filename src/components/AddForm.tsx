@@ -208,7 +208,7 @@ export function AddForm({ precedents }: { precedents: SeasonPrecedent[] }) {
       if (photoSaved) toast.show(t("saved"), "success");
       else toast.show(tPhoto("savedWithoutPhoto"), "danger");
       if (another) startNext();
-      // Without the season filter it opens with: a summer piece added in
+      // With every season, not the current one it opens with: a summer piece added in
       // winter would be saved and nowhere to be seen. Newest comes first.
       else router.replace("/armari?season=");
     } catch {

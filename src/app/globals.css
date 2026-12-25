@@ -107,9 +107,6 @@
 
   --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
-
-  /* Chrome 129+, Safari 17.4+, Firefox 129+. Anima height:auto. */
-  interpolate-size: allow-keywords;
 }
 
 /* La portada es l'unic lloc on viu `display-xl`, i a 96px "el meu armari"
@@ -363,18 +360,8 @@ button, a, input, textarea, select {
 
 /* ==========================================================================
    Patrons utilitaris — molt limitat, nomes els que sostenen microinteraccions
-   ja existents (collapse) i que no tenen equivalent en Tailwind.
+   ja existents i que no tenen equivalent en Tailwind.
    ========================================================================== */
-
-.collapse-panel {
-  display: grid;
-  height: 0;
-  overflow: hidden;
-  transition: height var(--duration-slow) var(--ease-standard);
-}
-.collapse-panel[data-open="true"] {
-  height: auto;
-}
 
 /* A panel that replaces another in the same place (the tabs of the
    shoe/accessory picker): with no entrance the change is an abrupt jump.

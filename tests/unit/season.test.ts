@@ -1,19 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { isSweaterInSeason } from "@/lib/prendas/season";
+import { getCurrentSeason } from "@/lib/prendas/season";
 
-const AUTUMN_DAY = new Date(Date.UTC(2026, 8, 18)); // September
-const SUMMER_DAY = new Date(Date.UTC(2026, 6, 15)); // July
-const WINTER_DAY = new Date(Date.UTC(2026, 0, 10)); // January
-const SPRING_DAY = new Date(Date.UTC(2026, 3, 20)); // April
-
-describe("isSweaterInSeason", () => {
-  it("is in season through autumn, winter and spring", () => {
-    expect(isSweaterInSeason(AUTUMN_DAY)).toBe(true);
-    expect(isSweaterInSeason(WINTER_DAY)).toBe(true);
-    expect(isSweaterInSeason(SPRING_DAY)).toBe(true);
-  });
-
-  it("is out of season in summer", () => {
-    expect(isSweaterInSeason(SUMMER_DAY)).toBe(false);
+describe("getCurrentSeason", () => {
+  it.each([
+    ["2026-02-28", "WINTER"],
+    ["2026-03-01", "SPRING"],
+    ["2026-06-01", "SUMMER"],
+    ["2026-09-01", "AUTUMN"],
+    ["2026-12-01", "WINTER"],
+  ])("%s is %s", (day, season) => {
+    expect(getCurrentSeason(new Date(`${day}T00:00:00Z`))).toBe(season);
   });
 });

@@ -1,12 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { filterGarments } from "@/lib/prendas/filtering";
-import type { GarmentFilters } from "@/lib/prendas/filtering";
 import type { Category, GarmentWithColors, Season } from "@/lib/prendas/types";
 
 function garment(
   id: string,
   category: Category,
-  opts: { length?: string | null; seasons?: Season[] } = {},
+  opts: { length?: string | null; seasons?: Season[]; dirtySince?: Date } = {},
 ): GarmentWithColors {
   return {
     id,
@@ -20,7 +19,7 @@ function garment(
     cropped: false,
     notes: null,
     image: null,
-    dirtySince: null,
+    dirtySince: opts.dirtySince ?? null,
     createdAt: new Date(0),
     updatedAt: new Date(0),
     colors: [],
@@ -28,54 +27,34 @@ function garment(
   };
 }
 
-const baseFilters: GarmentFilters = {
-  categories: [],
-  seasons: [],
-  fits: [],
-  textures: [],
-  lengths: [],
-  colors: [],
-  states: [],
-  query: "",
-};
+const ids = (garments: GarmentWithColors[]) => garments.map((g) => g.id);
 
-describe("filterGarments — season", () => {
-  it("excludes a garment whose season doesn't match the filter", () => {
-    const shirt = garment("1", "SHIRT", { seasons: ["WINTER"] });
-    const result = filterGarments([shirt], { ...baseFilters, seasons: ["SUMMER"] });
-    expect(result).toEqual([]);
+describe("filterGarments", () => {
+  const coat = garment("coat", "OUTERWEAR", { seasons: ["AUTUMN", "WINTER"] });
+  const shorts = garment("shorts", "PANTS", { length: "SHORT", seasons: ["SUMMER"] });
+  const jeans = garment("jeans", "PANTS", { length: "LONG", seasons: ["ALL_YEAR"] });
+  const wardrobe = [shorts, coat, jeans];
+
+  it("returns everything, in order, when nothing is asked", () => {
+    expect(ids(filterGarments(wardrobe, {}))).toEqual(["shorts", "coat", "jeans"]);
   });
 
-  it("never excludes short pants, regardless of the active season filter", () => {
-    const shorts = garment("1", "PANTS", { length: "SHORT", seasons: ["SUMMER"] });
-    const result = filterGarments([shorts], { ...baseFilters, seasons: ["WINTER"] });
-    expect(result.map((g) => g.id)).toEqual(["1"]);
+  it.each([
+    ["SPRING", ["jeans"]],
+    ["SUMMER", ["shorts", "jeans"]],
+    ["AUTUMN", ["coat", "jeans"]],
+    ["WINTER", ["coat", "jeans"]],
+  ] as [Season, string[]][])("keeps only what is worn in %s, shorts included", (season, expected) => {
+    expect(ids(filterGarments(wardrobe, { season }))).toEqual(expected);
   });
 
-  it("sinks short pants behind matching garments when the filter is off-season", () => {
-    const shorts = garment("shorts", "PANTS", { length: "SHORT", seasons: ["SUMMER"] });
-    const jacket = garment("jacket", "SHIRT", { seasons: ["WINTER"] });
-    const result = filterGarments([shorts, jacket], { ...baseFilters, seasons: ["WINTER"] });
-    expect(result.map((g) => g.id)).toEqual(["jacket", "shorts"]);
+  it("narrows by category and season together", () => {
+    expect(ids(filterGarments(wardrobe, { category: "PANTS", season: "WINTER" }))).toEqual(["jeans"]);
   });
 
-  it("keeps short pants in their normal position when the filter matches summer", () => {
-    const shorts = garment("shorts", "PANTS", { length: "SHORT", seasons: ["SUMMER"] });
-    const tee = garment("tee", "SHIRT", { seasons: ["SUMMER"] });
-    const result = filterGarments([shorts, tee], { ...baseFilters, seasons: ["SUMMER"] });
-    expect(result.map((g) => g.id)).toEqual(["shorts", "tee"]);
-  });
-
-  it("doesn't reorder anything when no season filter is active", () => {
-    const shorts = garment("shorts", "PANTS", { length: "SHORT", seasons: ["SUMMER"] });
-    const jacket = garment("jacket", "SHIRT", { seasons: ["WINTER"] });
-    const result = filterGarments([shorts, jacket], baseFilters);
-    expect(result.map((g) => g.id)).toEqual(["shorts", "jacket"]);
-  });
-
-  it("long pants are not exempt — they follow the normal season rule", () => {
-    const longPants = garment("1", "PANTS", { length: "LONG", seasons: ["WINTER"] });
-    const result = filterGarments([longPants], { ...baseFilters, seasons: ["SUMMER"] });
-    expect(result).toEqual([]);
+  it("leaves the basket out when only clean pieces count", () => {
+    const worn = garment("worn", "SHIRT", { seasons: ["ALL_YEAR"], dirtySince: new Date(0) });
+    expect(ids(filterGarments([worn, jeans], { cleanOnly: true }))).toEqual(["jeans"]);
+    expect(ids(filterGarments([worn, jeans], {}))).toEqual(["worn", "jeans"]);
   });
 });

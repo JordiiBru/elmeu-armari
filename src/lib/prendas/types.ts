@@ -39,10 +39,6 @@ export const LENGTHS_BY_CATEGORY: Record<Category, string[]> = {
   ACCESSORI: [],
 };
 
-export const ALL_LENGTHS: string[] = [
-  ...new Set(Object.values(LENGTHS_BY_CATEGORY).flat()),
-];
-
 // Not applicable to ACCESSORI (a ring has no "fit"): empty list means the
 // field is hidden and must stay unset, same convention as subtype/length.
 // CROPPED is not here: it is a body length, kept apart from the fit so that a
