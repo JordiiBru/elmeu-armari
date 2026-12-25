@@ -397,9 +397,9 @@
       "palette": "Paleta {name}",
       "missing": {
         "shoes": "Cap combinació: no t'emportes sabates.",
-        "top": "Cap combinació: falta una samarreta o un jersei més. Una de negra o blanca combina amb tot.",
-        "pants": "Cap combinació: falten uns pantalons més. Uns de negres o blancs combinen amb tot.",
-        "colour": "Cap combinació: les peces que queden no combinen entre elles. Una peça negra o blanca combina amb tot.",
+        "top": "Cap combinació: falta una samarreta o un jersei més. Una de blanca combina amb tot.",
+        "pants": "Cap combinació: falten uns pantalons més. Uns de blancs combinen amb tot.",
+        "colour": "Cap combinació: les peces que queden no combinen entre elles. Una peça blanca combina amb tot.",
         "uncoloured": "Cap combinació: una peça no té color. Posa-li'n un perquè pugui entrar en les combinacions."
       },
       "laundryHere": "Bugada al final del dia"
@@ -670,7 +670,7 @@
         "r1": "Posar-te un outfit no el fa brut: només passa quan el dia ja ha passat.",
         "r2": "Només les samarretes i els jerseis s'embruten sols. Els pantalons els envies tu al cistell; les sabates, els abrics i els accessoris no van mai a rentar.",
         "r3": "Tot outfit porta sabates: sense sabates no es pot desar.",
-        "r4": "El negre i el blanc combinen sempre amb tot, no només les sabates.",
+        "r4": "El blanc combina amb tot, i les sabates grises també. El negre té les seves paletes, com qualsevol altre color.",
         "r5": "Els abrics es trien en posar-te l'outfit. Els complements es desen amb l'outfit, però cada dia decideixes si te'ls poses."
       },
       "maleta": {

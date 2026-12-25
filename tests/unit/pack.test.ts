@@ -5,8 +5,8 @@ import { isoToDay } from "@/lib/outfits/week";
 import { palettes } from "@/lib/colors";
 import type { Category, GarmentWithColors } from "@/lib/prendas/types";
 
-// Black and white are wildcards in the engine, so a wardrobe of them
-// combines in every arrangement and the tests are about the schedule, not
+// White goes with everything and black with itself, so a wardrobe of the
+// two combines in every arrangement and the tests are about the schedule, not
 // about colour. Rust + teal (Sanzo combination 1) is the coloured case.
 const BLACK = "#000000";
 const WHITE = "#ffffff";
@@ -47,7 +47,7 @@ function input(overrides: Partial<TripInput> = {}): TripInput {
     mode: "minimize",
     laundry: false,
     pool: [...shirts(6), ...pants(3)],
-    shoes: [g("shoes1", "SHOES")],
+    shoes: [g("shoes1", "SHOES", [WHITE])],
     accessories: [],
     palettes,
     ...overrides,
@@ -283,7 +283,7 @@ describe("accessories steer the palette", () => {
   // Teal completes the palette of the teal shirt, so the bag makes the planner
   // pick that look on the day it can be worn, without packing another piece.
   const bag = g("bag1", "ACCESSORI", [TEAL]);
-  const pool = [g("shirt-rust", "SHIRT", [RUST]), g("shirt-teal", "SHIRT", [TEAL]), g("shirt-black", "SHIRT", [BLACK]), ...pants(3)];
+  const pool = [g("shirt-rust", "SHIRT", [RUST]), g("shirt-teal", "SHIRT", [TEAL]), g("shirt-white", "SHIRT", [WHITE]), ...pants(3)];
   const range = { end: isoToDay("2026-11-04") };
 
   it("wears the packed accessory on a day its colour completes", () => {
