@@ -132,28 +132,24 @@ export function AccessoryGrid({
 /** The top box: one top fills it; two layers stand side by side, the
  * inner one on the left, each photo cropped to its column. Never one
  * over the other: nearly every photo keeps its opaque background, which
- * would hide the layer underneath. A layer that arrives eases in. */
+ * would hide the layer underneath. */
 export function TopBox({
   layers,
   sizes,
   thumb = true,
   cover = false,
-  animate = false,
 }: {
   layers: GarmentWithColors[];
   sizes?: string;
   thumb?: boolean;
   cover?: boolean;
-  /** Ease a layer in as it arrives: the builder, where it is a tap's
-   * answer, and nowhere a whole card is drawn at once. */
-  animate?: boolean;
 }) {
   if (layers.length === 0) return null;
   if (layers.length === 1) return <BoxPiece garment={layers[0]} sizes={sizes} thumb={thumb} cover={cover} />;
   return (
     <span className={`absolute flex ${cover ? "inset-0 gap-[2px]" : "inset-[6%] gap-1"}`}>
       {layers.map((g) => (
-        <span key={g.id} className={`relative min-w-0 flex-1 ${animate ? "panel-enter" : ""}`}>
+        <span key={g.id} className="relative min-w-0 flex-1">
           <PieceThumb garment={g} thumb={thumb} sizes={sizes} className="h-full w-full" />
         </span>
       ))}

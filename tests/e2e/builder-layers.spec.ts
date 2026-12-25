@@ -53,12 +53,17 @@ async function buildSaveAndTry(page: Page, request: APIRequestContext) {
   await page.goto("/avui");
   const option = (name: RegExp) => page.locator("#combinar").getByRole("button", { name }).first();
 
-  // The shirt first, then the tee: a top that goes under the one on is
-  // put inside it.
+  // A plain tap swaps; "+ capa" keeps the tee and puts the shirt over it.
+  const layers = async (...names: string[]) => {
+    for (const n of names) await expect(page.getByRole("button", { name: `a dalt: ${n}`, exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^a dalt: / })).toHaveCount(names.length);
+  };
   await option(/^carmine/i).click();
   await option(/^benzol green/i).click();
-  const top = page.getByRole("button", { name: /^a dalt: Benzol Green, Carmine$/ });
-  await expect(top).toBeVisible();
+  await layers("Benzol Green");
+  await page.getByRole("button", { name: "afegir una capa" }).click();
+  await option(/^carmine/i).click();
+  await layers("Benzol Green", "Carmine");
 
   await page.getByRole("button", { name: "pantalons", exact: true }).click();
   await option(/^cream yellow/i).click();
@@ -76,7 +81,7 @@ async function buildSaveAndTry(page: Page, request: APIRequestContext) {
   await row.getByRole("button", { expanded: false }).first().click();
   await row.getByRole("button", { name: "provar-lo al combinador" }).click();
 
-  await expect(page.getByRole("button", { name: /^a dalt: Benzol Green, Carmine$/ })).toBeVisible();
+  await layers("Benzol Green", "Carmine");
   await expect(option(/^english red/i)).toHaveAttribute("aria-pressed", "true");
   // Recognised as saved: its number takes the save button's place.
   await expect(page.getByRole("button", { name: /^Obrir l'outfit n\d+$/ })).toBeVisible();

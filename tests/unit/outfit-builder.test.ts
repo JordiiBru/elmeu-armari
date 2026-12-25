@@ -235,68 +235,56 @@ describe("top layers", () => {
     expect(layerOf(pants)).toBeNull();
   });
 
-  it("puts a top that goes under the one on inside it", () => {
-    expect(ids(toggleTop([jumper], tee))).toEqual(["tee", "jumper"]);
-    expect(ids(toggleTop([camisa], tee))).toEqual(["tee", "camisa"]);
-    expect(ids(toggleTop([overshirt], camisa))).toEqual(["camisa", "overshirt"]);
-  });
-
-  it("replaces the outer layer with a top that goes over it or on the same layer", () => {
-    // Tee then sweater costs one tap, as it did before there were layers.
-    expect(ids(toggleTop([tee], jumper))).toEqual(["jumper"]);
-    expect(ids(toggleTop([tee], polo))).toEqual(["polo"]);
-    // Never two shirts.
-    expect(ids(toggleTop([camisa], camisa2))).toEqual(["camisa2"]);
-    expect(ids(toggleTop([tee, camisa], camisa2))).toEqual(["tee", "camisa2"]);
-  });
-
-  it("with two on, replaces the layer on the new piece's side and never both", () => {
-    expect(ids(toggleTop([tee, camisa], jumper))).toEqual(["tee", "jumper"]);
-    expect(ids(toggleTop([tee, jumper], camisa))).toEqual(["camisa", "jumper"]);
-    expect(ids(toggleTop([camisa, jumper], polo))).toEqual(["polo", "jumper"]);
-  });
-
-  it("takes off only the layer that is tapped", () => {
-    expect(ids(toggleTop([tee, jumper], tee))).toEqual(["jumper"]);
-    expect(ids(toggleTop([tee, jumper], jumper))).toEqual(["tee"]);
-  });
-
-  it("holds at most two layers, inside first and of different layers, whatever is tapped", () => {
+  it("swaps the top when no layer was asked for, whichever way round", () => {
     const tops = [tee, polo, camisa, camisa2, overshirt, jumper];
-    // Every sequence of three taps from every start: the invariant holds
-    // and a tap that is not a removal never leaves the box empty.
+    for (const a of tops) for (const b of tops) if (a !== b) expect(ids(toggleTop([a], b))).toEqual([b.id]);
+  });
+
+  it("adds a layer over or under the one that is kept, starting from either", () => {
+    expect(ids(toggleTop([tee], camisa, tee))).toEqual(["tee", "camisa"]);
+    expect(ids(toggleTop([camisa], tee, camisa))).toEqual(["tee", "camisa"]);
+    expect(ids(toggleTop([camisa], jumper, camisa))).toEqual(["camisa", "jumper"]);
+  });
+
+  it("changes only the layer that is not kept", () => {
+    expect(ids(toggleTop([tee, camisa], jumper, tee))).toEqual(["tee", "jumper"]);
+    expect(ids(toggleTop([tee, jumper], camisa, jumper))).toEqual(["camisa", "jumper"]);
+  });
+
+  it("takes off only the layer that is tapped, and goes back to swapping", () => {
+    let picks: Picks = { TOP: [tee], keep: "tee", ACCESSORIES: [] };
+    picks = togglePick(picks, jumper);
+    expect([ids(picks.TOP), picks.keep]).toEqual([["tee", "jumper"], "tee"]);
+    for (const off of [tee, jumper]) {
+      const left = togglePick(picks, off);
+      expect(left.TOP).toHaveLength(1);
+      expect(left.keep).toBeUndefined();
+    }
+  });
+
+  it("never wears two tops of one layer, nor more than two", () => {
+    const tops = [tee, polo, camisa, camisa2, overshirt, jumper];
     for (const a of tops)
       for (const b of tops)
         for (const c of tops) {
-          let layers: GarmentWithColors[] = [];
-          for (const t of [a, b, c]) {
-            const before = layers;
-            layers = toggleTop(layers, t);
-            const removed = before.some((x) => x.id === t.id);
-            if (!removed) expect(layers.length).toBeGreaterThan(0);
-            if (removed) expect(layers.length).toBe(before.length - 1);
-            expect(layers.length).toBeLessThanOrEqual(2);
-            expect(ids(sortLayers(layers))).toEqual(ids(layers));
-            expect(new Set(layers.map(layerOf)).size).toBe(layers.length);
+          let picks: Picks = { TOP: [a], keep: a.id, ACCESSORIES: [] };
+          for (const x of [b, c]) {
+            picks = togglePick(picks, x);
+            expect(picks.TOP.length).toBeLessThanOrEqual(2);
+            expect(ids(sortLayers(picks.TOP))).toEqual(ids(picks.TOP));
+            expect(new Set(picks.TOP.map(layerOf)).size).toBe(picks.TOP.length);
           }
         }
   });
 
-  it("judges a top with the outer layer it would go under", () => {
-    const picks: Picks = { TOP: [jumper], PANTS: pants, ACCESSORIES: [] };
-    const [scored] = scoreOptions([camisa], picks, "TOP", palettes.length);
+  it("judges a top as a swap, and with the kept one only while a layer is chosen", () => {
     const loose = (x: GarmentWithColors) => paletteSetFor(x, VOCABULARY_THRESHOLD) as Set<number>;
-    const expected = [...loose(camisa)].filter((id) => loose(pants).has(id) && loose(jumper).has(id)).length;
-    expect(scored.palettes).toBe(expected);
-  });
-
-  it("is reached from any piece: a top added after trousers and shoes", () => {
-    let picks: Picks = togglePick(EMPTY_PICKS, pants);
-    picks = togglePick(picks, shoes);
-    picks = togglePick(picks, jumper);
-    picks = togglePick(picks, tee);
-    expect(ids(picks.TOP)).toEqual(["tee", "jumper"]);
-    expect(buildState(picks, palettes).missing).toEqual([]);
+    const swap: Picks = { TOP: [jumper], PANTS: pants, ACCESSORIES: [] };
+    const count = (p: Picks) => scoreOptions([camisa], p, "TOP", palettes.length)[0].palettes;
+    expect(count(swap)).toBe([...loose(camisa)].filter((id) => loose(pants).has(id)).length);
+    expect(count({ ...swap, keep: "jumper" })).toBe(
+      [...loose(camisa)].filter((id) => loose(pants).has(id) && loose(jumper).has(id)).length,
+    );
   });
 });
 

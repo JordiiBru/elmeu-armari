@@ -29,7 +29,8 @@ function paletteSetFor(g: GarmentWithColors): Set<number> | "any" | null {
  * them) comes from here, through the engine's own measure — the builder
  * never runs a second colour search that could drift from the generator.
  *
- * The top is one box holding up to two layers (`toggleTop`). Accessories
+ * The top is one box holding up to two layers, the second one asked for
+ * (`Picks.keep`). Accessories
  * are optional and many, and they do take part in the palette: a green
  * bag on an outfit whose palette has a green is that outfit, and the
  * same clothes without it are another one. The coat is listed with the
@@ -63,6 +64,9 @@ export function slotOf(category: Category | string): Slot | null {
 export interface Picks {
   /** The top layers, inside first: none, one or two. */
   TOP: GarmentWithColors[];
+  /** Id of the top that stays put while the other layer is chosen. Unset,
+   * a tap swaps the top, as if there were no layers. */
+  keep?: string;
   PANTS?: GarmentWithColors;
   SHOES?: GarmentWithColors;
   ACCESSORIES: GarmentWithColors[];
@@ -90,25 +94,30 @@ export function isPicked(picks: Picks, garment: GarmentWithColors): boolean {
   return allPicked(picks).some((g) => g.id === garment.id);
 }
 
+/** The top that stays while the other layer is chosen, if any. */
+export function keptTop(picks: Picks): GarmentWithColors | undefined {
+  return picks.TOP.find((g) => g.id === picks.keep);
+}
+
+/** Whether two tops can be worn one over the other: two of one layer (two
+ * tees, two shirts) cannot. */
+export function canLayer(a: GarmentWithColors, b: GarmentWithColors): boolean {
+  return layerOf(a) !== layerOf(b);
+}
+
 /**
- * One tap on a top. Two cases, so it can be predicted:
- *
- * - a top that goes **over** the outer layer, or on the same layer,
- *   takes the outer layer's place: a tee and then a sweater is a
- *   sweater, one tap, exactly as before there were layers;
- * - a top that goes **under** the outer layer is put inside it, in the
- *   inner one's place if there is one: a sweater and then a tee is the
- *   tee under the sweater.
- *
- * So two pieces of one layer (two shirts) are never worn together, a tap
- * never takes both layers off, and tapping a piece that is on takes it
- * off.
+ * One tap on a top. A piece that is on comes off. Otherwise it takes the
+ * place of whatever is not `kept`, so without a kept layer it is a plain
+ * swap, exactly as before there were layers. Which one goes inside is
+ * read from the pieces, never asked.
  */
-export function toggleTop(layers: GarmentWithColors[], garment: GarmentWithColors): GarmentWithColors[] {
+export function toggleTop(
+  layers: GarmentWithColors[],
+  garment: GarmentWithColors,
+  kept?: GarmentWithColors,
+): GarmentWithColors[] {
   if (layers.some((g) => g.id === garment.id)) return layers.filter((g) => g.id !== garment.id);
-  const outer = layers[layers.length - 1];
-  if (!outer || (layerOf(garment) ?? 0) >= (layerOf(outer) ?? 0)) return [...layers.slice(0, -1), garment];
-  return [garment, outer];
+  return kept && canLayer(kept, garment) ? sortLayers([kept, garment]) : [garment];
 }
 
 /**
@@ -125,7 +134,10 @@ export function togglePick(picks: Picks, garment: GarmentWithColors): Picks {
     else next.OUTER = garment;
     return next;
   }
-  if (slot === "TOP") return { ...picks, TOP: toggleTop(picks.TOP, garment) };
+  if (slot === "TOP") {
+    const TOP = toggleTop(picks.TOP, garment, keptTop(picks));
+    return { ...picks, TOP, keep: TOP.length === 2 ? picks.keep : undefined };
+  }
   if (slot === "ACCESSORIES") {
     const has = picks.ACCESSORIES.some((g) => g.id === garment.id);
     return {
@@ -196,7 +208,9 @@ function companionsOf(picks: Picks, garment: GarmentWithColors, slot: Slot): Gar
   if (slot === "TOP") {
     // A layer that is on is judged with the other one; one that is not,
     // with the layer the tap would leave beside it.
-    const layers = picks.TOP.some((p) => p.id === garment.id) ? picks.TOP : toggleTop(picks.TOP, garment);
+    const layers = picks.TOP.some((p) => p.id === garment.id)
+      ? picks.TOP
+      : toggleTop(picks.TOP, garment, keptTop(picks));
     return [
       ...pieces.filter((p) => slotOf(p.category) !== "TOP"),
       ...layers.filter((p) => p.id !== garment.id),
@@ -332,5 +346,6 @@ export function picksFromOutfit(outfit: SavedOutfit): Picks {
     else picks[slot] = g;
   }
   picks.TOP = sortLayers(picks.TOP);
+  if (picks.TOP.length > 1) picks.keep = picks.TOP[0].id;
   return picks;
 }

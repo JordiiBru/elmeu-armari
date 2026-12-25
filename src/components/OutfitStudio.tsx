@@ -17,9 +17,11 @@ import {
   type Slot,
   allPicked,
   buildState,
+  canLayer,
   completingAccessories,
   isFilled,
   isPicked,
+  keptTop,
   pickedPieces,
   picksFromOutfit,
   savedContaining,
@@ -27,7 +29,7 @@ import {
   slotOf,
   togglePick,
 } from "@/lib/outfits/builder";
-import { AccessoryGrid, BoxPiece, TopBox, paletteName, pieceTint } from "./OutfitTile";
+import { AccessoryGrid, BoxPiece, paletteName, pieceTint } from "./OutfitTile";
 import { OutfitSheet } from "./OutfitSheet";
 import { PieceThumb } from "./PieceThumb";
 import { SavedOutfitRow } from "./SavedOutfitRow";
@@ -128,8 +130,11 @@ export function OutfitStudio({
   // Changing slot while scrolled down starts the new pieces at their top,
   // right under what is pinned, without animating: the old rows are gone,
   // so there is nothing to glide past.
-  const changeSlot = (next: Slot) => {
+  // `keep` is the top that stays while the other layer is chosen. Leaving
+  // without choosing one drops the empty half.
+  const changeSlot = (next: Slot, keep?: string) => {
     setSlot(next);
+    setPicks((p) => ({ ...p, keep: next === "TOP" ? keep : p.TOP.length === 2 ? p.keep : undefined }));
     const content = contentRef.current;
     const stage = stickyRef.current;
     if (!content || !stage) return;
@@ -168,15 +173,20 @@ export function OutfitStudio({
   const match: PaletteMatch | undefined =
     state.matches.find((m) => m.palette.id === chosenPalette) ?? state.matches[0];
 
-  const options = useMemo(
+  // While a layer is being chosen, only what can be worn with the one that
+  // stays (and what is on, to take it off).
+  const kept = keptTop(picks);
+  const candidates = useMemo(
     () =>
-      scoreOptions(
-        pool.filter((g) => slotOf(g.category) === slot),
-        picks,
-        slot,
-        palettes.length,
+      pool.filter(
+        (g) => slotOf(g.category) === slot && (slot !== "TOP" || !kept || isPicked(picks, g) || canLayer(kept, g)),
       ),
-    [pool, picks, slot, palettes.length],
+    [pool, slot, kept, picks],
+  );
+  const canAddLayer = picks.TOP.length === 1 && pool.some((g) => slotOf(g.category) === "TOP" && canLayer(picks.TOP[0], g));
+  const options = useMemo(
+    () => scoreOptions(candidates, picks, slot, palettes.length),
+    [candidates, picks, slot, palettes.length],
   );
 
   const completing = useMemo(
@@ -201,12 +211,11 @@ export function OutfitStudio({
       slot === "ACCESSORIES"
         ? { ...picks, ACCESSORIES: [], OUTER: undefined }
         : slot === "TOP"
-          ? { ...picks, TOP: [] }
+          ? { ...picks, TOP: kept ? [kept] : [] }
           : picks,
-    [slot, picks],
+    [slot, picks, kept],
   );
   const shown = useMemo(() => {
-    const candidates = pool.filter((g) => slotOf(g.category) === slot);
     const ranked = scoreOptions(candidates, orderPicks, slot, palettes.length).map((o) => o.garment.id);
     const leads =
       slot === "ACCESSORIES"
@@ -215,7 +224,7 @@ export function OutfitStudio({
     const order = [...ranked.filter((id) => leads.has(id)), ...ranked.filter((id) => !leads.has(id))];
     const byId = new Map(options.map((o) => [o.garment.id, o]));
     return order.map((id) => byId.get(id)!).filter(Boolean);
-  }, [pool, slot, orderPicks, palettes, options]);
+  }, [candidates, slot, orderPicks, palettes, options]);
 
   // `pieces` is what the palette is read from; `onStage` adds the coat,
   // and is what is saved and what names the outfit.
@@ -405,7 +414,15 @@ export function OutfitStudio({
           On a phone the boxes take most of the row: they are what you
           tap and look at, the palette beside them only needs a strip. */}
       <div className="w-[clamp(10.5rem,min(56%,30svh),15rem)] flex-shrink-0 sm:w-[clamp(13rem,30vh,20rem)] lg:w-full">
-        <Figure picks={picks} active={slot} onSlot={changeSlot} label={slotLabel} prompt={(s) => t(`prompts.${s}`)} />
+        <Figure
+          picks={picks}
+          active={slot}
+          canAddLayer={canAddLayer}
+          onSlot={changeSlot}
+          label={slotLabel}
+          prompt={(s) => t(`prompts.${s}`)}
+          layer={{ add: t("layer.add"), name: t("layer.name") }}
+        />
       </div>
       <div data-stage-side className="flex min-w-0 flex-1 flex-col gap-2 sm:gap-4 lg:flex-none">
         <PalettePanel
@@ -662,30 +679,37 @@ function FilterToggle({ on, onToggle, label }: { on: boolean; onToggle: () => vo
 function Figure({
   picks,
   active,
+  canAddLayer,
   onSlot,
   label,
   prompt,
+  layer,
 }: {
   picks: Picks;
   active: Slot;
-  onSlot: (s: Slot) => void;
+  /** There is a top in the wardrobe to wear with the one that is on. */
+  canAddLayer: boolean;
+  onSlot: (s: Slot, keep?: string) => void;
   label: (s: Slot) => string;
   prompt: (s: Slot) => string;
+  layer: { add: string; name: string };
 }) {
   return (
     <div className="grid w-full grid-cols-2 gap-1.5 lg:gap-2">
       {SLOTS.map((s) => {
-        const single = s === "ACCESSORIES" || s === "TOP" ? undefined : picks[s as SingleSlot];
+        if (s === "TOP" && (picks.TOP.length > 1 || picks.keep !== undefined)) {
+          return <LayerBox key={s} picks={picks} active={active === s} onSlot={onSlot} label={label(s)} name={layer.name} />;
+        }
+        const single = s === "ACCESSORIES" ? undefined : s === "TOP" ? picks.TOP[0] : picks[s as SingleSlot];
         const filled = isFilled(picks, s);
         const extras = s === "ACCESSORIES" ? allPicked(picks).filter((g) => slotOf(g.category) === s) : [];
-        const tints =
-          s === "TOP" ? picks.TOP.map((g) => pieceTint(g) ?? "").join(", ") : single ? (pieceTint(single) ?? "") : null;
-        return (
+        const tint = single ? (pieceTint(single) ?? "") : null;
+        const box = (
           <button
             key={s}
             type="button"
             onClick={() => onSlot(s)}
-            aria-label={tints !== null && filled ? `${label(s)}: ${tints}` : prompt(s)}
+            aria-label={tint !== null ? `${label(s)}: ${tint}` : prompt(s)}
             aria-pressed={active === s}
             className={`group relative aspect-square w-full overflow-hidden bg-surface outline-none transition-shadow duration-[var(--duration-base)] focus-visible:ring-1 focus-visible:ring-focus-ring ${
               active === s ? "ring-2 ring-text-primary ring-inset" : ""
@@ -693,8 +717,6 @@ function Figure({
           >
             {!filled ? (
               <EmptySlot text={prompt(s)} quiet={s === "ACCESSORIES"} />
-            ) : s === "TOP" ? (
-              <TopBox layers={picks.TOP} thumb={false} animate sizes="(min-width: 1024px) 14rem, 28vw" />
             ) : single ? (
               <BoxPiece garment={single} thumb={false} sizes="(min-width: 1024px) 14rem, 28vw" />
             ) : (
@@ -702,7 +724,83 @@ function Figure({
             )}
           </button>
         );
+        if (s !== "TOP" || !canAddLayer) return box;
+        return (
+          <div key={s} className="relative flex w-full">
+            {box}
+            <button
+              type="button"
+              onClick={() => onSlot("TOP", picks.TOP[0].id)}
+              aria-label={layer.add}
+              className="group absolute right-0 bottom-0 flex min-h-11 min-w-11 items-end justify-end p-1.5 outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
+            >
+              <span className="inline-flex items-center gap-1 bg-elevated px-1.5 py-1 type-caption text-text-secondary transition-colors group-hover:text-text-primary">
+                <Icon name="plus" size={9} />
+                {layer.name}
+              </span>
+            </button>
+          </div>
+        );
       })}
+    </div>
+  );
+}
+
+/**
+ * The top box with two layers, or with one and the place of the next:
+ * two halves side by side, the inner layer on the left. Tapping a half
+ * chooses that layer and leaves the other one on. Never one photo over
+ * the other: nearly all keep an opaque background.
+ */
+function LayerBox({
+  picks,
+  active,
+  onSlot,
+  label,
+  name,
+}: {
+  picks: Picks;
+  active: boolean;
+  onSlot: (s: Slot, keep?: string) => void;
+  label: string;
+  name: string;
+}) {
+  const choosing = picks.TOP.length === 1;
+  const half =
+    "group relative min-w-0 flex-1 overflow-hidden bg-surface outline-none transition-shadow duration-[var(--duration-base)] focus-visible:ring-1 focus-visible:ring-focus-ring";
+  const ring = "ring-2 ring-text-primary ring-inset";
+  return (
+    <div className="flex aspect-square w-full gap-px">
+      {picks.TOP.map((g) => {
+        const other = picks.TOP.find((o) => o.id !== g.id);
+        const on = active && !choosing && g.id !== picks.keep;
+        return (
+          <button
+            key={g.id}
+            type="button"
+            // With one on, its half goes back to swapping it.
+            onClick={() => onSlot("TOP", other?.id)}
+            aria-label={`${label}: ${pieceTint(g) ?? ""}`}
+            aria-pressed={on}
+            className={`${half} ${on ? ring : ""}`}
+          >
+            <span className="panel-enter absolute inset-[6%]">
+              <PieceThumb garment={g} sizes="(min-width: 1024px) 7rem, 14vw" className="h-full w-full" />
+            </span>
+          </button>
+        );
+      })}
+      {choosing && (
+        <button
+          type="button"
+          onClick={() => onSlot("TOP", picks.TOP[0].id)}
+          aria-label={name}
+          aria-pressed={active}
+          className={`${half} ${active ? ring : ""}`}
+        >
+          <EmptySlot text={name} />
+        </button>
+      )}
     </div>
   );
 }
@@ -793,7 +891,7 @@ function PalettePanel({
           not move as names come and go, and a name cut to "…" in the
           middle of a word reads as another colour. */}
       <div className="flex min-h-[2.5em] items-start justify-between gap-3 sm:min-h-7 sm:items-baseline">
-        <Text as="span" className="min-w-0 line-clamp-2 font-serif lowercase leading-tight max-sm:type-small lg:type-subtitle">
+        <Text as="span" className={`min-w-0 font-serif lowercase ${savedLink ? "line-clamp-2" : "line-clamp-3 max-[374px]:line-clamp-2"} leading-tight max-sm:type-small lg:type-subtitle`}>
           {match ? wornPaletteName(match) : "\u00a0"}
         </Text>
         {/* Below lg there is no room for the row of alternatives without
@@ -817,7 +915,7 @@ function PalettePanel({
       {/* Alternatives and the "saved as" line take whatever room is left
           above the buttons and never more: on a phone they would
           otherwise push the buttons down. */}
-      <div className="flex min-h-0 flex-1 basis-0 flex-col gap-3 overflow-hidden lg:flex-none lg:basis-auto">
+      <div className={`flex min-h-0 flex-1 basis-0 flex-col gap-3 overflow-hidden lg:flex-none lg:basis-auto ${savedLink ? "" : "max-lg:hidden"}`}>
       {alternatives.length > 0 && (
         <div className="hidden flex-wrap items-center gap-3 lg:flex">
           <Text variant="caption" tone="secondary" as="span">
