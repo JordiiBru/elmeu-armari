@@ -7,6 +7,7 @@ import { deleteOutfitAction, wearOutfitAction } from "@/app/outfits/actions";
 import type { DayEvent, SanzoPalette, SavedOutfit } from "@/lib/outfits/types";
 import type { GarmentWithColors } from "@/lib/prendas/types";
 import { dirtyGarmentsOf } from "@/lib/bugaderia/laundry";
+import { stageOrder } from "@/lib/outfits/layers";
 import { lastWornExtras } from "@/lib/outfits/worn";
 import { useFormatLastWorn } from "@/lib/outfits/useLastWorn";
 import { PieceThumb } from "./PieceThumb";
@@ -380,7 +381,7 @@ export function OutfitSheet({
           suggested={suggested}
         />
       ) : (
-        <DayPieces garments={[...outfit.garments, ...(dayExtras ?? [])]} />
+        <DayPieces garments={stageOrder(outfit.garments, dayExtras ?? [])} />
       )}
 
       {/* What's left once the destructive action moved to the pinned

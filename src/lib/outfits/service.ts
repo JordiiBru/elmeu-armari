@@ -278,10 +278,11 @@ export async function saveOutfit(
   if (owned.length !== new Set(data.garmentIds).size) {
     throw new Error("Outfit references garments outside this wardrobe");
   }
-  // Accessories may be saved with an outfit (their colour is part of its
-  // palette); a coat is still picked for the weather on the day.
-  if (owned.some((g) => g.category === "OUTERWEAR")) {
-    throw new Error("Outerwear is not part of an outfit");
+  // Accessories and a coat may be saved with an outfit: the accessories'
+  // colour is part of its palette, and the coat is what the look is worn
+  // with. One coat, as the builder picks it.
+  if (owned.filter((g) => g.category === "OUTERWEAR").length > 1) {
+    throw new Error("An outfit takes one coat at most");
   }
 
   const existing = await findOutfitByGarmentsAndPalette(userId, data.garmentIds, data.paletteId);
