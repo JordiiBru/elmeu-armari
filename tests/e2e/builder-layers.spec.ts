@@ -61,7 +61,27 @@ async function buildSaveAndTry(page: Page, request: APIRequestContext) {
   await option(/^carmine/i).click();
   await option(/^benzol green/i).click();
   await layers("Benzol Green");
-  await page.getByRole("button", { name: "afegir una capa" }).click();
+
+  // From another tab the whole box leads back to the tops: a tap anywhere
+  // on it must not ask for a layer.
+  const add = page.getByRole("button", { name: "afegir una capa" });
+  await page.getByRole("button", { name: "pantalons", exact: true }).click();
+  await expect(add).toHaveCount(0);
+  const box = page.getByRole("button", { name: "a dalt: Benzol Green", exact: true });
+  const size = (await box.boundingBox())!;
+  await box.click({ position: { x: size.width * 0.75, y: size.height * 0.75 } });
+  await expect(box).toHaveAttribute("aria-pressed", "true");
+  await option(/^carmine/i).click();
+  await layers("Carmine");
+  await option(/^benzol green/i).click();
+
+  // By keyboard, focus follows the box into its halves and back.
+  await add.press("Enter");
+  await expect(page.getByRole("button", { name: "capa", exact: true })).toBeFocused();
+  await box.press("Enter");
+  await expect(box).toBeFocused();
+  await expect(add).toBeVisible();
+  await add.click();
   await option(/^carmine/i).click();
   await layers("Benzol Green", "Carmine");
 

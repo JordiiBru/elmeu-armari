@@ -413,7 +413,7 @@ export function OutfitStudio({
           most of the screen to them. Square boxes, for the same reason.
           On a phone the boxes take most of the row: they are what you
           tap and look at, the palette beside them only needs a strip. */}
-      <div className="w-[clamp(10.5rem,min(56%,30svh),15rem)] flex-shrink-0 sm:w-[clamp(13rem,30vh,20rem)] lg:w-full">
+      <div className="w-[clamp(10.5rem,min(56%,30svh),15rem)] min-[360px]:w-[clamp(11.5rem,min(56%,30svh),15rem)] flex-shrink-0 sm:w-[clamp(13rem,30vh,20rem)] lg:w-full">
         <Figure
           picks={picks}
           active={slot}
@@ -694,11 +694,25 @@ function Figure({
   prompt: (s: Slot) => string;
   layer: { add: string; name: string };
 }) {
+  // One box turning into two halves (and back) unmounts the button that
+  // was pressed, and focus with it: it goes to what is now being chosen.
+  const root = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
+  const go = (s: Slot, keep?: string) => {
+    moved.current = true;
+    onSlot(s, keep);
+  };
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    if (document.activeElement !== document.body) return;
+    root.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  });
   return (
-    <div className="grid w-full grid-cols-2 gap-1.5 lg:gap-2">
+    <div ref={root} className="grid w-full grid-cols-2 gap-1.5 lg:gap-2">
       {SLOTS.map((s) => {
         if (s === "TOP" && (picks.TOP.length > 1 || picks.keep !== undefined)) {
-          return <LayerBox key={s} picks={picks} active={active === s} onSlot={onSlot} label={label(s)} name={layer.name} />;
+          return <LayerBox key={s} picks={picks} active={active === s} onSlot={go} label={label(s)} name={layer.name} />;
         }
         const single = s === "ACCESSORIES" ? undefined : s === "TOP" ? picks.TOP[0] : picks[s as SingleSlot];
         const filled = isFilled(picks, s);
@@ -708,7 +722,7 @@ function Figure({
           <button
             key={s}
             type="button"
-            onClick={() => onSlot(s)}
+            onClick={() => go(s)}
             aria-label={tint !== null ? `${label(s)}: ${tint}` : prompt(s)}
             aria-pressed={active === s}
             className={`group relative aspect-square w-full overflow-hidden bg-surface outline-none transition-shadow duration-[var(--duration-base)] focus-visible:ring-1 focus-visible:ring-focus-ring ${
@@ -724,13 +738,15 @@ function Figure({
             )}
           </button>
         );
-        if (s !== "TOP" || !canAddLayer) return box;
+        // Only while tops are being chosen: from another tab the whole box
+        // is the way back to them, and this would sit under the thumb.
+        if (s !== "TOP" || !canAddLayer || active !== s) return box;
         return (
           <div key={s} className="relative flex w-full">
             {box}
             <button
               type="button"
-              onClick={() => onSlot("TOP", picks.TOP[0].id)}
+              onClick={() => go("TOP", picks.TOP[0].id)}
               aria-label={layer.add}
               className="group absolute right-0 bottom-0 flex min-h-11 min-w-11 items-end justify-end p-1.5 outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
             >
