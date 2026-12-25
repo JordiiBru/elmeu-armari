@@ -301,19 +301,10 @@
   "armari": {
     "title": "my wardrobe",
     "empty": "the wardrobe is empty, for now: start with the piece you wear most.",
-    "filters": "filters",
-    "searchPlaceholder": "search by size or note",
-    "autoSeason": "current season",
-    "clearSeason": "Remove the season filter",
-    "rows": {
-      "category": "category",
-      "season": "season",
-      "fit": "fit",
-      "texture": "fabric",
-      "length": "length",
-      "color": "colour"
-    },
-    "colorFilter": "Colour {hex}",
+    "category": "category",
+    "allCategories": "All",
+    "season": "season",
+    "allSeasons": "All",
     "noResults": "No garment found",
     "noResultsHint": "try removing a filter.",
     "clearFilters": "clear filters",

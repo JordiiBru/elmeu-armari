@@ -301,19 +301,10 @@
   "armari": {
     "title": "mi armario",
     "empty": "el armario está vacío, por ahora: empieza por la prenda que más te pones.",
-    "filters": "filtros",
-    "searchPlaceholder": "busca por talla o nota",
-    "autoSeason": "temporada actual",
-    "clearSeason": "Quitar el filtro de temporada",
-    "rows": {
-      "category": "categoría",
-      "season": "temporada",
-      "fit": "corte",
-      "texture": "tejido",
-      "length": "largo",
-      "color": "color"
-    },
-    "colorFilter": "Color {hex}",
+    "category": "categoría",
+    "allCategories": "Todo",
+    "season": "temporada",
+    "allSeasons": "Todas",
     "noResults": "Ninguna prenda encontrada",
     "noResultsHint": "prueba a quitar algún filtro.",
     "clearFilters": "limpiar filtros",

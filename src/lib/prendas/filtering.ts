@@ -1,75 +1,29 @@
-import type { GarmentWithColors, Category, Texture, Season } from "./types";
+import type { GarmentWithColors, Category, Season } from "./types";
 import { CATEGORIES, SUBTYPES_BY_CATEGORY } from "./types";
-import { perceptualDistance, VOCABULARY_THRESHOLD } from "@/lib/outfits/color-matching";
+import { isGarmentInSeason } from "./season";
 import { isDirty } from "@/lib/bugaderia/laundry";
 
-export type GarmentState = "clean" | "dirty";
-
 export interface GarmentFilters {
-  categories: Category[];
-  seasons: Season[];
-  fits: string[];
-  textures: Texture[];
-  lengths: string[];
-  colors: string[];
-  states: GarmentState[];
-  query: string;
+  /** `null` is every category. */
+  category?: Category | null;
+  /** `null` is every season. */
+  season?: Season | null;
+  cleanOnly?: boolean;
 }
 
-function matchesSeason(g: GarmentWithColors, seasons: Season[]): boolean {
-  const garmentSeasons = g.seasons.map((s) => s.season);
-  return garmentSeasons.includes("ALL_YEAR") || seasons.some((s) => garmentSeasons.includes(s));
-}
-
-// Shorts are summer-only by definition — there's no autumn/winter reading
-// of a pair of shorts the way an all-year shirt has one. Excluding them
-// outright the moment the season filter moves off summer would make them
-// vanish from the wardrobe for three seasons a year, which reads as lost
-// rather than seasonal. They stay visible and sink to the end instead —
-// see the sort pass below.
-function isSeasonExempt(g: GarmentWithColors): boolean {
-  return g.category === "PANTS" && g.length === "SHORT";
-}
-
+/** Narrows a wardrobe, keeping its order. The season rule has no
+ * exceptions: shorts used to stay visible all year, and read as a filter
+ * that did not work. */
 export function filterGarments(
   garments: GarmentWithColors[],
-  filters: GarmentFilters
+  { category = null, season = null, cleanOnly = false }: GarmentFilters,
 ): GarmentWithColors[] {
-  const { categories, seasons, fits, textures, lengths, colors, states, query } = filters;
-  const q = query.toLowerCase().trim();
-
-  const filtered = garments.filter((g) => {
-    if (categories.length > 0 && !categories.includes(g.category)) return false;
-    if (fits.length > 0 && (!g.fit || !fits.includes(g.fit))) return false;
-    if (textures.length > 0 && (!g.texture || !textures.includes(g.texture))) return false;
-    if (lengths.length > 0 && (!g.length || !lengths.includes(g.length))) return false;
-    if (states.length > 0 && !states.includes(isDirty(g) ? "dirty" : "clean")) return false;
-
-    if (seasons.length > 0 && !matchesSeason(g, seasons) && !isSeasonExempt(g)) return false;
-
-    if (colors.length > 0) {
-      const passesColor = g.colors.some((c) =>
-        colors.some((target) => perceptualDistance(c.hex, target) < VOCABULARY_THRESHOLD)
-      );
-      if (!passesColor) return false;
-    }
-
-    if (q) {
-      const inNotes = g.notes?.toLowerCase().includes(q) ?? false;
-      const inSize = g.size?.toLowerCase().includes(q) ?? false;
-      if (!inNotes && !inSize) return false;
-    }
-
-    return true;
-  });
-
-  if (seasons.length === 0) return filtered;
-
-  // Stable partition, not a full re-sort: within "matches" and "doesn't"
-  // everything keeps the order filtering already left it in.
-  const inSeason = filtered.filter((g) => matchesSeason(g, seasons));
-  const outOfSeason = filtered.filter((g) => !matchesSeason(g, seasons));
-  return [...inSeason, ...outOfSeason];
+  return garments.filter(
+    (g) =>
+      (category === null || g.category === category) &&
+      (season === null || isGarmentInSeason(g, season)) &&
+      (!cleanOnly || !isDirty(g)),
+  );
 }
 
 /**

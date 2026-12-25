@@ -144,16 +144,7 @@ export function OutfitStudio({
       sortByWardrobeOrder(
         filterGarments(
           garments.filter((g) => slotOf(g.category) !== null),
-          {
-            categories: [],
-            seasons: seasonOnly ? [season] : [],
-            fits: [],
-            textures: [],
-            lengths: [],
-            colors: [],
-            states: cleanOnly ? ["clean"] : [],
-            query: "",
-          },
+          { season: seasonOnly ? season : null, cleanOnly },
         ),
       ),
     [garments, seasonOnly, cleanOnly, season],

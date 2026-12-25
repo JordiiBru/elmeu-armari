@@ -287,7 +287,7 @@ Todas las animaciones comparten:
 - Guardar / eliminar / éxito (respuesta editorial breve).
 - Modal / sheet (entrada spring, salida `base`).
 - Toast (aparece y desaparece con dignidad).
-- Cambio de filtros (panel con `interpolate-size`, ya presente).
+- Cambio de filtros (el subrayado del `SegmentedControl` se desliza).
 - Estado de carga (skeleton editorial, no spinner).
 - Estado vacío (aparece con calma, no vacío duro).
 - Errores (sin sacudida, sin rojo saturado — hairline + microcopy).
