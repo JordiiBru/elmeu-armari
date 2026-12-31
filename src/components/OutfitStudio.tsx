@@ -467,7 +467,7 @@ export function OutfitStudio({
             ref={stickyRef}
             data-stage
             style={stageStickTop !== null ? { top: stageStickTop } : undefined}
-            className="sticky top-[84px] z-20 -mt-3 border-b border-border bg-background pt-3 pb-3 lg:mt-0 lg:border-b-0 lg:py-0"
+            className="sticky top-[84px] z-20 -mt-3 border-b border-border bg-background pt-3 pb-3 max-lg:-mx-1 max-lg:px-1 lg:mt-0 lg:border-b-0 lg:py-0"
           >
             {stage}
           </div>
