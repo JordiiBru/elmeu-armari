@@ -13,6 +13,7 @@ import { outfitKey } from "@/lib/outfits/key";
 import { colourMatchesFor } from "@/lib/colors/matches";
 import {
   EMPTY_PICKS,
+  SIDE_SLOTS,
   SLOTS,
   type Picks,
   type Slot,
@@ -399,7 +400,7 @@ export function OutfitStudio({
           On a phone the boxes take most of the row: they are what you
           tap and look at, the palette beside them only needs a strip. */}
       <div className="w-[clamp(11.5rem,min(74%,40svh),20rem)] flex-shrink-0 sm:w-[clamp(17.5rem,40vh,27rem)] lg:w-full">
-        <Figure picks={picks} active={slot} onSlot={changeSlot} label={slotLabel} prompt={(s) => t(`prompts.${s}`)} />
+        <Figure picks={picks} active={slot} onSlot={changeSlot} label={slotLabel} prompt={(s) => t(`prompts.${s}`)} accessoriesText={t("accessoriesHyphenated")} />
       </div>
       <div data-stage-side className="flex min-w-0 flex-1 flex-col gap-2 sm:gap-4 lg:flex-none">
         <PalettePanel
@@ -664,12 +665,10 @@ function FilterToggle({ on, onToggle, label }: { on: boolean; onToggle: () => vo
 }
 
 /**
- * The outfit as four boxes of one size, two by two in reading order:
- * top, trousers, shoes, accessories. Equal boxes rather than a body's
- * proportions: every slot is something to tap and to see, and the
- * accessories box holds several pieces in its own small grid. On their
- * left, a narrower column for what goes over them: the coat and a second
- * layer. Narrower because they are extras, and upright like the photos.
+ * The outfit as four boxes of one size: the two tops in one column,
+ * trousers over shoes in the next. Equal boxes rather than a body's
+ * proportions: every slot is something to tap and to see. On their left,
+ * a narrower column for the extras, the coat and the accessories.
  */
 function Figure({
   picks,
@@ -677,18 +676,22 @@ function Figure({
   onSlot,
   label,
   prompt,
+  accessoriesText,
 }: {
   picks: Picks;
   active: Slot;
   onSlot: (s: Slot) => void;
   label: (s: Slot) => string;
   prompt: (s: Slot) => string;
+  /** The accessories' prompt with a soft hyphen: the word is wider than
+   * its box on a phone. */
+  accessoriesText: string;
 }) {
   return (
     <div className="grid w-full grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,3fr)] gap-1.5 lg:gap-2">
       {SLOTS.map((s) => {
         const single = s === "ACCESSORIES" ? undefined : picks[s as SingleSlot];
-        const optional = s === "ACCESSORIES" || s === "OUTER" || s === "LAYER";
+        const optional = SIDE_SLOTS.has(s) || s === "LAYER";
         const filled = s === "ACCESSORIES" ? picks.ACCESSORIES.length > 0 : Boolean(single);
         return (
           <button
@@ -697,16 +700,16 @@ function Figure({
             onClick={() => onSlot(s)}
             aria-label={single ? `${label(s)}: ${pieceTint(single) ?? ""}` : prompt(s)}
             aria-pressed={active === s}
-            className={`group relative ${s === "OUTER" || s === "LAYER" ? "h-full" : "aspect-square"} w-full overflow-hidden bg-surface outline-none transition-shadow duration-[var(--duration-base)] focus-visible:ring-1 focus-visible:ring-focus-ring ${
+            className={`group relative ${SIDE_SLOTS.has(s) ? "h-full" : "aspect-square"} w-full overflow-hidden bg-surface outline-none transition-shadow duration-[var(--duration-base)] focus-visible:ring-1 focus-visible:ring-focus-ring ${
               active === s ? "ring-2 ring-text-primary ring-inset" : ""
             }`}
           >
             {!filled ? (
-              <EmptySlot text={prompt(s)} quiet={optional} />
+              <EmptySlot text={s === "ACCESSORIES" ? accessoriesText : prompt(s)} quiet={optional} />
             ) : single ? (
               <BoxPiece garment={single} thumb={false} sizes="(min-width: 1024px) 14rem, 28vw" />
             ) : (
-              <AccessoryGrid pieces={picks.ACCESSORIES} sizes="7rem" />
+              <AccessoryGrid pieces={picks.ACCESSORIES} sizes="7rem" tall />
             )}
           </button>
         );
@@ -718,7 +721,7 @@ function Figure({
 function EmptySlot({ text, quiet = false }: { text: string; quiet?: boolean }) {
   return (
     <span
-      className={`absolute inset-0 flex items-center justify-center border border-dashed px-1 text-center font-serif italic type-small leading-tight max-sm:text-[0.7rem] transition-colors group-hover:text-text-primary ${
+      className={`absolute inset-0 flex items-center justify-center border border-dashed px-1 max-sm:px-0.5 text-center font-serif italic type-small leading-tight max-sm:text-[0.7rem] transition-colors group-hover:text-text-primary ${
         quiet ? "border-border-subtle text-text-muted" : "border-border text-text-secondary"
       }`}
     >
