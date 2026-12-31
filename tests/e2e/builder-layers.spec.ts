@@ -59,7 +59,7 @@ async function buildSaveAndTry(page: Page, request: APIRequestContext) {
   await expect(box("a dalt: Benzol Green")).toBeVisible();
   // The layer box fills itself and leaves the top alone; the piece that is
   // already on is not offered twice.
-  await box("capa").click();
+  await box("una altra capa").click();
   await expect(page.locator("#combinar [role=group]").getByRole("button", { name: /^benzol green/i })).toHaveCount(0);
   await option(/^carmine/i).click();
   await expect(box("a dalt: Benzol Green")).toBeVisible();

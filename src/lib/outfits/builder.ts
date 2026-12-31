@@ -39,9 +39,12 @@ function paletteSetFor(g: GarmentWithColors): Set<number> | "any" | null {
  * without it are another one.
  */
 export type Slot = "OUTER" | "LAYER" | "TOP" | "PANTS" | "SHOES" | "ACCESSORIES";
-/** The boxes in reading order, three to a row: what goes over the outfit
- * on the left, the outfit itself in the other four. */
-export const SLOTS: Slot[] = ["OUTER", "TOP", "PANTS", "LAYER", "SHOES", "ACCESSORIES"];
+/** The boxes in reading order, three to a row, so each column is one
+ * thing: the extras (coat, accessories), the two tops, trousers over
+ * shoes. */
+export const SLOTS: Slot[] = ["OUTER", "TOP", "PANTS", "ACCESSORIES", "LAYER", "SHOES"];
+/** The extras' column, drawn narrower than the clothes. */
+export const SIDE_SLOTS = new Set<Slot>(["OUTER", "ACCESSORIES"]);
 /** What an outfit cannot be saved without. */
 const REQUIRED_SLOTS: Slot[] = ["TOP", "PANTS", "SHOES"];
 
