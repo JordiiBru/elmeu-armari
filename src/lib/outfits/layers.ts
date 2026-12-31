@@ -21,12 +21,6 @@ export function layerOf(g: Kind): number | null {
   return 0;
 }
 
-/** Whether two tops can be worn one over the other: two of one layer (two
- * tees, two shirts) cannot. */
-export function canLayer(a: Kind, b: Kind): boolean {
-  return layerOf(a) !== layerOf(b);
-}
-
 /** The tops of an outfit in their two boxes: what is worn against the
  * body in `top`, what goes over it in `layer`, beside the coat. Outfits
  * do not record which box a piece was in, so it is read from the pieces. */

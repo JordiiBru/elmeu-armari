@@ -2,7 +2,7 @@ import type { Category, GarmentWithColors } from "@/lib/prendas/types";
 import type { PaletteMatch, SanzoPalette, SavedOutfit } from "./types";
 import { matchPieces, matchPiecesOn, paletteSetFor as enginePaletteSetFor } from "./engine";
 import { VOCABULARY_THRESHOLD } from "./color-matching";
-import { canLayer, splitTops } from "./layers";
+import { splitTops } from "./layers";
 
 // Every tap rescores every option, and snapping a colour walks the whole
 // vocabulary: a piece's palettes are read once per colour set, not once
@@ -95,19 +95,14 @@ export function isPicked(picks: Picks, garment: GarmentWithColors): boolean {
 }
 
 /**
- * What can be tried in a box. The two boxes for tops never offer the
- * piece that is in the other one, and the second layer only offers what
- * can be worn with the top: over it or under it, never two tees.
+ * What can be tried in a box. Both boxes for tops offer every top, tees
+ * over tees and sweaters over sweaters included: what goes with what is
+ * the wearer's call. Only the piece already in the other box is left out.
  */
 export function candidatesFor(pool: GarmentWithColors[], picks: Picks, slot: Slot): GarmentWithColors[] {
-  const { TOP: top, LAYER: layer } = picks;
-  if (slot === "LAYER") {
-    return pool.filter(
-      (g) =>
-        slotOf(g.category) === "TOP" && g.id !== top?.id && (!top || g.id === layer?.id || canLayer(top, g)),
-    );
-  }
-  return pool.filter((g) => slotOf(g.category) === slot && (slot !== "TOP" || g.id !== layer?.id));
+  const category = slot === "LAYER" ? "TOP" : slot;
+  const other = slot === "LAYER" ? picks.TOP : slot === "TOP" ? picks.LAYER : undefined;
+  return pool.filter((g) => slotOf(g.category) === category && g.id !== other?.id);
 }
 
 /**

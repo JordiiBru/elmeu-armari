@@ -206,8 +206,8 @@ describe("the second layer", () => {
   const pool = [tee, polo, camisa, overshirt, sweater, pants, coat];
   const ids = (picks: Picks, slot: "TOP" | "LAYER") => candidatesFor(pool, picks, slot).map((x) => x.id);
 
-  it("offers what goes over or under the top, never another of the same kind", () => {
-    expect(ids({ ACCESSORIES: [], TOP: tee }, "LAYER")).toEqual(["camisa", "overshirt", "sweater"]);
+  it("offers every other top, whatever is on", () => {
+    expect(ids({ ACCESSORIES: [], TOP: tee }, "LAYER")).toEqual(["polo", "camisa", "overshirt", "sweater"]);
     expect(ids({ ACCESSORIES: [], TOP: sweater }, "LAYER")).toEqual(["tee", "polo", "camisa", "overshirt"]);
     expect(ids(EMPTY_PICKS, "LAYER")).toEqual(["tee", "polo", "camisa", "overshirt", "sweater"]);
   });
@@ -222,11 +222,6 @@ describe("the second layer", () => {
     expect([picks.TOP?.id, picks.LAYER?.id]).toEqual(["polo", "sweater"]);
     picks = togglePick(picks, sweater, "LAYER");
     expect(picks.LAYER).toBeUndefined();
-  });
-
-  it("can always be taken off, even after the top became one of its kind", () => {
-    expect(ids({ ACCESSORIES: [], TOP: overshirt, LAYER: { ...overshirt, id: "other" } }, "LAYER")).not.toContain("overshirt");
-    expect(ids({ ACCESSORIES: [], TOP: polo, LAYER: tee }, "LAYER")).toContain("tee");
   });
 
   it("counts for the palette, and the coat does not", () => {
