@@ -530,27 +530,37 @@
   },
   "builder": {
     "slots": {
+      "OUTER": "abric",
+      "LAYER": "capa",
       "TOP": "a dalt",
       "PANTS": "pantalons",
       "SHOES": "sabates",
       "ACCESSORIES": "complements"
     },
     "prompts": {
+      "OUTER": "abric",
+      "LAYER": "una altra capa",
       "TOP": "jersei o samarreta",
       "PANTS": "pantalons",
       "SHOES": "sabates",
       "ACCESSORIES": "complements"
     },
+    "accessoriesHyphenated": "comple\u00adments",
     "showAll": "veure'ls tots",
     "savedTitle": "desats",
     "more": "veure'n més",
     "chooseDay": "triar dia",
     "noFit": "tanca la paleta",
+    "coatNoFit": "no encaixa",
     "noColour": "sense color",
     "completes": "completa",
     "noOptions": "cap peça d'aquesta mena amb aquests filtres.",
+    "noCoats": "encara no tens cap abric.",
+    "addCoat": "afegir-ne un",
     "alternatives": "o bé",
+    "nextPalette": "paleta següent",
     "save": "desar outfit",
+    "saveShort": "desar",
     "saving": "desant…",
     "open": "Obrir l'outfit n{number}",
     "clear": "reinicia",
@@ -643,7 +653,7 @@
       "flow": {
         "title": "el dia a dia",
         "p1": "Per afegir una peça n'hi ha prou amb el tipus, el color i la temporada, que ja surt marcada. La foto és opcional: si en poses una, l'app et proposa el color. A l'armari, obre una peça per veure cada color al costat del color del diccionari amb què es llegeix i totes les paletes on surt.",
-        "p2": "A «Què em poso?» combines peça a peça en quatre caixes: part de dalt (jersei o samarreta), pantalons, sabates i, si vols, complements. La paleta es va formant: els colors que ja portes s'aixequen i els que falten queden baixos. Una opció que no hi encaixa surt apagada. Un complement que porta un color que encara falta surt marcat com a «completa». Toca una caixa per canviar de peça. A sota hi ha els desats i, al final, la setmana.",
+        "p2": "A «Què em poso?» combines peça a peça: part de dalt (jersei o samarreta) i, si vols, una altra capa a sota o a sobre; al costat, pantalons i sabates. A l'esquerra hi ha dues caixes més petites: els complements i l'abric, que es desa amb l'outfit però no compta per a la paleta. La paleta es va formant: els colors que ja portes s'aixequen i els que falten queden baixos. Una opció que no hi encaixa surt apagada. Un complement que porta un color que encara falta surt marcat com a «completa». Toca una caixa per canviar de peça i la paleta per veure la següent. A sota hi ha els desats i, al final, la setmana.",
         "p3": "Desa'l quan tingui dalt, pantalons, sabates i paleta; si encara no es pot, en prémer «desar outfit» et diu què falta. Els complements es desen amb l'outfit perquè formen part de la seva paleta: el mateix outfit amb bossa i sense són dos outfits. Toca'n un de desat per veure'n les peces i tria el dia que te'l poses; un dia passat queda registrat sense embrutar res.",
         "p4": "A la bugaderia veus què tens net i què és al cistell. Marca el que va a rentar i, quan has fet la bugada, marca-ho com a rentat.",
         "steps": {

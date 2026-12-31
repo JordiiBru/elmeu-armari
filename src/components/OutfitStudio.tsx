@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { saveOutfitAction, setOutfitFavoriteAction } from "@/app/outfits/actions";
@@ -12,13 +13,15 @@ import { outfitKey } from "@/lib/outfits/key";
 import { colourMatchesFor } from "@/lib/colors/matches";
 import {
   EMPTY_PICKS,
+  SIDE_SLOTS,
   SLOTS,
   type Picks,
   type Slot,
+  allPicked,
   buildState,
+  candidatesFor,
   completingAccessories,
   isPicked,
-  pickedPieces,
   picksFromOutfit,
   savedContaining,
   scoreOptions,
@@ -63,7 +66,7 @@ export function OutfitStudio({
   numbers,
   children,
 }: {
-  /** The whole wardrobe; outerwear is left out here. */
+  /** The whole wardrobe. */
   garments: GarmentWithColors[];
   /** Every saved outfit, ranked for today; also what numbers them. */
   outfits: SavedOutfit[];
@@ -159,22 +162,17 @@ export function OutfitStudio({
   const [loaded, setLoaded] = useState<{ paletteId: number; clothes: string[] } | null>(null);
   const savedPalette = useMemo(() => {
     if (!loaded) return null;
-    const ids = new Set([picks.TOP, picks.PANTS, picks.SHOES].map((g) => g?.id));
+    const ids = new Set([picks.TOP, picks.LAYER, picks.PANTS, picks.SHOES].map((g) => g?.id));
     return loaded.clothes.every((id) => ids.has(id)) ? loaded.paletteId : null;
   }, [loaded, picks]);
   const state = useMemo(() => buildState(picks, palettes, savedPalette), [picks, palettes, savedPalette]);
   const match: PaletteMatch | undefined =
     state.matches.find((m) => m.palette.id === chosenPalette) ?? state.matches[0];
 
+  const candidates = useMemo(() => candidatesFor(pool, picks, slot), [pool, picks, slot]);
   const options = useMemo(
-    () =>
-      scoreOptions(
-        pool.filter((g) => slotOf(g.category) === slot),
-        picks,
-        slot,
-        palettes.length,
-      ),
-    [pool, picks, slot, palettes.length],
+    () => scoreOptions(candidates, picks, slot, palettes.length),
+    [candidates, picks, slot, palettes.length],
   );
 
   const completing = useMemo(
@@ -199,7 +197,6 @@ export function OutfitStudio({
     [slot, picks],
   );
   const shown = useMemo(() => {
-    const candidates = pool.filter((g) => slotOf(g.category) === slot);
     const ranked = scoreOptions(candidates, orderPicks, slot, palettes.length).map((o) => o.garment.id);
     const leads =
       slot === "ACCESSORIES"
@@ -208,9 +205,9 @@ export function OutfitStudio({
     const order = [...ranked.filter((id) => leads.has(id)), ...ranked.filter((id) => !leads.has(id))];
     const byId = new Map(options.map((o) => [o.garment.id, o]));
     return order.map((id) => byId.get(id)!).filter(Boolean);
-  }, [pool, slot, orderPicks, palettes, options]);
+  }, [candidates, slot, orderPicks, palettes, options]);
 
-  const pieces = pickedPieces(picks);
+  const pieces = allPicked(picks);
   const complete = state.missing.length === 0;
   const key = match ? outfitKey(pieces.map((g) => g.id), match.palette.id) : null;
   const savedKeys = useMemo(() => new Set([...savedOutfitKeys, ...savedHere]), [savedOutfitKeys, savedHere]);
@@ -242,7 +239,7 @@ export function OutfitStudio({
   }, [flash]);
 
   const pick = (g: GarmentWithColors) => {
-    const next = togglePick(picks, g);
+    const next = togglePick(picks, g, slot);
     setPicks(next);
     setChosenPalette(null);
     // A refusal is about the outfit as it was; one tap later it is stale.
@@ -281,7 +278,7 @@ export function OutfitStudio({
       const p = picksFromOutfit(outfit);
       setLoaded({
         paletteId: outfit.paletteId,
-        clothes: [p.TOP, p.PANTS, p.SHOES].flatMap((g) => (g ? [g.id] : [])),
+        clothes: [p.TOP, p.LAYER, p.PANTS, p.SHOES].flatMap((g) => (g ? [g.id] : [])),
       });
     }
     setSlot("ACCESSORIES");
@@ -337,6 +334,8 @@ export function OutfitStudio({
   const paletteMap = useMemo(() => new Map(palettes.map((p) => [p.id, p])), [palettes]);
   const openOutfit = outfits.find((o) => o.id === openOutfitId) ?? null;
 
+  const noCoats = slot === "OUTER" && !garments.some((g) => g.category === "OUTERWEAR");
+
   const slotLabel = (s: Slot) => t(`slots.${s}`);
   const number = (o: SavedOutfit) => String(numbers[o.id] ?? 0).padStart(3, "0");
   // A saved outfit with these pieces, under this palette or another one.
@@ -347,17 +346,19 @@ export function OutfitStudio({
   // comes or goes above them (a palette, its alternatives) moves them.
   // Once the outfit is saved its number takes the save's place, as the
   // way into it.
+  // On a phone the column is too narrow for a sentence: a refusal takes
+  // the line under the boxes instead (the stage is its container there).
   const actions = (
-    <div className="relative">
-      <Flash flash={flash} className="inset-x-0 bottom-full mb-2 sm:right-auto" />
-      <div className="grid grid-cols-1 gap-1 sm:flex sm:justify-start sm:gap-3 lg:grid lg:grid-cols-2 lg:gap-2">
+    <div className="sm:relative">
+      <Flash flash={flash} className="inset-x-0 bottom-0 sm:right-auto sm:bottom-full sm:mb-2" />
+      <div className="grid grid-cols-1 gap-1 sm:gap-2 lg:grid-cols-2">
         {isSaved && existing ? (
           <Button
             type="button"
             size="sm"
             onClick={() => setOpenOutfitId(existing.id)}
             aria-label={t("open", { number: number(existing) })}
-            className="justify-center tabular-nums max-sm:h-11 max-sm:px-2 sm:min-w-[9.5rem]"
+            className={`tabular-nums ${stageButton}`}
           >
             n{number(existing)}
             <Icon name="arrow-right" size={12} className="ml-2" />
@@ -370,9 +371,10 @@ export function OutfitStudio({
             disabled={pending}
             loading={pending}
             loadingText={t("saving")}
-            className="justify-center max-sm:h-11 max-sm:px-2 sm:min-w-[9.5rem]"
+            className={stageButton}
           >
-            {t("save")}
+            <span className="sm:hidden">{t("saveShort")}</span>
+            <span className="max-sm:hidden">{t("save")}</span>
           </Button>
         )}
         <Button
@@ -381,7 +383,7 @@ export function OutfitStudio({
           variant="secondary"
           onClick={clear}
           disabled={pieces.length === 0 || pending}
-          className="justify-center max-sm:h-11 max-sm:px-2 sm:min-w-[7.5rem]"
+          className={stageButton}
         >
           {t("clear")}
         </Button>
@@ -390,14 +392,15 @@ export function OutfitStudio({
   );
 
   const stage = (
+    <div className="relative flex min-w-0 flex-col gap-1.5">
     <div className="flex min-w-0 items-stretch gap-3 sm:gap-8 lg:flex-col lg:gap-5">
       {/* Sized from the screen's height as well as its width: the stage
           stays pinned while the pieces scroll under it, so it must leave
           most of the screen to them. Square boxes, for the same reason.
           On a phone the boxes take most of the row: they are what you
           tap and look at, the palette beside them only needs a strip. */}
-      <div className="w-[clamp(10.5rem,min(56%,30svh),15rem)] flex-shrink-0 sm:w-[clamp(13rem,30vh,20rem)] lg:w-full">
-        <Figure picks={picks} active={slot} onSlot={changeSlot} label={slotLabel} prompt={(s) => t(`prompts.${s}`)} />
+      <div className="w-[clamp(11.5rem,min(74%,40svh),20rem)] flex-shrink-0 sm:w-[clamp(17.5rem,40vh,27rem)] lg:w-full">
+        <Figure picks={picks} active={slot} onSlot={changeSlot} label={slotLabel} prompt={(s) => t(`prompts.${s}`)} accessoriesText={t("accessoriesHyphenated")} />
       </div>
       <div data-stage-side className="flex min-w-0 flex-1 flex-col gap-2 sm:gap-4 lg:flex-none">
         <PalettePanel
@@ -406,6 +409,7 @@ export function OutfitStudio({
           matches={state.matches}
           onChoose={setChosenPalette}
           moreLabel={t("alternatives")}
+          nextLabel={t("nextPalette")}
           savedLink={
             mine && !(isSaved && existing) ? (
               <button
@@ -421,6 +425,24 @@ export function OutfitStudio({
         {actions}
       </div>
     </div>
+      {/* On a phone the name has the whole width, under the boxes, and its
+          line is always there so the pieces below never move. */}
+      <div className="flex h-6 items-center justify-between gap-3 sm:hidden">
+        <Text as="span" className="min-w-0 truncate font-serif lowercase leading-tight type-small">
+          {match ? wornPaletteName(match) : "\u00a0"}
+        </Text>
+        {mine && !(isSaved && existing) && (
+          <button
+            type="button"
+            onClick={() => setOpenOutfitId(mine.id)}
+            aria-label={t("savedAs", { number: number(mine) })}
+            className="-my-3 inline-flex min-h-11 flex-shrink-0 items-center gap-1 type-caption tabular-nums text-text-secondary underline decoration-border underline-offset-4"
+          >
+            n{number(mine)}
+          </button>
+        )}
+      </div>
+    </div>
   );
 
   return (
@@ -433,20 +455,20 @@ export function OutfitStudio({
 
         {/* The stage is pinned under the site header while the pieces to
             try scroll: below lg a band across the top, from lg a column of
-            its own, centred in the screen. Its four boxes are the only
+            its own, centred in the screen. Its boxes are the only
             slot switch. It lets go at the end of the pieces, so the saved
             outfits and the week below have the whole screen. */}
         <div
           ref={stageRef}
           id="combinar"
           className="min-w-0 scroll-mt-[84px] lg:grid lg:grid-cols-[var(--stage-w)_minmax(0,1fr)] lg:items-start lg:gap-12 xl:gap-16"
-          style={{ ["--stage-w" as string]: "max(15rem, min(22rem, 26vw, calc(100svh - 84px - 20rem)))" }}
+          style={{ ["--stage-w" as string]: "max(19rem, min(29rem, 34vw, calc((100svh - 84px - 20rem) * 1.33)))" }}
         >
           <div
             ref={stickyRef}
             data-stage
             style={stageStickTop !== null ? { top: stageStickTop } : undefined}
-            className="sticky top-[84px] z-20 -mt-3 border-b border-border bg-background pt-3 pb-3 lg:mt-0 lg:border-b-0 lg:py-0"
+            className="sticky top-[84px] z-20 -mt-3 border-b border-border bg-background pt-3 pb-3 max-lg:-mx-1 max-lg:px-1 lg:mt-0 lg:border-b-0 lg:py-0"
           >
             {stage}
           </div>
@@ -454,7 +476,16 @@ export function OutfitStudio({
           <div ref={contentRef} className="min-w-0 pt-5 lg:pt-0">
             {shown.length === 0 ? (
               <Text italic tone="secondary" className="font-serif py-8">
-                {t("noOptions")}
+                {noCoats ? (
+                  <>
+                    {t("noCoats")}{" "}
+                    <Link href="/add" className="underline decoration-border underline-offset-4 hover:text-text-primary">
+                      {t("addCoat")}
+                    </Link>
+                  </>
+                ) : (
+                  t("noOptions")
+                )}
               </Text>
             ) : (
               <div
@@ -477,7 +508,7 @@ export function OutfitStudio({
                       o.garment.colors.length === 0
                         ? t("noColour")
                         : !o.fits
-                          ? t("noFit")
+                          ? t(slot === "OUTER" ? "coatNoFit" : "noFit")
                           : // A piece that fits needs no caption, black and
                             // white included: only what stops you is said.
                             null
@@ -584,6 +615,10 @@ const HEADER_H = 84;
 /** From lg the stage is a column beside the pieces, not a band over them. */
 const isColumn = () => window.matchMedia("(min-width: 1024px)").matches;
 
+/** Save and restart: thumb-sized while the stage is a band, and set
+ * tighter on a phone, where their column is about 70 px wide. */
+const stageButton = "justify-center max-lg:h-11 max-sm:px-0.5 max-sm:text-[0.65rem] max-sm:tracking-[0.06em]";
+
 /** How long a refused save explains itself before it goes quiet again. */
 const FLASH_MS = 3200;
 
@@ -630,10 +665,10 @@ function FilterToggle({ on, onToggle, label }: { on: boolean; onToggle: () => vo
 }
 
 /**
- * The outfit as four boxes of one size, two by two in reading order:
- * top, trousers, shoes, accessories. Equal boxes rather than a body's
- * proportions: every slot is something to tap and to see, and the
- * accessories box holds several pieces in its own small grid.
+ * The outfit as four boxes of one size: the two tops in one column,
+ * trousers over shoes in the next. Equal boxes rather than a body's
+ * proportions: every slot is something to tap and to see. On their left,
+ * a narrower column for the extras, the coat and the accessories.
  */
 function Figure({
   picks,
@@ -641,17 +676,22 @@ function Figure({
   onSlot,
   label,
   prompt,
+  accessoriesText,
 }: {
   picks: Picks;
   active: Slot;
   onSlot: (s: Slot) => void;
   label: (s: Slot) => string;
   prompt: (s: Slot) => string;
+  /** The accessories' prompt with a soft hyphen: the word is wider than
+   * its box on a phone. */
+  accessoriesText: string;
 }) {
   return (
-    <div className="grid w-full grid-cols-2 gap-1.5 lg:gap-2">
+    <div className="grid w-full grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,3fr)] gap-1.5 lg:gap-2">
       {SLOTS.map((s) => {
         const single = s === "ACCESSORIES" ? undefined : picks[s as SingleSlot];
+        const optional = SIDE_SLOTS.has(s) || s === "LAYER";
         const filled = s === "ACCESSORIES" ? picks.ACCESSORIES.length > 0 : Boolean(single);
         return (
           <button
@@ -660,16 +700,16 @@ function Figure({
             onClick={() => onSlot(s)}
             aria-label={single ? `${label(s)}: ${pieceTint(single) ?? ""}` : prompt(s)}
             aria-pressed={active === s}
-            className={`group relative aspect-square w-full overflow-hidden bg-surface outline-none transition-shadow duration-[var(--duration-base)] focus-visible:ring-1 focus-visible:ring-focus-ring ${
+            className={`group relative ${SIDE_SLOTS.has(s) ? "h-full" : "aspect-square"} w-full overflow-hidden bg-surface outline-none transition-shadow duration-[var(--duration-base)] focus-visible:ring-1 focus-visible:ring-focus-ring ${
               active === s ? "ring-2 ring-text-primary ring-inset" : ""
             }`}
           >
             {!filled ? (
-              <EmptySlot text={prompt(s)} quiet={s === "ACCESSORIES"} />
+              <EmptySlot text={s === "ACCESSORIES" ? accessoriesText : prompt(s)} quiet={optional} />
             ) : single ? (
               <BoxPiece garment={single} thumb={false} sizes="(min-width: 1024px) 14rem, 28vw" />
             ) : (
-              <AccessoryGrid pieces={picks.ACCESSORIES} sizes="7rem" />
+              <AccessoryGrid pieces={picks.ACCESSORIES} sizes="7rem" tall />
             )}
           </button>
         );
@@ -681,7 +721,7 @@ function Figure({
 function EmptySlot({ text, quiet = false }: { text: string; quiet?: boolean }) {
   return (
     <span
-      className={`absolute inset-0 flex items-center justify-center border border-dashed px-1 text-center font-serif italic type-small leading-tight max-sm:text-[0.7rem] transition-colors group-hover:text-text-primary ${
+      className={`absolute inset-0 flex items-center justify-center border border-dashed px-1 max-sm:px-0.5 text-center font-serif italic type-small leading-tight max-sm:text-[0.7rem] transition-colors group-hover:text-text-primary ${
         quiet ? "border-border-subtle text-text-muted" : "border-border text-text-secondary"
       }`}
     >
@@ -715,6 +755,7 @@ function PalettePanel({
   matches,
   onChoose,
   moreLabel,
+  nextLabel,
   savedLink,
 }: {
   pieces: GarmentWithColors[];
@@ -722,6 +763,7 @@ function PalettePanel({
   matches: PaletteMatch[];
   onChoose: (id: number) => void;
   moreLabel: string;
+  nextLabel: string;
   /** The same pieces saved under another palette, to open it. */
   savedLink: React.ReactNode;
 }) {
@@ -737,10 +779,23 @@ function PalettePanel({
           ),
         ).values(),
       ].slice(0, 5);
+  const position = match ? matches.findIndex((m) => m.palette.id === match.palette.id) : -1;
+  const several = matches.length > 1;
   const alternatives = match ? matches.filter((m) => m.palette.id !== match.palette.id) : [];
   return (
     <div className="flex flex-1 flex-col gap-2 sm:gap-4">
-      <div className="flex h-6 w-full items-end gap-1 sm:h-14" title={match?.palette.nombre}>
+      {/* The strip is the control: a tap anywhere on it wears the outfit in
+          its next palette. On a phone it takes all the height the buttons
+          leave, so it is as easy to hit as they are. */}
+      <button
+        type="button"
+        disabled={!several}
+        onClick={() => onChoose(matches[(position + 1) % matches.length].palette.id)}
+        aria-label={several ? `${nextLabel} (${position + 1}/${matches.length})` : (match?.palette.nombre ?? nextLabel)}
+        title={match?.palette.nombre}
+        className="group flex min-h-11 w-full flex-1 flex-col gap-1 outline-none focus-visible:ring-1 focus-visible:ring-focus-ring sm:flex-none"
+      >
+      <span className="flex min-h-0 w-full flex-1 items-end gap-1 sm:h-14 sm:flex-none">
         {match
           ? match.palette.colores.map((hex, i) => (
               <span
@@ -759,35 +814,29 @@ function PalettePanel({
                 <span key={`empty-${i}`} className="h-1/4 flex-1 bg-border-subtle" />
               )),
             ]}
-      </div>
+      </span>
+        {/* Its line is there with one palette too, so the strip keeps its
+            height. From lg every alternative is listed below instead. */}
+        <span className="flex h-4 w-full items-center justify-end gap-0.5 type-caption tabular-nums text-text-secondary transition-colors group-hover:text-text-primary lg:hidden">
+          {several && (
+            <>
+              {position + 1}/{matches.length}
+              <Icon name="chevron-right" size={10} />
+            </>
+          )}
+        </span>
+      </button>
       {/* One line, reserved even when empty: the buttons under it must
           not move as names come and go. */}
-      <div className="flex min-h-5 items-baseline justify-between gap-3 sm:min-h-7">
-        <Text as="span" className="min-w-0 truncate font-serif lowercase leading-tight max-sm:type-small lg:type-subtitle">
+      <div className="flex min-h-7 items-baseline max-sm:hidden">
+        <Text as="span" className="line-clamp-2 min-w-0 font-serif lowercase leading-tight lg:type-subtitle">
           {match ? wornPaletteName(match) : "\u00a0"}
         </Text>
-        {/* Below lg there is no room for the row of alternatives without
-            pushing the buttons down, so the palette itself steps through
-            them: "2/5 ›" says there are more, and a tap shows the next. */}
-        {match && matches.length > 1 && (
-          <button
-            type="button"
-            onClick={() => {
-              const i = matches.findIndex((m) => m.palette.id === match.palette.id);
-              onChoose(matches[(i + 1) % matches.length].palette.id);
-            }}
-            aria-label={moreLabel}
-            className="-my-3 inline-flex min-h-11 flex-shrink-0 items-center gap-0.5 type-caption tabular-nums text-text-secondary transition-colors hover:text-text-primary lg:hidden"
-          >
-            {matches.findIndex((m) => m.palette.id === match.palette.id) + 1}/{matches.length}
-            <Icon name="chevron-right" size={10} />
-          </button>
-        )}
       </div>
       {/* Alternatives and the "saved as" line take whatever room is left
           above the buttons and never more: on a phone they would
           otherwise push the buttons down. */}
-      <div className="flex min-h-0 flex-1 basis-0 flex-col gap-3 overflow-hidden lg:flex-none lg:basis-auto">
+      <div className="flex min-h-0 flex-1 basis-0 flex-col gap-3 overflow-hidden max-sm:hidden lg:flex-none lg:basis-auto">
       {alternatives.length > 0 && (
         <div className="hidden flex-wrap items-center gap-3 lg:flex">
           <Text variant="caption" tone="secondary" as="span">

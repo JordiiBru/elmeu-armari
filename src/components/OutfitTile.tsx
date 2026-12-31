@@ -6,6 +6,7 @@ import type { GarmentWithColors } from "@/lib/prendas/types";
 import { optionLabel, type LabelsTranslator } from "@/lib/prendas/labels";
 import { isWearable } from "@/lib/bugaderia/laundry";
 import { nameOf } from "@/lib/colors";
+import { splitTops } from "@/lib/outfits/layers";
 import { colourName } from "@/lib/colors/names";
 import { PieceThumb } from "./PieceThumb";
 import { Card, Icon, Text } from "@/components/ui";
@@ -97,16 +98,22 @@ export function AccessoryGrid({
   pieces,
   sizes = "6rem",
   cover = false,
+  tall = false,
 }: {
   pieces: GarmentWithColors[];
   sizes?: string;
   cover?: boolean;
+  /** The box is narrow and upright: up to three pieces stack in it. */
+  tall?: boolean;
 }) {
   if (pieces.length === 0) return null;
   if (pieces.length === 1) return <BoxPiece garment={pieces[0]} sizes={sizes} cover={cover} />;
   const shown = pieces.length > 4 ? pieces.slice(0, 3) : pieces;
   const rest = pieces.length - shown.length;
-  const layout = shown.length === 2 ? "grid-cols-2 grid-rows-1" : "grid-cols-2 grid-rows-2";
+  const stacked = tall && rest === 0 && shown.length <= 3;
+  const layout = stacked
+    ? shown.length === 2 ? "grid-cols-1 grid-rows-2" : "grid-cols-1 grid-rows-3"
+    : shown.length === 2 ? "grid-cols-2 grid-rows-1" : "grid-cols-2 grid-rows-2";
   return (
     <div className={`absolute grid ${cover ? "inset-0 gap-[2px]" : "inset-[6%] gap-1"} ${layout}`}>
       {shown.map((g, i) => (
@@ -117,7 +124,7 @@ export function AccessoryGrid({
           sizes={sizes}
           fit={cover ? "cover" : "contain"}
           flat={!cover}
-          className={`h-full min-h-0 w-full ${shown.length === 3 && rest === 0 && i === 0 ? "row-span-2" : ""}`}
+          className={`h-full min-h-0 w-full ${!stacked && shown.length === 3 && rest === 0 && i === 0 ? "row-span-2" : ""}`}
         />
       ))}
       {rest > 0 && (
@@ -127,27 +134,16 @@ export function AccessoryGrid({
   );
 }
 
-/** The four boxes of an outfit, in reading order. A sweater over a shirt
- * shows the sweater: it is the one on top. */
-function outfitBoxes(garments: GarmentWithColors[], accessories: GarmentWithColors[]) {
-  const top =
-    garments.find((g) => g.category === "SWEATER") ?? garments.find((g) => g.category === "SHIRT");
-  return {
-    top,
-    pants: garments.find((g) => g.category === "PANTS"),
-    shoes: garments.find((g) => g.category === "SHOES"),
-    accessories,
-  };
-}
-
 /**
- * An outfit as four boxes of one size, two by two: top, trousers, shoes,
- * accessories, in the builder's order. Here the photographs fill their
- * boxes edge to edge with a hairline between them, so each outfit reads
- * as one picture: a grid of outfits made of boxes with margins inside
- * boxes read as a grid of loose photos, and one look could not be told
- * from the next. The builder keeps the margins; it shows one outfit,
- * piece by piece.
+ * An outfit as one picture, in the builder's columns: the tops, trousers
+ * over shoes, and on the left a narrow column for the coat and the
+ * accessories. Only what the outfit has takes room: one top fills its
+ * column, and without extras there is no narrow column. The photographs
+ * fill their boxes edge to edge with a hairline between them, so each
+ * outfit reads as one picture: a grid of outfits made of boxes with
+ * margins inside boxes read as a grid of loose photos, and one look could
+ * not be told from the next. The builder keeps the margins; it shows one
+ * outfit, piece by piece.
  */
 export function OutfitCollage({
   garments,
@@ -157,23 +153,41 @@ export function OutfitCollage({
   sizes,
 }: {
   garments: GarmentWithColors[];
-  /** Accessories (and, on a day, the coat): the fourth box. */
+  /** Accessories and the coat. */
   accessories?: GarmentWithColors[];
   className?: string;
   thumb?: boolean;
   sizes?: string;
 }) {
-  const boxes = outfitBoxes(garments, accessories);
-  const cell = "relative min-h-0 min-w-0 overflow-hidden bg-surface";
+  const { top, layer } = splitTops(garments);
+  const coat = accessories.find((g) => g.category === "OUTERWEAR");
+  const carried = accessories.filter((g) => g.category !== "OUTERWEAR");
+  const column = "flex min-w-0 flex-col gap-[2px]";
+  const cell = "relative min-h-0 flex-1 overflow-hidden bg-surface";
+  const piece = (g: GarmentWithColors | undefined, key: string) => (
+    <div key={key} className={cell}>
+      {g && <BoxPiece garment={g} thumb={thumb} sizes={sizes} cover />}
+    </div>
+  );
   return (
-    <div className={`grid grid-cols-2 grid-rows-2 gap-[2px] ${className ?? ""}`}>
-      {[boxes.top, boxes.pants, boxes.shoes].map((g, i) => (
-        <div key={i} className={cell}>
-          {g && <BoxPiece garment={g} thumb={thumb} sizes={sizes} cover />}
+    <div className={`flex gap-[2px] ${className ?? ""}`}>
+      {(coat || carried.length > 0) && (
+        <div className={`${column} flex-[2]`}>
+          {coat && piece(coat, "coat")}
+          {carried.length > 0 && (
+            <div className={cell}>
+              <AccessoryGrid pieces={carried} cover tall />
+            </div>
+          )}
         </div>
-      ))}
-      <div className={cell}>
-        <AccessoryGrid pieces={boxes.accessories} cover />
+      )}
+      <div className={`${column} flex-[3]`}>
+        {piece(top, "top")}
+        {layer && piece(layer, "layer")}
+      </div>
+      <div className={`${column} flex-[3]`}>
+        {piece(garments.find((g) => g.category === "PANTS"), "pants")}
+        {piece(garments.find((g) => g.category === "SHOES"), "shoes")}
       </div>
     </div>
   );
