@@ -83,23 +83,26 @@ const MIN_PIECES = 2;
 // misleading because the accent is not worn.
 const MIN_DISTINCT_PALETTE_COLORS = 2;
 
-// Pure black and pure white go with everything: real styling does not wait
-// for the Sanzo Wada catalogue to agree that a black shoe, or a white
-// sweater, goes with a saturated outfit, and the catalogue is nearly blind
-// to them (White is in one of its 348 palettes). A piece whose colours all
-// anchor to one of these is a wildcard in the palette intersection. This was
-// a shoe-only rule; a white sweater with black trousers matched nothing.
-const NEUTRAL_SLUGS = new Set(["black", "white"]);
+// White goes with everything: the catalogue is nearly blind to it (one of
+// its 348 palettes), so a white sweater would match nothing. Black is not
+// here: it is in 23 palettes, enough to be matched like any other colour.
+//
+// A grey on a shoe is free too: a shoe is never what a look is built around.
+// On a top or a pair of trousers a grey is a real part of the look and keeps
+// narrowing the palettes. Without this, 20 top and trouser pairs on the dev
+// wardrobe shared a palette but had no shoe that fitted it (#220).
+//
+// Judged colour by colour, not piece by piece: the white stripe of a navy
+// jumper must not tie the whole piece to the one palette that has white.
+function isFreeColour(category: GarmentWithColors["category"], snap: Snap): boolean {
+  const { slug } = snap.best.canonical;
+  if (slug === "white") return true;
+  return category === "SHOES" && slug !== "black" && GREY_RUNGS.has(slug);
+}
 
-// A grey shoe goes with everything too, the way a black or white one does:
-// it is never what a look is built around. Only shoes: a grey top or pair of
-// trousers is a real part of the look and keeps narrowing the palettes (15
-// of the 36 tops and trousers in the dev wardrobe are grey). Without this,
-// 20 top and trouser pairs on the dev wardrobe shared a palette but had no
-// shoe that fitted it, so the builder could never save them (#220).
+/** A piece made only of free colours lives in every palette. */
 function isWildcard(g: GarmentWithColors, snaps: Snap[]): boolean {
-  if (snaps.every((s) => NEUTRAL_SLUGS.has(s.best.canonical.slug))) return true;
-  return g.category === "SHOES" && snaps.every((s) => GREY_RUNGS.has(s.best.canonical.slug));
+  return snaps.every((s) => isFreeColour(g.category, s));
 }
 const ALL_PALETTE_IDS: Set<number> = new Set(namedColors.flatMap((c) => c.combinations));
 
@@ -112,8 +115,8 @@ const UNANCHORED_PENALTY = VOCABULARY_THRESHOLD;
 // Order in which garments should be laid out in a rendered outfit.
 const CATEGORY_LAYOUT_ORDER = ["SHIRT", "SWEATER", "PANTS", "SHOES"] as const;
 
-// A well-stocked wardrobe with shoes mandatory and black/white riding
-// in for free clears a thousand valid combinations without trying —
+// A well-stocked wardrobe with shoes mandatory and white riding in
+// for free clears a thousand valid combinations without trying —
 // mathematically real, but nobody is choosing among a thousand outfits
 // for one shirt. Capped to the best of them (already sorted by piece
 // count then colour distance before this runs) rather than left to
@@ -159,8 +162,7 @@ interface Ctx {
   snaps: Snap[];
   paletteIds: Set<number>;
   totalDistance: number;
-  /** A wildcard: every colour anchors to Black or White, or the piece is a
-   * shoe whose colours all anchor to a grey rung. See `isWildcard`. */
+  /** A wildcard: every colour of the piece is free. See `isFreeColour`. */
   neutral: boolean;
 }
 
@@ -214,7 +216,7 @@ export function isGreyColour(hex: string): boolean {
 }
 
 /**
- * True when a piece rides along in every palette (black, white, a grey
+ * True when a piece rides along in every palette (white, a grey
  * shoe): it goes with anything, so it never says what a look is built on.
  */
 export function isWildcardGarment(g: GarmentWithColors): boolean {
@@ -268,20 +270,19 @@ function buildContext(
   }
 
   // A garment lives in the intersection over its colours of the union
-  // of palette sets of each plausible canonical for that colour.
-  const perColour = snaps.map((s) => {
+  // of palette sets of each plausible canonical for that colour. A free
+  // colour does not narrow it, but is still anchored where the palette has
+  // it and costs a penalty where it does not (see `paletteMatchFor`), which
+  // ranks a palette that really contains it above one that tolerates it.
+  const narrowing = snaps.filter((s) => !isFreeColour(g.category, s));
+  const perColour = narrowing.map((s) => {
     const union = new Set<number>();
     for (const cand of s.candidates) {
       for (const pid of cand.canonical.combinations) union.add(pid);
     }
     return union;
   });
-  // A wildcard (black or white, or a grey shoe) lives in every palette, so it
-  // never narrows the ones an outfit can be cited on. Its own colours are
-  // still anchored where the palette has them (and cost a penalty where it
-  // does not, see `paletteMatchFor`), which ranks a palette that really
-  // contains the wildcard's colour above one that merely tolerates it.
-  const neutral = isWildcard(g, snaps);
+  const neutral = narrowing.length === 0;
   const paletteIds = neutral ? ALL_PALETTE_IDS : intersectSets(perColour);
   if (paletteIds.size === 0) return null;
 
@@ -321,7 +322,7 @@ function paletteMatchFor(
   let totalDistance = 0;
 
   let unanchored = 0;
-  // A wildcard piece the palette has no colour for rides along: it is not
+  // A free colour the palette does not have rides along: it is not
   // worn *in* the palette, but it does not make the outfit monochrome either.
   let ridesFree = false;
 
@@ -350,13 +351,13 @@ function paletteMatchFor(
       if (anchor) {
         totalDistance += anchor.distance;
       } else {
-        // Reachable through a wildcard piece (see `isWildcard`), which
-        // rides along in a palette that lacks its colour. It used to add
+        // Only a free colour gets here (see `isFreeColour`): it rides
+        // along in a palette that lacks it. It used to add
         // nothing, so an incomplete match scored better than a complete
         // one; it now pays a fixed price no anchored colour can undercut.
         totalDistance += UNANCHORED_PENALTY;
         unanchored++;
-        if (c.neutral) ridesFree = true;
+        if (isFreeColour(c.garment.category, snap)) ridesFree = true;
       }
     }
   }
@@ -609,7 +610,7 @@ function collectGroups(
 
 /**
  * The palettes one piece can be worn in, by the same rule the generator
- * uses to enumerate: `"any"` for a black or white wildcard, `null` when a
+ * uses to enumerate: `"any"` for a white wildcard, `null` when a
  * colour sits outside the vocabulary (it can never be matched) or the
  * piece has no colour at all. Accessories are read too: the outfit
  * builder lets them narrow the palette, the generator still does not.
@@ -694,7 +695,7 @@ function collectForGarment(
     const ctx = buildContext(g, membership);
     if (!ctx) continue;
     // Prune: if target + candidate share no palette, we can drop early
-    // because deeper sets can only shrink. A black or white piece never
+    // because deeper sets can only shrink. A white piece never
     // triggers it: its set is every palette.
     const shared = intersectSets([targetCtx.paletteIds, ctx.paletteIds]);
     if (shared.size === 0) continue;

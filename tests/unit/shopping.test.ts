@@ -136,15 +136,14 @@ describe("assessColour", () => {
     expect(a.examples.length).toBeGreaterThan(0);
     expect(a.partners.length).toBeGreaterThan(0);
     expect(a.partners.every((p) => p.id !== CANDIDATE_ID && p.category !== "PANTS")).toBe(true);
-    // Coloured shirts, sweaters and shoes only: the navy sweater. The black
-    // and white tees and the white trainers go with anything.
-    expect(a.partnerPool).toBe(1);
+    // The navy sweater and the black tee. The white tee and the white
+    // trainers go with anything, so they say nothing.
+    expect(a.partnerPool).toBe(2);
   });
 
-  it("never counts black or white as a match", () => {
+  it("never counts white as a match", () => {
     for (const hex of [hexOf("Ecru"), hexOf("Mars Brown / Tobacco"), BLACK]) {
       const a = assessColour("PANTS", hex, reach);
-      expect(a.partners.map((p) => p.id)).not.toContain("tee-black");
       expect(a.partners.map((p) => p.id)).not.toContain("tee-white");
       expect(a.partners.map((p) => p.id)).not.toContain("sneakers");
     }
@@ -190,7 +189,7 @@ describe("assessColour", () => {
 });
 
 describe("the example looks", () => {
-  // A coloured wardrobe beside the black and white that fits everything.
+  // A coloured wardrobe beside the white that fits everything.
   const coloured = [
     ...WARDROBE,
     g("tee-rust", "SHIRT", [hexOf("Burnt Sienna")]),
@@ -199,9 +198,9 @@ describe("the example looks", () => {
   ];
   const reach = wardrobeReach(coloured);
 
-  it("are built on the coloured pieces, not on black", () => {
+  it("are built on the coloured pieces, not on white", () => {
     const a = assessColour("PANTS", hexOf("Ecru"), reach);
-    expect(a.examples.every((e) => !e.group.garments.some((x) => x.id === "tee-black"))).toBe(true);
+    expect(a.examples.every((e) => !e.group.garments.some((x) => x.id === "tee-white"))).toBe(true);
   });
 });
 

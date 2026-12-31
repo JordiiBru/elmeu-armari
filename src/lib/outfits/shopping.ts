@@ -268,7 +268,7 @@ export function assessColour(
   const fresh = new Set(newPalettes.map((p) => p.id));
 
   // One example per palette, the new ones first, then the looks carried
-  // by coloured pieces (a black tee and white trainers fit every palette,
+  // by coloured pieces (a white tee and white trainers fit every palette,
   // so a look of them shows nothing), then fewest pieces and closest to
   // the book, the engine's own key. Four looks on one palette would show
   // one idea four times.

@@ -7,7 +7,7 @@ import {
 } from "@/lib/outfits/engine";
 import { MEMBERSHIP_THRESHOLD, VOCABULARY_THRESHOLD } from "@/lib/outfits/color-matching";
 import { ANCHOR_CASES } from "@/lib/outfits/anchor-reference";
-import { palettes } from "@/lib/colors";
+import { namedColors, palettes } from "@/lib/colors";
 import { EXTRA_CATEGORIES } from "@/lib/prendas/types";
 import type { Category, GarmentWithColors } from "@/lib/prendas/types";
 
@@ -31,6 +31,7 @@ const CRIMSON = "#cd002d";
 const AMBER = "#fac55f";
 const GREEN = "#009087";
 const BLACK = "#000000";
+const WHITE = "#ffffff";
 
 function createTestGarment(
   id: string,
@@ -183,16 +184,16 @@ describe("engine", () => {
       expect(groups).toHaveLength(0);
     });
 
-    it("falls back to a black or white shoe when no real shoe match exists", () => {
-      // Rust + teal (combination 1) has no black/white anchor of its
-      // own — confirmed by inspecting colorAssignments directly: a black
+    it("falls back to a white shoe when no real shoe match exists", () => {
+      // Rust + teal (combination 1) has no white anchor of its
+      // own — confirmed by inspecting colorAssignments directly: a white
       // shoe here has none, which is exactly the free pass in action,
       // not a coincidental real match.
       const shirt = createTestGarment("1", "SHIRT", [RUST]);
       const pants = createTestGarment("2", "PANTS", [TEAL]);
-      const blackShoe = createTestGarment("3", "SHOES", [BLACK]);
+      const whiteShoe = createTestGarment("3", "SHOES", [WHITE]);
 
-      const { groups } = generateOutfitGroups([shirt, pants, blackShoe], palettes);
+      const { groups } = generateOutfitGroups([shirt, pants, whiteShoe], palettes);
 
       const withShoe = groups.find((g) => g.garments.some((x) => x.id === "3"));
       expect(withShoe).toBeDefined();
@@ -375,12 +376,12 @@ describe("engine", () => {
     });
 
     it("charges a fixed penalty for a colour with no anchor, and counts it", () => {
-      // The black shoe rides in for free in rust + teal, which has no black.
+      // The white shoe rides in for free in rust + teal, which has no white.
       const shirt = createTestGarment("shirt", "SHIRT", [RUST]);
       const pants = createTestGarment("pants", "PANTS", [TEAL]);
-      const blackShoe = createTestGarment("shoes", "SHOES", [BLACK]);
+      const whiteShoe = createTestGarment("shoes", "SHOES", [WHITE]);
 
-      const { groups } = generateOutfitGroups([shirt, pants, blackShoe], palettes);
+      const { groups } = generateOutfitGroups([shirt, pants, whiteShoe], palettes);
       const primary = groups[0].palettes[0];
       expect(primary.unanchored).toBe(1);
       expect(primary.totalDistance).toBeGreaterThanOrEqual(VOCABULARY_THRESHOLD);
@@ -390,10 +391,10 @@ describe("engine", () => {
       const shirt = createTestGarment("shirt", "SHIRT", [RUST]);
       const pants = createTestGarment("pants", "PANTS", [TEAL]);
       const rustShoe = createTestGarment("shoes", "SHOES", [SHOE_FOR_RUST_TEAL]);
-      const blackShoe = createTestGarment("shoes", "SHOES", [BLACK]);
+      const whiteShoe = createTestGarment("shoes", "SHOES", [WHITE]);
 
       const anchored = generateOutfitGroups([shirt, pants, rustShoe], palettes).groups[0];
-      const free = generateOutfitGroups([shirt, pants, blackShoe], palettes).groups[0];
+      const free = generateOutfitGroups([shirt, pants, whiteShoe], palettes).groups[0];
       expect(anchored.palettes[0].unanchored).toBe(0);
       expect(anchored.bestDistance).toBeLessThan(free.bestDistance);
     });
@@ -451,54 +452,72 @@ describe("engine", () => {
     });
   });
 
-  describe("black and white are wildcards", () => {
+  describe("black is matched, white goes with everything", () => {
     const OFF_WHITE = "#fff0e0";
     const BROWN = "#6b4423";
     const PURPLE = "#8e24aa";
     const OLIVE = "#71773a";
+    // Combination 46 is one of Black's 23, and holds this partner.
+    const PARTNER = palettes.find((p) => p.id === 46)!.colores.find((h) => h !== BLACK)!;
 
-    it("matches an off-white or white sweater with black trousers and a coloured shoe", () => {
-      // White is in one of 348 Sanzo palettes and that one has no black: this
-      // used to match nothing unless the shoe was black too.
-      for (const sweater of [OFF_WHITE, "#ffffff", "#f4f1ea"]) {
-        const wardrobe = [
-          createTestGarment("sw", "SWEATER", [sweater]),
-          createTestGarment("p", "PANTS", [BLACK]),
-          createTestGarment("sh", "SHOES", [BROWN]),
-        ];
-        expect(generateOutfitGroups(wardrobe, palettes).groups, sweater).toHaveLength(1);
+    it("reads black in its own palettes, on every category", () => {
+      const black = namedColors.find((c) => c.slug === "black")!;
+      for (const category of ["SHIRT", "SWEATER", "PANTS", "SHOES"] as const) {
+        const set = paletteSetFor(createTestGarment("b", category, [BLACK]));
+        expect(set, category).toEqual(new Set(black.combinations));
       }
     });
 
-    it("cites the outfit on a palette that holds the coloured pieces", () => {
-      const wardrobe = [
-        createTestGarment("sw", "SWEATER", [OFF_WHITE]),
+    it("combines black only with a colour it shares a palette with", () => {
+      const look = (top: string) => [
+        createTestGarment("s", "SHIRT", [top]),
         createTestGarment("p", "PANTS", [BLACK]),
-        createTestGarment("sh", "SHOES", [BROWN]),
+        createTestGarment("sh", "SHOES", [WHITE]),
       ];
-      const { groups } = generateOutfitGroups(wardrobe, palettes);
-      const shoeAssignments = groups[0].palettes[0].colorAssignments.filter(
-        (a) => a.garmentId === "sh",
-      );
-      expect(shoeAssignments.length).toBeGreaterThan(0);
+      expect(generateOutfitGroups(look(PARTNER), palettes).groups).toHaveLength(1);
+      // Teal shares none of Black's palettes, not even at the loose tier.
+      expect(generateOutfitGroups(look(TEAL), palettes).groups).toHaveLength(0);
     });
 
-    it("does not let a neutral make two unrelated coloured pieces compatible", () => {
+    it("matches an off-white or white sweater with black trousers", () => {
+      // White is in one of 348 Sanzo palettes and that one has no black: this
+      // used to match nothing (#153).
+      for (const sweater of [OFF_WHITE, WHITE, "#f4f1ea"]) {
+        const wardrobe = [
+          createTestGarment("sw", "SWEATER", [sweater]),
+          createTestGarment("p", "PANTS", [BLACK]),
+          createTestGarment("sh", "SHOES", [PARTNER]),
+        ];
+        const { groups } = generateOutfitGroups(wardrobe, palettes);
+        expect(groups, sweater).toHaveLength(1);
+        const worn = groups[0].palettes[0].colorAssignments.map((x) => x.garmentId);
+        expect(worn).toContain("sh");
+        expect(worn).toContain("p");
+      }
+    });
+
+    it("does not let white make two unrelated coloured pieces compatible", () => {
       // This purple and an olive share no Sanzo palette, not even at the
-      // loose fallback threshold; black trousers must not bridge them.
+      // loose fallback threshold; white trousers must not bridge them.
       const wardrobe = [
         createTestGarment("s", "SHIRT", [PURPLE]),
-        createTestGarment("p", "PANTS", [BLACK]),
+        createTestGarment("p", "PANTS", [WHITE]),
         createTestGarment("sh", "SHOES", [OLIVE]),
       ];
       expect(generateOutfitGroups(wardrobe, palettes).groups).toHaveLength(0);
+    });
+
+    it("reads a striped piece by its other colour, not by its white", () => {
+      const plain = paletteSetFor(createTestGarment("n", "SWEATER", [TEAL]));
+      expect(paletteSetFor(createTestGarment("s", "SWEATER", [TEAL, WHITE]))).toEqual(plain);
+      expect(paletteSetFor(createTestGarment("s", "SWEATER", [WHITE, TEAL]))).toEqual(plain);
     });
 
     it("treats a grey shoe as a wildcard, but not a grey top", () => {
       // The dev wardrobe case from #220: this blue sweater and these
       // khaki-brown chinos share one palette (343), and no shoe the owner
       // has is in it. The grey sneaker anchors to Plumbeous, a grey rung,
-      // so it goes with them the way a black shoe would.
+      // so it goes with them the way a white shoe would.
       const greyShoe = createTestGarment("sh", "SHOES", ["#716c63"]);
       const wardrobe = [
         createTestGarment("s", "SWEATER", ["#386585"]),
@@ -526,12 +545,10 @@ describe("engine", () => {
       expect(groups[0].palettes[0].palette.colores).toContain("#000000");
     });
 
-    it("ranks a palette that really contains the neutral above one that only tolerates it", () => {
-      // Brown with black trousers: some palettes have both brown and black
-      // (black anchored), others only brown (black rides free, penalised).
+    it("ranks a palette that really contains the white above one that only tolerates it", () => {
       const wardrobe = [
         createTestGarment("s", "SHIRT", [BROWN]),
-        createTestGarment("p", "PANTS", [BLACK]),
+        createTestGarment("p", "PANTS", [WHITE]),
         createTestGarment("sh", "SHOES", [BROWN]),
       ];
       const { groups } = generateOutfitGroups(wardrobe, palettes);

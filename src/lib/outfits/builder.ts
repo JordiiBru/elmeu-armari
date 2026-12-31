@@ -166,7 +166,7 @@ export interface OptionScore {
    * nothing: for it, false means it shares none of the palettes the
    * outfit is still open to. */
   fits: boolean;
-  /** Black or white: it goes with every palette, so its count says
+  /** White, or a grey shoe: it goes with every palette, so its count says
    * nothing about it. */
   wildcard: boolean;
 }
