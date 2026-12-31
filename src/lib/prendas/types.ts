@@ -87,15 +87,13 @@ export const PATTERNS_BY_CATEGORY: Record<Category, Pattern[]> = {
 // watch often doesn't have one worth recording.
 export const CATEGORIES_WITH_OPTIONAL_COLOR = new Set<Category>(["ACCESSORI"]);
 
-// Categories that are never part of a saved outfit: they sit outside the
-// colour-matching engine and are picked when you commit a day, so they
-// belong to the WornEvent and not to the Outfit. Shoes moved out of this
-// set on purpose — the outfit now commits to the shoes it was matched
-// with, the same way it commits to a shirt. Accessories stay flexible:
-// nobody picks an outfit around its accessories. Outerwear is the same
-// kind of choice: you pick the jacket for the weather once the look is
-// decided, and a coat that had to share a palette with the rest would
-// narrow every outfit for a layer that is on and off in a day.
+// Categories the generator never enumerates and a day can leave off. They
+// can be saved with an outfit from the builder, but the outfit is not
+// made of them: they do not decide its season or whether it is clean.
+// Accessories take part in the builder's palette; a coat does not, because
+// one that had to share a palette with the rest would narrow every outfit
+// for a layer that is on and off in a day. Shoes are not here on purpose:
+// an outfit commits to them as it does to a shirt.
 export const EXTRA_CATEGORIES = new Set<Category>(["OUTERWEAR", "ACCESSORI"]);
 
 // Body length is a flag of its own, apart from the fit. Only tops and the

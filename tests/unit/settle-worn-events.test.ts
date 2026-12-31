@@ -94,4 +94,23 @@ describe("settlePastWornEvents", () => {
     expect(markGarmentsDirty).not.toHaveBeenCalled();
     expect(markWornEventSettled).not.toHaveBeenCalled();
   });
+
+  it("dirties both top layers of a layered outfit, and never the coat saved with it", async () => {
+    findUnsettledPastWornEvents.mockResolvedValueOnce([
+      {
+        ...events[0],
+        id: "w3",
+        outfit: {
+          garments: [
+            { garment: garment("tee", "SHIRT") },
+            { garment: garment("camisa", "SHIRT") },
+            { garment: garment("pants", "PANTS") },
+            { garment: garment("coat", "OUTERWEAR") },
+          ],
+        },
+      },
+    ]);
+    await settlePastWornEvents("u1");
+    expect(markGarmentsDirty).toHaveBeenCalledWith("u1", ["tee", "camisa"]);
+  });
 });
