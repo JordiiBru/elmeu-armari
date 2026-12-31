@@ -2,10 +2,13 @@ import { describe, it, expect } from "vitest";
 import { generateOutfitGroupsForGarment, matchPieces, paletteSetFor } from "@/lib/outfits/engine";
 import {
   EMPTY_PICKS,
+  allPicked,
   alivePalettes,
   buildState,
+  candidatesFor,
   completingAccessories,
   nextSlot,
+  pickedPieces,
   picksFromOutfit,
   savedContaining,
   scoreOptions,
@@ -53,6 +56,7 @@ const pants = g("pants", "PANTS", [AMBER]);
 const shoes = g("shoes", "SHOES", [BLACK]);
 const greenBag = g("bag", "ACCESSORI", [GREEN]);
 const ring = g("ring", "ACCESSORI", []);
+const coat = g("coat", "OUTERWEAR", ["#513412"]);
 
 describe("engine helpers for the builder", () => {
   it("reads an accessory's palettes, which the generator never does", () => {
@@ -83,10 +87,10 @@ describe("engine helpers for the builder", () => {
 });
 
 describe("builder slots and picks", () => {
-  it("puts a sweater and a shirt in the same top slot, and leaves coats out", () => {
+  it("puts a sweater and a shirt in the same top slot, and a coat in its own", () => {
     expect(slotOf("SHIRT")).toBe("TOP");
     expect(slotOf("SWEATER")).toBe("TOP");
-    expect(slotOf("OUTERWEAR")).toBeNull();
+    expect(slotOf("OUTERWEAR")).toBe("OUTER");
   });
 
   it("swaps the top rather than layering it, and empties it on a second tap", () => {
@@ -183,11 +187,47 @@ describe("builder and saved outfits", () => {
     expect(savedContaining([a, b, c], { ACCESSORIES: [greenBag] }).map((o) => o.id)).toEqual(["a"]);
   });
 
-  it("rebuilds the picks from a saved outfit, keeping the sweater of a layered one", () => {
-    const layered = saved("l", [shirt, sweater, pants, shoes], [greenBag]);
+  it("rebuilds every pick from a saved outfit, both tops and the coat included", () => {
+    const layered = saved("l", [sweater, shirt, pants, shoes], [greenBag, coat]);
     const picks = picksFromOutfit(layered);
-    expect(picks.TOP?.id).toBe("sweater");
+    expect([picks.TOP?.id, picks.LAYER?.id, picks.OUTER?.id]).toEqual(["shirt", "sweater", "coat"]);
     expect(picks.PANTS?.id).toBe("pants");
     expect(picks.ACCESSORIES.map((a) => a.id)).toEqual(["bag"]);
+    expect(allPicked(picks)).toHaveLength(6);
+  });
+});
+
+describe("the second layer", () => {
+  const top = (id: string, subtype: string) => ({ ...g(id, "SHIRT", [CRIMSON]), subtype });
+  const tee = top("tee", "TEE");
+  const polo = top("polo", "POLO");
+  const camisa = top("camisa", "CAMISA");
+  const overshirt = top("overshirt", "OVERSHIRT");
+  const pool = [tee, polo, camisa, overshirt, sweater, pants, coat];
+  const ids = (picks: Picks, slot: "TOP" | "LAYER") => candidatesFor(pool, picks, slot).map((x) => x.id);
+
+  it("offers every other top, whatever is on", () => {
+    expect(ids({ ACCESSORIES: [], TOP: tee }, "LAYER")).toEqual(["polo", "camisa", "overshirt", "sweater"]);
+    expect(ids({ ACCESSORIES: [], TOP: sweater }, "LAYER")).toEqual(["tee", "polo", "camisa", "overshirt"]);
+    expect(ids(EMPTY_PICKS, "LAYER")).toEqual(["tee", "polo", "camisa", "overshirt", "sweater"]);
+  });
+
+  it("never offers the same piece in both boxes, and swapping one box leaves the other alone", () => {
+    let picks = togglePick({ ACCESSORIES: [], TOP: tee }, camisa, "LAYER");
+    expect(ids(picks, "TOP")).not.toContain("camisa");
+    expect(ids(picks, "LAYER")).not.toContain("tee");
+    picks = togglePick(picks, polo, "TOP");
+    expect([picks.TOP?.id, picks.LAYER?.id]).toEqual(["polo", "camisa"]);
+    picks = togglePick(picks, sweater, "LAYER");
+    expect([picks.TOP?.id, picks.LAYER?.id]).toEqual(["polo", "sweater"]);
+    picks = togglePick(picks, sweater, "LAYER");
+    expect(picks.LAYER).toBeUndefined();
+  });
+
+  it("counts for the palette, and the coat does not", () => {
+    const base: Picks = { ACCESSORIES: [], TOP: shirt, PANTS: pants };
+    expect(alivePalettes(pickedPieces({ ...base, LAYER: sweater }))).toEqual(alivePalettes([shirt, sweater, pants]));
+    expect(pickedPieces({ ...base, OUTER: coat })).toEqual(pickedPieces(base));
+    expect(buildState({ ...base, OUTER: coat }, palettes)).toEqual(buildState(base, palettes));
   });
 });

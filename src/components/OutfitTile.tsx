@@ -6,6 +6,7 @@ import type { GarmentWithColors } from "@/lib/prendas/types";
 import { optionLabel, type LabelsTranslator } from "@/lib/prendas/labels";
 import { isWearable } from "@/lib/bugaderia/laundry";
 import { nameOf } from "@/lib/colors";
+import { splitTops } from "@/lib/outfits/layers";
 import { colourName } from "@/lib/colors/names";
 import { PieceThumb } from "./PieceThumb";
 import { Card, Icon, Text } from "@/components/ui";
@@ -127,22 +128,23 @@ export function AccessoryGrid({
   );
 }
 
-/** The four boxes of an outfit, in reading order. A sweater over a shirt
- * shows the sweater: it is the one on top. */
-function outfitBoxes(garments: GarmentWithColors[], accessories: GarmentWithColors[]) {
-  const top =
-    garments.find((g) => g.category === "SWEATER") ?? garments.find((g) => g.category === "SHIRT");
+/** The boxes of an outfit, as the builder has them. */
+function outfitBoxes(garments: GarmentWithColors[], extras: GarmentWithColors[]) {
+  const { top, layer } = splitTops(garments);
   return {
+    over: [extras.find((g) => g.category === "OUTERWEAR"), layer].filter((g) => g !== undefined),
     top,
     pants: garments.find((g) => g.category === "PANTS"),
     shoes: garments.find((g) => g.category === "SHOES"),
-    accessories,
+    accessories: extras.filter((g) => g.category !== "OUTERWEAR"),
   };
 }
 
 /**
  * An outfit as four boxes of one size, two by two: top, trousers, shoes,
- * accessories, in the builder's order. Here the photographs fill their
+ * accessories, in the builder's order. A coat or a second layer adds the
+ * builder's narrow column on the left, only when there is one: an outfit
+ * without them keeps its four boxes. Here the photographs fill their
  * boxes edge to edge with a hairline between them, so each outfit reads
  * as one picture: a grid of outfits made of boxes with margins inside
  * boxes read as a grid of loose photos, and one look could not be told
@@ -157,7 +159,7 @@ export function OutfitCollage({
   sizes,
 }: {
   garments: GarmentWithColors[];
-  /** Accessories (and, on a day, the coat): the fourth box. */
+  /** Accessories and the coat. */
   accessories?: GarmentWithColors[];
   className?: string;
   thumb?: boolean;
@@ -165,8 +167,8 @@ export function OutfitCollage({
 }) {
   const boxes = outfitBoxes(garments, accessories);
   const cell = "relative min-h-0 min-w-0 overflow-hidden bg-surface";
-  return (
-    <div className={`grid grid-cols-2 grid-rows-2 gap-[2px] ${className ?? ""}`}>
+  const four = (
+    <div className={`grid grid-cols-2 grid-rows-2 gap-[2px] ${boxes.over.length > 0 ? "min-w-0 flex-[3]" : (className ?? "")}`}>
       {[boxes.top, boxes.pants, boxes.shoes].map((g, i) => (
         <div key={i} className={cell}>
           {g && <BoxPiece garment={g} thumb={thumb} sizes={sizes} cover />}
@@ -175,6 +177,19 @@ export function OutfitCollage({
       <div className={cell}>
         <AccessoryGrid pieces={boxes.accessories} cover />
       </div>
+    </div>
+  );
+  if (boxes.over.length === 0) return four;
+  return (
+    <div className={`flex gap-[2px] ${className ?? ""}`}>
+      <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+        {boxes.over.map((g) => (
+          <div key={g.id} className={`flex-1 ${cell}`}>
+            <BoxPiece garment={g} thumb={thumb} sizes={sizes} cover />
+          </div>
+        ))}
+      </div>
+      {four}
     </div>
   );
 }

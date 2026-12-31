@@ -2,6 +2,7 @@ import type { Category, GarmentWithColors } from "@/lib/prendas/types";
 import type { PaletteMatch, SanzoPalette, SavedOutfit } from "./types";
 import { matchPieces, matchPiecesOn, paletteSetFor as enginePaletteSetFor } from "./engine";
 import { VOCABULARY_THRESHOLD } from "./color-matching";
+import { splitTops } from "./layers";
 
 // Every tap rescores every option, and snapping a colour walks the whole
 // vocabulary: a piece's palettes are read once per colour set, not once
@@ -28,17 +29,24 @@ function paletteSetFor(g: GarmentWithColors): Set<number> | "any" | null {
  * them) comes from here, through the engine's own measure — the builder
  * never runs a second colour search that could drift from the generator.
  *
- * A jersei and a samarreta share one slot: on top, the sweater covers
- * the shirt, so the top is one decision. Accessories are optional and
- * many, and they do take part in the palette: a green bag on an outfit
- * whose palette has a green is that outfit, and the same clothes without
- * it are another one.
+ * A jersei and a samarreta share one slot, the top; a second one worn
+ * with it, over or under, has a box of its own (LAYER) and counts like
+ * any other piece of clothing. The coat (OUTER) is saved with the outfit
+ * but never takes part in the palette (#177): a layer that comes on and
+ * off during the day must not narrow the look. Accessories are optional
+ * and many, and they do take part in the palette: a green bag on an
+ * outfit whose palette has a green is that outfit, and the same clothes
+ * without it are another one.
  */
-export type Slot = "TOP" | "PANTS" | "SHOES" | "ACCESSORIES";
-export const SLOTS: Slot[] = ["TOP", "PANTS", "SHOES", "ACCESSORIES"];
+export type Slot = "OUTER" | "LAYER" | "TOP" | "PANTS" | "SHOES" | "ACCESSORIES";
+/** The boxes in reading order, three to a row: what goes over the outfit
+ * on the left, the outfit itself in the other four. */
+export const SLOTS: Slot[] = ["OUTER", "TOP", "PANTS", "LAYER", "SHOES", "ACCESSORIES"];
 /** What an outfit cannot be saved without. */
 const REQUIRED_SLOTS: Slot[] = ["TOP", "PANTS", "SHOES"];
 
+/** The box a category goes to by itself. A second top is only ever put in
+ * LAYER by hand, from that box. */
 export function slotOf(category: Category | string): Slot | null {
   switch (category) {
     case "SHIRT":
@@ -50,13 +58,16 @@ export function slotOf(category: Category | string): Slot | null {
       return "SHOES";
     case "ACCESSORI":
       return "ACCESSORIES";
+    case "OUTERWEAR":
+      return "OUTER";
     default:
-      // Outerwear is chosen for the weather once the look is decided.
       return null;
   }
 }
 
 export interface Picks {
+  OUTER?: GarmentWithColors;
+  LAYER?: GarmentWithColors;
   TOP?: GarmentWithColors;
   PANTS?: GarmentWithColors;
   SHOES?: GarmentWithColors;
@@ -65,23 +76,44 @@ export interface Picks {
 
 export const EMPTY_PICKS: Picks = { ACCESSORIES: [] };
 
-/** Top to bottom, then what you carry: the order the stage draws. */
+/** The pieces the palette is read from, top to bottom and then what you
+ * carry. Never the coat. */
 export function pickedPieces(picks: Picks): GarmentWithColors[] {
-  return [picks.TOP, picks.PANTS, picks.SHOES, ...picks.ACCESSORIES].filter(
+  return [picks.TOP, picks.LAYER, picks.PANTS, picks.SHOES, ...picks.ACCESSORIES].filter(
     (g): g is GarmentWithColors => g !== undefined,
   );
 }
 
+/** Everything on the stage: what is saved, and what the outfit's identity
+ * (`outfitKey`) is made of. */
+export function allPicked(picks: Picks): GarmentWithColors[] {
+  return picks.OUTER ? [...pickedPieces(picks), picks.OUTER] : pickedPieces(picks);
+}
+
 export function isPicked(picks: Picks, garment: GarmentWithColors): boolean {
-  return pickedPieces(picks).some((g) => g.id === garment.id);
+  return allPicked(picks).some((g) => g.id === garment.id);
 }
 
 /**
- * Toggles a piece into its slot. A single slot swaps (tapping the same
- * piece again empties it); accessories add and remove one by one.
+ * What can be tried in a box. Both boxes for tops offer every top, tees
+ * over tees and sweaters over sweaters included: what goes with what is
+ * the wearer's call. Only the piece already in the other box is left out.
  */
-export function togglePick(picks: Picks, garment: GarmentWithColors): Picks {
-  const slot = slotOf(garment.category);
+export function candidatesFor(pool: GarmentWithColors[], picks: Picks, slot: Slot): GarmentWithColors[] {
+  const category = slot === "LAYER" ? "TOP" : slot;
+  const other = slot === "LAYER" ? picks.TOP : slot === "TOP" ? picks.LAYER : undefined;
+  return pool.filter((g) => slotOf(g.category) === category && g.id !== other?.id);
+}
+
+/**
+ * Toggles a piece into the box being filled. A single slot swaps (tapping
+ * the same piece again empties it); accessories add and remove one by one.
+ */
+export function togglePick(
+  picks: Picks,
+  garment: GarmentWithColors,
+  slot: Slot | null = slotOf(garment.category),
+): Picks {
   if (!slot) return picks;
   if (slot === "ACCESSORIES") {
     const has = picks.ACCESSORIES.some((g) => g.id === garment.id);
@@ -127,7 +159,9 @@ export interface OptionScore {
   /** Palettes still open with this piece in its slot; `null` = it does
    * not narrow anything (a wildcard or a colourless accessory). */
   palettes: number | null;
-  /** False when it leaves no shared palette at all. */
+  /** False when it leaves no shared palette at all. A coat narrows
+   * nothing: for it, false means it shares none of the palettes the
+   * outfit is still open to. */
   fits: boolean;
   /** Black or white: it goes with every palette, so its count says
    * nothing about it. */
@@ -148,9 +182,8 @@ export function scoreOptions(
   totalPalettes: number,
 ): OptionScore[] {
   const pieces = pickedPieces(picks);
-  const shared = alivePalettes(
-    pieces.filter((p) => (slot === "ACCESSORIES" ? true : slotOf(p.category) !== slot)),
-  );
+  const inSlot = slot === "ACCESSORIES" ? undefined : picks[slot]?.id;
+  const shared = alivePalettes(pieces.filter((p) => p.id !== inSlot));
   const scored = candidates.map((garment) => {
     // A picked accessory is judged without itself; nothing else changes.
     const base =
@@ -241,7 +274,7 @@ export function completingAccessories(
 /** Saved outfits wearing every picked piece: the collection, narrowed by
  * the same taps that build a new one. */
 export function savedContaining(outfits: SavedOutfit[], picks: Picks): SavedOutfit[] {
-  const ids = pickedPieces(picks).map((g) => g.id);
+  const ids = allPicked(picks).map((g) => g.id);
   if (ids.length === 0) return outfits;
   return outfits.filter((o) => {
     const own = new Set([...o.garments, ...o.accessories].map((g) => g.id));
@@ -249,15 +282,18 @@ export function savedContaining(outfits: SavedOutfit[], picks: Picks): SavedOutf
   });
 }
 
-/** Picks rebuilt from a saved outfit, to keep trying from it. */
+/** Picks rebuilt from a saved outfit, to keep trying from it, with both
+ * its tops and its coat. */
 export function picksFromOutfit(outfit: SavedOutfit): Picks {
+  const { top, layer } = splitTops(outfit.garments);
   const picks: Picks = { ACCESSORIES: [] };
+  if (top) picks.TOP = top;
+  if (layer) picks.LAYER = layer;
   for (const g of [...outfit.garments, ...outfit.accessories]) {
     const slot = slotOf(g.category);
-    if (!slot) continue;
+    if (!slot || slot === "TOP") continue;
     if (slot === "ACCESSORIES") picks.ACCESSORIES.push(g);
-    // A rare layered outfit keeps the sweater: it is the one on show.
-    else if (slot !== "TOP" || !picks.TOP || g.category === "SWEATER") picks[slot] = g;
+    else picks[slot] = g;
   }
   return picks;
 }
