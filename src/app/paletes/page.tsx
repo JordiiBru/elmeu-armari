@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { PaletteChip } from "@/components/PaletteChip";
+import { paletteColors } from "@/lib/colors";
 import { PaletteTabs } from "@/components/PaletteTabs";
 import { EmptyState, Heading, Icon, PageContainer, SectionHeader, Stack } from "@/components/ui";
 import { requireUserId } from "@/lib/auth/session";
@@ -67,7 +68,7 @@ function ChipGrid({ items }: { items: OwnedPalette[] }) {
             href={`/paletes/${p.palette.id}`}
             className="block h-full outline-none transition-transform duration-[var(--duration-base)] ease-[var(--ease-standard)] hover:-translate-y-0.5 focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background motion-reduce:transition-none"
           >
-            <PaletteChip palette={p.palette} worn={p.worn} />
+            <PaletteChip id={p.palette.id} colors={paletteColors(p.palette)} worn={p.worn} />
           </Link>
         </li>
       ))}

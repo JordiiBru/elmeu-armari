@@ -621,8 +621,7 @@
     "noResults": "cap color coincideix.",
     "noResultsHint": "prova amb un altre nom en anglès.",
     "sheetLabel": "Combinacions de {color}",
-    "sheetEmpty": "aquest color no forma part de cap combinació catalogada.",
-    "unnamed": "sense nom"
+    "sheetEmpty": "aquest color no forma part de cap combinació catalogada."
   },
   "stats": {
     "title": "estadístiques",

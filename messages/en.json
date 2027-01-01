@@ -621,8 +621,7 @@
     "noResults": "no colour matches.",
     "noResultsHint": "try another name in english.",
     "sheetLabel": "Combinations of {color}",
-    "sheetEmpty": "this colour is not part of any catalogued combination.",
-    "unnamed": "unnamed"
+    "sheetEmpty": "this colour is not part of any catalogued combination."
   },
   "stats": {
     "title": "statistics",

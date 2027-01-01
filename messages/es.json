@@ -621,8 +621,7 @@
     "noResults": "ningún color coincide.",
     "noResultsHint": "prueba con otro nombre en inglés.",
     "sheetLabel": "Combinaciones de {color}",
-    "sheetEmpty": "este color no forma parte de ninguna combinación catalogada.",
-    "unnamed": "sin nombre"
+    "sheetEmpty": "este color no forma parte de ninguna combinación catalogada."
   },
   "stats": {
     "title": "estadísticas",

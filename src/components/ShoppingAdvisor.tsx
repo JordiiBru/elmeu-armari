@@ -18,10 +18,11 @@ import {
   type ShoppingCategory,
   type WardrobeReach,
 } from "@/lib/outfits/shopping";
+import { ColourChip } from "./ColourChip";
 import { ColourStrip } from "./ColourStrip";
 import { PieceThumb } from "./PieceThumb";
 import { pieceLabel } from "./OutfitTile";
-import { Button, Heading, Icon, SegmentedControl, Stack, Text } from "@/components/ui";
+import { Button, Heading, SegmentedControl, Stack, Text } from "@/components/ui";
 
 /** Colours listed at first, and added per "veure'n més". */
 const PAGE = 6;
@@ -136,40 +137,31 @@ function Looks({ a }: { a: Assessment }) {
   );
 }
 
-/** A suggested colour: one row, opened in place to show its looks. */
-function Row({ a, open, onToggle }: { a: Assessment; open: boolean; onToggle: () => void }) {
+/** A suggested colour: a chip, opened in place to show its looks. They take
+ * the whole width under its row; the grid is dense, so the chips after it
+ * close the gap. */
+function Suggestion({ a, open, onToggle }: { a: Assessment; open: boolean; onToggle: () => void }) {
   const t = useTranslations("compra");
   return (
-    <li className="border-b border-border">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={onToggle}
-        className="flex min-h-16 w-full items-center gap-4 py-3 text-left outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
-      >
-        <span
-          aria-hidden
-          className="block h-11 w-11 flex-shrink-0 border border-border"
-          style={{ backgroundColor: a.hex }}
-        />
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="font-serif text-lg leading-snug break-words">{a.name ?? a.hex.toUpperCase()}</span>
-          <Text variant="caption" tone="secondary" as="span">
-            {t(`family.${a.family}`)}
-          </Text>
-        </span>
-        <Icon
-          name="chevron-down"
-          size={16}
-          className={`flex-shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
-        />
-      </button>
+    <>
+      <li>
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={onToggle}
+          className={`h-full w-full outline-none focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background ${
+            open ? "ring-1 ring-border-strong ring-offset-4 ring-offset-background" : ""
+          }`}
+        >
+          <ColourChip hex={a.hex} name={a.name ?? a.hex.toUpperCase()} note={t(`family.${a.family}`)} />
+        </button>
+      </li>
       {open && (
-        <div className="pb-6 pt-2">
+        <li className="col-span-full py-4">
           <Looks a={a} />
-        </div>
+        </li>
       )}
-    </li>
+    </>
   );
 }
 
@@ -397,9 +389,9 @@ export function ShoppingAdvisor({ garments }: { garments: GarmentWithColors[] })
           <Quiet>{t("suggest.empty")}</Quiet>
         ) : (
           <Stack gap={5}>
-            <ol className="border-t border-border">
+            <ol className="grid grid-flow-row-dense grid-cols-3 gap-3 sm:grid-cols-4 md:gap-5 lg:grid-cols-6">
               {list.slice(0, shown).map((a) => (
-                <Row
+                <Suggestion
                   key={a.hex}
                   a={a}
                   open={open === a.hex}
