@@ -320,7 +320,7 @@ function LookScreen({
         sizes="(min-width: 640px) 18rem, 50vw"
         className="min-h-0 flex-1"
       />
-      <div className="grid shrink-0 grid-cols-2 gap-2">
+      <div className="grid shrink-0 grid-cols-[2fr_3fr] gap-2">
         {isSaved ? (
           <span className="inline-flex h-11 items-center justify-center gap-2 border border-border type-caption-strong text-text-secondary">
             <Icon name="check" size={12} />
