@@ -25,8 +25,10 @@ RUN DATABASE_URL=file:/tmp/build.db npx prisma migrate deploy && \
 # the app's manifest (a literal inside a `RUN` is invisible to it).
 FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS prisma-cli
 WORKDIR /prisma-cli
-COPY package-lock.json /tmp/package-lock.json
-RUN echo '{}' > package.json && \
+# The app's `overrides` come along: they are the security floors for what
+# Prisma pins exactly, and an empty manifest would bring the old ones back.
+COPY package.json package-lock.json /tmp/
+RUN node -e "fs.writeFileSync('package.json', JSON.stringify({ overrides: require('/tmp/package.json').overrides }))" && \
     npm install --omit=dev \
       "prisma@$(node -p "require('/tmp/package-lock.json').packages['node_modules/prisma'].version")" \
       "dotenv@$(node -p "require('/tmp/package-lock.json').packages['node_modules/dotenv'].version")"
