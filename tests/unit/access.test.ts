@@ -60,6 +60,9 @@ describe("decideAccess, signed out", () => {
     expect(decideAccess({ pathname: "/icons/icon-192.png", ...anonymous })).toEqual({
       type: "allow",
     });
+    expect(decideAccess({ pathname: "/apple-icon.png", ...anonymous })).toEqual({
+      type: "allow",
+    });
   });
 
   it("leaves the recovery screen open: it is for someone who cannot sign in", () => {

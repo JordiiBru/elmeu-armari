@@ -23,6 +23,8 @@ const PUBLIC_EXACT = [
   "/manifest.webmanifest",
   "/favicon.ico",
   "/icon.svg",
+  // iOS fetches it without the session cookie when adding to the home screen.
+  "/apple-icon.png",
   "/robots.txt",
 ];
 
