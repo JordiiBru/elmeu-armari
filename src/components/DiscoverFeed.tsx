@@ -284,13 +284,15 @@ function LookScreen({
 
   return (
     <div className="mx-auto flex h-full w-full max-w-xl flex-col gap-3 px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-10">
-      <div aria-hidden className="flex h-3 shrink-0">
-        {palette.colores.map((hex, i) => (
-          <span key={i} className="flex-1" style={{ backgroundColor: hex }} />
-        ))}
-      </div>
-      <div className="flex min-h-11 shrink-0 items-center justify-between gap-2">
-        <h2 className="min-w-0 truncate font-serif type-title">{paletteName(palette) ?? palette.nombre}</h2>
+      {/* The strip shares its line with the way sideways, so the name
+          below gets the whole width: two Sanzo names do not fit beside a
+          counter on a phone. */}
+      <div className="flex h-11 shrink-0 items-center gap-2">
+        <div aria-hidden className="flex h-3 min-w-0 flex-1">
+          {palette.colores.map((hex, i) => (
+            <span key={i} className="flex-1" style={{ backgroundColor: hex }} />
+          ))}
+        </div>
         {total > 1 && (
           <div className="-mr-3 flex shrink-0 items-center">
             <button type="button" className={step} onClick={() => onStep(-1)} disabled={position === 0} aria-label={t("previous")}>
@@ -311,6 +313,7 @@ function LookScreen({
           </div>
         )}
       </div>
+      <h2 className="-mt-2 shrink-0 truncate font-serif type-title">{paletteName(palette) ?? palette.nombre}</h2>
       <OutfitCollage
         garments={garments}
         thumb={false}
@@ -343,7 +346,7 @@ function LookScreen({
         >
           <span className="truncate sm:hidden">{t("tryShort")}</span>
           <span className="truncate max-sm:hidden">{t("tryIt")}</span>
-          <Icon name="arrow-right" size={12} />
+          <Icon name="arrow-right" size={12} className="max-sm:hidden" />
         </Link>
       </div>
     </div>
