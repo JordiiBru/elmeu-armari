@@ -451,6 +451,29 @@
     "newBadge": "nueva",
     "candidate": "La prenda nueva"
   },
+  "discover": {
+    "title": "Descubre",
+    "save": "guardar",
+    "saving": "guardando…",
+    "saved": "guardado",
+    "saveFailed": "no se ha podido guardar. vuelve a probar.",
+    "tryIt": "probarlo en el combinador",
+    "tryShort": "al combinador",
+    "previous": "outfit anterior",
+    "next": "outfit siguiente",
+    "position": "{index} / {total}",
+    "endTitle": "hasta aquí.",
+    "endHint": "mañana, en otro orden.",
+    "backToStart": "volver al principio",
+    "goToBuilder": "ir al combinador",
+    "goToArmari": "ir al armario",
+    "empty": {
+      "noPants": "faltan unos pantalones limpios y de temporada.",
+      "noTop": "falta una prenda de arriba limpia y de temporada.",
+      "noShoes": "faltan unos zapatos de temporada.",
+      "noMatch": "ninguna combinación con lo que tienes limpio y de temporada."
+    }
+  },
   "menu": {
     "label": "Menú",
     "stats": "estadísticas",
@@ -476,7 +499,8 @@
       "bugaderia": "Lavandería",
       "paleta": "Paletas",
       "maleta": "Hacer la maleta",
-      "compra": "¿Qué me compro?"
+      "compra": "¿Qué me compro?",
+      "descobrir": "Descubre"
     }
   },
   "outfits": {

@@ -451,6 +451,29 @@
     "newBadge": "nova",
     "candidate": "La peça nova"
   },
+  "discover": {
+    "title": "Descobreix",
+    "save": "desar",
+    "saving": "desant…",
+    "saved": "desat",
+    "saveFailed": "no s'ha pogut desar. torna-ho a provar.",
+    "tryIt": "provar-lo al combinador",
+    "tryShort": "al combinador",
+    "previous": "outfit anterior",
+    "next": "outfit següent",
+    "position": "{index} / {total}",
+    "endTitle": "fins aquí.",
+    "endHint": "demà, en un altre ordre.",
+    "backToStart": "tornar al principi",
+    "goToBuilder": "anar al combinador",
+    "goToArmari": "anar a l'armari",
+    "empty": {
+      "noPants": "falten uns pantalons nets i de temporada.",
+      "noTop": "falta una peça de dalt neta i de temporada.",
+      "noShoes": "falten unes sabates de temporada.",
+      "noMatch": "cap combinació amb el que tens net i de temporada."
+    }
+  },
   "menu": {
     "label": "Menú",
     "stats": "estadístiques",
@@ -476,7 +499,8 @@
       "bugaderia": "Bugaderia",
       "paleta": "Paletes",
       "maleta": "Fer la maleta",
-      "compra": "Què em compro?"
+      "compra": "Què em compro?",
+      "descobrir": "Descobreix"
     }
   },
   "outfits": {

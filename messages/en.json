@@ -451,6 +451,29 @@
     "newBadge": "new",
     "candidate": "The new piece"
   },
+  "discover": {
+    "title": "Discover",
+    "save": "save",
+    "saving": "saving…",
+    "saved": "saved",
+    "saveFailed": "could not save. try again.",
+    "tryIt": "try it in the builder",
+    "tryShort": "to the builder",
+    "previous": "previous outfit",
+    "next": "next outfit",
+    "position": "{index} / {total}",
+    "endTitle": "that's all.",
+    "endHint": "tomorrow, in another order.",
+    "backToStart": "back to the start",
+    "goToBuilder": "go to the builder",
+    "goToArmari": "go to the wardrobe",
+    "empty": {
+      "noPants": "you need a pair of clean, in-season trousers.",
+      "noTop": "you need a clean, in-season top.",
+      "noShoes": "you need a pair of in-season shoes.",
+      "noMatch": "nothing combines among what is clean and in season."
+    }
+  },
   "menu": {
     "label": "Menu",
     "stats": "statistics",
@@ -476,7 +499,8 @@
       "bugaderia": "Laundry",
       "paleta": "Palettes",
       "maleta": "Pack a suitcase",
-      "compra": "What should I buy?"
+      "compra": "What should I buy?",
+      "descobrir": "Discover"
     }
   },
   "outfits": {
