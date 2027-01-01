@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { PaletteChip } from "@/components/PaletteChip";
 import { paletteColors } from "@/lib/colors";
 import { PaletteTabs } from "@/components/PaletteTabs";
-import { EmptyState, Heading, Icon, PageContainer, SectionHeader, Stack } from "@/components/ui";
+import { EmptyState, PageContainer, SectionHeader } from "@/components/ui";
 import { requireUserId } from "@/lib/auth/session";
 import type { OwnedPalette } from "@/lib/outfits/owned-palettes";
 import { loadOwnedPalettes } from "./wardrobe";
@@ -11,17 +11,14 @@ import { loadOwnedPalettes } from "./wardrobe";
 export const dynamic = "force-dynamic";
 
 /** The palettes your clothes make, as a box of colour chips: the ones worn
- * whole, then the ones a single colour away. The rest are folded: two
- * colours short is hardly a palette you have. A chip opens its outfits. */
+ * whole, then the ones a single colour away, with nothing written between
+ * them because the squares on each chip say it. The rest wait behind "see
+ * more": two colours short is hardly a palette you have. */
 export default async function PaletesPage() {
   const t = await getTranslations("ownedPalettes");
   const { owned } = await loadOwnedPalettes(await requireUserId());
-  const short = (p: OwnedPalette) => p.palette.colores.length - p.worn.length;
-  const groups = [
-    { key: "complete", items: owned.filter((p) => p.complete) },
-    { key: "oneShort", items: owned.filter((p) => short(p) === 1) },
-  ] as const;
-  const rest = owned.filter((p) => short(p) > 1);
+  const near = owned.filter((p) => p.palette.colores.length - p.worn.length <= 1);
+  const rest = owned.slice(near.length);
 
   return (
     <PageContainer width="wide">
@@ -30,30 +27,17 @@ export default async function PaletesPage() {
       {owned.length === 0 ? (
         <EmptyState title={t("empty")} hint={t("emptyHint")} />
       ) : (
-        <Stack gap={8}>
-          {groups.map(
-            (group) =>
-              group.items.length > 0 && (
-                <Stack key={group.key} as="section" gap={4}>
-                  <Heading level="title" as="h2">
-                    {t(group.key)}
-                  </Heading>
-                  <ChipGrid items={group.items} />
-                </Stack>
-              ),
-          )}
-          {rest.length > 0 && (
-            <details className="group">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between border-y border-border font-serif type-subtitle text-text-secondary outline-none transition-colors duration-[var(--duration-base)] hover:text-text-primary focus-visible:ring-1 focus-visible:ring-focus-ring [&::-webkit-details-marker]:hidden">
-                {t("moreShort")}
-                <Icon name="chevron-down" size={16} className="transition-transform group-open:rotate-180" />
+        <>
+          <ChipGrid items={near.length > 0 ? near : rest} />
+          {near.length > 0 && rest.length > 0 && (
+            <details className="group pt-6">
+              <summary className="flex h-11 cursor-pointer list-none items-center justify-center border border-border-strong type-small outline-none transition-colors duration-[var(--duration-base)] hover:bg-elevated focus-visible:ring-1 focus-visible:ring-focus-ring group-open:hidden sm:mx-auto sm:w-48 [&::-webkit-details-marker]:hidden">
+                {t("more")}
               </summary>
-              <div className="pt-6">
-                <ChipGrid items={rest} />
-              </div>
+              <ChipGrid items={rest} />
             </details>
           )}
-        </Stack>
+        </>
       )}
     </PageContainer>
   );

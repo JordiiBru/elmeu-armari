@@ -457,9 +457,6 @@
       "mine": "las mías",
       "dictionary": "diccionario"
     },
-    "complete": "completas",
-    "oneShort": "te falta un color",
-    "moreShort": "te faltan dos o más",
     "missing": "falta {colour}",
     "empty": "todavía no hay ninguna paleta.",
     "emptyHint": "hace falta una prenda de arriba, unos pantalones y unos zapatos de temporada que combinen.",

@@ -457,9 +457,6 @@
       "mine": "mine",
       "dictionary": "dictionary"
     },
-    "complete": "complete",
-    "oneShort": "one colour short",
-    "moreShort": "two or more short",
     "missing": "missing {colour}",
     "empty": "no palettes yet.",
     "emptyHint": "it takes an in-season top, trousers and shoes that go together.",
