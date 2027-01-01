@@ -1,8 +1,7 @@
 import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
 
-// "Descobreix" at phone width: the first look can be saved, is still
-// marked saved after a reload (the order is the day's, so it is the same
-// screen), and opens in the builder as the outfit already saved.
+// The palettes of the wardrobe at phone width: from the pieces to the
+// chips, into one, an outfit saved there and opened in the builder.
 test.use({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
 
 const garment = (category: string, subtype: string, colour: string) => ({
@@ -17,12 +16,12 @@ const garment = (category: string, subtype: string, colour: string) => ({
   colors: [colour],
 });
 
-test("a look from the feed is saved and opens in the builder", async ({ page, request, baseURL }) => {
+test("a palette opens its outfits, and one is saved and taken to the builder", async ({ page, request, baseURL }) => {
   const ids = async () =>
     new Set<string>(((await (await request.get("/api/export")).json()).garments as { id: string }[]).map((g) => g.id));
   const before = await ids();
   try {
-    await saveAndOpen(page, request);
+    await walk(page, request);
   } finally {
     for (const id of await ids()) {
       if (!before.has(id)) await request.delete(`/api/garments/${id}`, { headers: { origin: baseURL! } });
@@ -30,7 +29,7 @@ test("a look from the feed is saved and opens in the builder", async ({ page, re
   }
 });
 
-async function saveAndOpen(page: Page, request: APIRequestContext) {
+async function walk(page: Page, request: APIRequestContext) {
   // Combination 122: crimson, amber and green.
   const imported = await request.post("/api/import?mode=merge", {
     data: {
@@ -44,23 +43,23 @@ async function saveAndOpen(page: Page, request: APIRequestContext) {
   });
   expect(imported.ok()).toBe(true);
 
-  await page.goto("/descobrir");
-  const first = page.locator("main section").first().locator(".snap-x > div").first();
-  await expect(first.getByRole("heading", { level: 2 })).toBeVisible();
+  await page.goto("/armari");
+  await page.getByRole("link", { name: "paletes", exact: true }).click();
+  await page.waitForURL("**/paletes");
+  await page.getByRole("link", { name: /^122/ }).click();
+  await page.waitForURL("**/paletes/122");
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBe(0);
 
-  await first.getByRole("button", { name: "desar", exact: true }).click();
-  await expect(first.getByText("desat", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /camisa · chino/i }).first().click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByRole("button", { name: "desar", exact: true }).click();
+  await expect(sheet.getByText("desat", { exact: true })).toBeVisible();
 
-  await page.reload();
-  await expect(first.getByText("desat", { exact: true })).toBeVisible();
-
-  await first.getByRole("link", { name: /al combinador/ }).click();
+  await sheet.getByRole("link", { name: "al combinador" }).click();
   await page.waitForURL((u) => u.pathname === "/avui" && u.searchParams.has("provar"));
-  // The stage holds the look under the palette it was saved with, so the
-  // builder offers the saved outfit instead of saving it again.
+  // Under the palette it was saved with, so the builder knows it.
   await expect(page.getByRole("button", { name: /^Obrir l'outfit n\d+/ })).toBeVisible();
 }

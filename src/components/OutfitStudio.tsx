@@ -80,7 +80,7 @@ export function OutfitStudio({
   season: Season;
   /** Catalogue number of every saved outfit, in the order it was saved. */
   numbers: Record<string, number>;
-  /** A look opened from elsewhere, "descobreix", already on the stage
+  /** A look opened from elsewhere, `/paletes`, already on the stage
    * under the palette it was shown with, as a saved outfit is when it is
    * tried. */
   initialLook?: { clothes: GarmentWithColors[]; paletteId: number } | null;

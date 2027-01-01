@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
  * centre. Packing a suitcase is the app too, so it joins the column, and so
  * is deciding what to buy next.
  */
-const PRIMARY = ["avui", "descobrir", "armari", "bugaderia", "maleta", "compra", "paleta"] as const;
+const PRIMARY = ["avui", "armari", "bugaderia", "maleta", "compra", "paleta"] as const;
 
 function pickPalette() {
   const i = Math.floor(Math.random() * palettes.length);

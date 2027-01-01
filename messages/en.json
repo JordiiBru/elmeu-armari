@@ -451,28 +451,22 @@
     "newBadge": "new",
     "candidate": "The new piece"
   },
-  "discover": {
-    "title": "Discover",
+  "ownedPalettes": {
+    "tabs": {
+      "label": "Wardrobe",
+      "pieces": "pieces",
+      "palettes": "palettes"
+    },
+    "complete": "complete",
+    "partial": "partly there",
+    "empty": "no palettes yet.",
+    "emptyHint": "it takes an in-season top, trousers and shoes that go together.",
+    "more": "see more",
     "save": "save",
     "saving": "saving…",
     "saved": "saved",
     "saveFailed": "could not save. try again.",
-    "tryIt": "try it in the builder",
-    "tryShort": "to the builder",
-    "previous": "previous outfit",
-    "next": "next outfit",
-    "position": "{index} / {total}",
-    "endTitle": "that's all.",
-    "endHint": "tomorrow, in another order.",
-    "backToStart": "back to the start",
-    "goToBuilder": "go to the builder",
-    "goToArmari": "go to the wardrobe",
-    "empty": {
-      "noPants": "you need a pair of clean, in-season trousers.",
-      "noTop": "you need a clean, in-season top.",
-      "noShoes": "you need a pair of in-season shoes.",
-      "noMatch": "nothing combines among what is clean and in season."
-    }
+    "toBuilder": "to the builder"
   },
   "menu": {
     "label": "Menu",
@@ -499,8 +493,7 @@
       "bugaderia": "Laundry",
       "paleta": "Palettes",
       "maleta": "Pack a suitcase",
-      "compra": "What should I buy?",
-      "descobrir": "Discover"
+      "compra": "What should I buy?"
     }
   },
   "outfits": {
@@ -540,7 +533,12 @@
     "sheetLabel": "Outfit {title}",
     "favorite": "add to favourites",
     "tryInBuilder": "try it in the builder",
-    "day": {"aria": "Day", "today": "today", "yesterday": "yesterday", "other": "another day"},
+    "day": {
+      "aria": "Day",
+      "today": "today",
+      "yesterday": "yesterday",
+      "other": "another day"
+    },
     "axisEmpty": "no outfit for this filter yet.",
     "plan": "plan",
     "back": "back",

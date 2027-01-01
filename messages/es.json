@@ -451,28 +451,22 @@
     "newBadge": "nueva",
     "candidate": "La prenda nueva"
   },
-  "discover": {
-    "title": "Descubre",
+  "ownedPalettes": {
+    "tabs": {
+      "label": "Armario",
+      "pieces": "prendas",
+      "palettes": "paletas"
+    },
+    "complete": "completas",
+    "partial": "a medias",
+    "empty": "todavía no hay ninguna paleta.",
+    "emptyHint": "hace falta una prenda de arriba, unos pantalones y unos zapatos de temporada que combinen.",
+    "more": "ver más",
     "save": "guardar",
     "saving": "guardando…",
     "saved": "guardado",
     "saveFailed": "no se ha podido guardar. vuelve a probar.",
-    "tryIt": "probarlo en el combinador",
-    "tryShort": "al combinador",
-    "previous": "outfit anterior",
-    "next": "outfit siguiente",
-    "position": "{index} / {total}",
-    "endTitle": "hasta aquí.",
-    "endHint": "mañana, en otro orden.",
-    "backToStart": "volver al principio",
-    "goToBuilder": "ir al combinador",
-    "goToArmari": "ir al armario",
-    "empty": {
-      "noPants": "faltan unos pantalones limpios y de temporada.",
-      "noTop": "falta una prenda de arriba limpia y de temporada.",
-      "noShoes": "faltan unos zapatos de temporada.",
-      "noMatch": "ninguna combinación con lo que tienes limpio y de temporada."
-    }
+    "toBuilder": "al combinador"
   },
   "menu": {
     "label": "Menú",
@@ -499,8 +493,7 @@
       "bugaderia": "Lavandería",
       "paleta": "Paletas",
       "maleta": "Hacer la maleta",
-      "compra": "¿Qué me compro?",
-      "descobrir": "Descubre"
+      "compra": "¿Qué me compro?"
     }
   },
   "outfits": {
@@ -540,7 +533,12 @@
     "sheetLabel": "Outfit {title}",
     "favorite": "añadir a favoritos",
     "tryInBuilder": "probarlo en el combinador",
-    "day": {"aria": "Día", "today": "hoy", "yesterday": "ayer", "other": "otro día"},
+    "day": {
+      "aria": "Día",
+      "today": "hoy",
+      "yesterday": "ayer",
+      "other": "otro día"
+    },
     "axisEmpty": "ningún outfit para este filtro todavía.",
     "plan": "planificar",
     "back": "volver",

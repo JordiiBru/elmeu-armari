@@ -451,28 +451,22 @@
     "newBadge": "nova",
     "candidate": "La peça nova"
   },
-  "discover": {
-    "title": "Descobreix",
+  "ownedPalettes": {
+    "tabs": {
+      "label": "Armari",
+      "pieces": "peces",
+      "palettes": "paletes"
+    },
+    "complete": "completes",
+    "partial": "a mitges",
+    "empty": "encara no hi ha cap paleta.",
+    "emptyHint": "cal una part de dalt, uns pantalons i unes sabates de temporada que combinin.",
+    "more": "veure'n més",
     "save": "desar",
     "saving": "desant…",
     "saved": "desat",
     "saveFailed": "no s'ha pogut desar. torna-ho a provar.",
-    "tryIt": "provar-lo al combinador",
-    "tryShort": "al combinador",
-    "previous": "outfit anterior",
-    "next": "outfit següent",
-    "position": "{index} / {total}",
-    "endTitle": "fins aquí.",
-    "endHint": "demà, en un altre ordre.",
-    "backToStart": "tornar al principi",
-    "goToBuilder": "anar al combinador",
-    "goToArmari": "anar a l'armari",
-    "empty": {
-      "noPants": "falten uns pantalons nets i de temporada.",
-      "noTop": "falta una peça de dalt neta i de temporada.",
-      "noShoes": "falten unes sabates de temporada.",
-      "noMatch": "cap combinació amb el que tens net i de temporada."
-    }
+    "toBuilder": "al combinador"
   },
   "menu": {
     "label": "Menú",
@@ -499,8 +493,7 @@
       "bugaderia": "Bugaderia",
       "paleta": "Paletes",
       "maleta": "Fer la maleta",
-      "compra": "Què em compro?",
-      "descobrir": "Descobreix"
+      "compra": "Què em compro?"
     }
   },
   "outfits": {
@@ -540,7 +533,12 @@
     "sheetLabel": "Outfit {title}",
     "favorite": "afegir a preferits",
     "tryInBuilder": "provar-lo al combinador",
-    "day": {"aria": "Dia", "today": "avui", "yesterday": "ahir", "other": "un altre dia"},
+    "day": {
+      "aria": "Dia",
+      "today": "avui",
+      "yesterday": "ahir",
+      "other": "un altre dia"
+    },
     "axisEmpty": "cap outfit per aquest filtre encara.",
     "plan": "planificar",
     "back": "tornar",

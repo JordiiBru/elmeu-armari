@@ -91,7 +91,7 @@ function WeekNav({
 }
 
 /**
- * A look opened from "descobreix" (`?provar=<ids>&paleta=<id>`), or null.
+ * A look opened from `/paletes` (`?provar=<ids>&paleta=<id>`), or null.
  * Only pieces of this wardrobe: an id that is not one of them drops the
  * whole look rather than opening half of it.
  */

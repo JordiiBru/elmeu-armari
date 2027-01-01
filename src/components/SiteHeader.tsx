@@ -17,6 +17,7 @@ const PARENT: { prefix: string; parent: string }[] = [
   { prefix: "/add", parent: "/armari" },
   { prefix: "/edit/", parent: "/armari" },
   { prefix: "/armari/", parent: "/armari" },
+  { prefix: "/paletes/", parent: "/paletes" },
 ];
 
 function parentOf(pathname: string): string {
