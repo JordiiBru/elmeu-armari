@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
-/** The wardrobe seen two ways: its pieces, or the palettes they make. */
-export function WardrobeTabs({ current }: { current: "pieces" | "palettes" }) {
+/** Palettes, two ways: the ones your clothes make, and the whole dictionary. */
+export function PaletteTabs({ current }: { current: "mine" | "dictionary" }) {
   const t = useTranslations("ownedPalettes");
   const tabs = [
-    { key: "pieces", href: "/armari" },
-    { key: "palettes", href: "/paletes" },
+    { key: "mine", href: "/paletes" },
+    { key: "dictionary", href: "/paleta" },
   ] as const;
   return (
-    <nav aria-label={t("tabs.label")} className="mb-8 flex gap-6 border-b border-border">
+    <nav aria-label={t("title")} className="mb-8 flex gap-6 border-b border-border">
       {tabs.map((tab) => (
         <Link
           key={tab.key}

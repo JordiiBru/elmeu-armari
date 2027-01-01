@@ -452,13 +452,15 @@
     "candidate": "La peça nova"
   },
   "ownedPalettes": {
+    "title": "paletes",
     "tabs": {
-      "label": "Armari",
-      "pieces": "peces",
-      "palettes": "paletes"
+      "mine": "les meves",
+      "dictionary": "diccionari"
     },
     "complete": "completes",
-    "partial": "a mitges",
+    "oneShort": "et falta un color",
+    "moreShort": "te'n falten dos o més",
+    "missing": "falta {colour}",
     "empty": "encara no hi ha cap paleta.",
     "emptyHint": "cal una part de dalt, uns pantalons i unes sabates de temporada que combinin.",
     "more": "veure'n més",
@@ -491,7 +493,7 @@
       "avui": "Què em poso?",
       "armari": "Armari",
       "bugaderia": "Bugaderia",
-      "paleta": "Paletes",
+      "paletes": "Paletes",
       "maleta": "Fer la maleta",
       "compra": "Què em compro?"
     }

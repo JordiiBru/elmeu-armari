@@ -452,13 +452,15 @@
     "candidate": "The new piece"
   },
   "ownedPalettes": {
+    "title": "palettes",
     "tabs": {
-      "label": "Wardrobe",
-      "pieces": "pieces",
-      "palettes": "palettes"
+      "mine": "mine",
+      "dictionary": "dictionary"
     },
     "complete": "complete",
-    "partial": "partly there",
+    "oneShort": "one colour short",
+    "moreShort": "two or more short",
+    "missing": "missing {colour}",
     "empty": "no palettes yet.",
     "emptyHint": "it takes an in-season top, trousers and shoes that go together.",
     "more": "see more",
@@ -491,7 +493,7 @@
       "avui": "What do I wear?",
       "armari": "Wardrobe",
       "bugaderia": "Laundry",
-      "paleta": "Palettes",
+      "paletes": "Palettes",
       "maleta": "Pack a suitcase",
       "compra": "What should I buy?"
     }

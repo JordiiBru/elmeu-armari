@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { palettes } from "@/lib/colors";
+import { requireUserId } from "@/lib/auth/session";
+import { loadOwnedPalettes } from "./paletes/wardrobe";
 import { Stack, Text, Heading } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -18,16 +20,23 @@ export const dynamic = "force-dynamic";
  * centre. Packing a suitcase is the app too, so it joins the column, and so
  * is deciding what to buy next.
  */
-const PRIMARY = ["avui", "armari", "bugaderia", "maleta", "compra", "paleta"] as const;
+const PRIMARY = ["avui", "armari", "paletes", "bugaderia", "maleta", "compra"] as const;
 
-function pickPalette() {
-  const i = Math.floor(Math.random() * palettes.length);
-  return palettes[i];
+const pickOne = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
+
+/** One of the palettes you can wear whole, and its page. Any one from the
+ * dictionary while the wardrobe makes none. */
+async function pickPalette() {
+  const { owned } = await loadOwnedPalettes(await requireUserId());
+  const complete = owned.filter((p) => p.complete);
+  if (complete.length === 0) return { palette: pickOne(palettes), href: "/paleta" };
+  const { palette } = pickOne(complete);
+  return { palette, href: `/paletes/${palette.id}` };
 }
 
 export default async function HomePage() {
   const t = await getTranslations("home");
-  const palette = pickPalette();
+  const { palette, href } = await pickPalette();
 
   return (
     // One centred block, one quiet footer. The masthead used to sit at the
@@ -46,7 +55,7 @@ export default async function HomePage() {
         {/* The masthead's rule, in colour. Close enough to the index to
             read as the line between a title and its contents. */}
         <Link
-          href="/paleta"
+          href={href}
           aria-label={t("paletteLink", { name: palette.nombre })}
           className="group block w-32 md:w-40 outline-none focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
         >

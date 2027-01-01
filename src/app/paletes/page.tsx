@@ -1,29 +1,31 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { PaletteChip } from "@/components/PaletteChip";
-import { WardrobeTabs } from "@/components/WardrobeTabs";
-import { EmptyState, Heading, PageContainer, SectionHeader, Stack } from "@/components/ui";
+import { PaletteTabs } from "@/components/PaletteTabs";
+import { EmptyState, Heading, Icon, PageContainer, SectionHeader, Stack } from "@/components/ui";
 import { requireUserId } from "@/lib/auth/session";
 import type { OwnedPalette } from "@/lib/outfits/owned-palettes";
 import { loadOwnedPalettes } from "./wardrobe";
 
 export const dynamic = "force-dynamic";
 
-/** The wardrobe as a box of colour chips: every palette its clothes make,
- * the ones worn whole first. A chip opens its outfits. */
+/** The palettes your clothes make, as a box of colour chips: the ones worn
+ * whole, then the ones a single colour away. The rest are folded: two
+ * colours short is hardly a palette you have. A chip opens its outfits. */
 export default async function PaletesPage() {
   const t = await getTranslations("ownedPalettes");
-  const tArmari = await getTranslations("armari");
   const { owned } = await loadOwnedPalettes(await requireUserId());
+  const short = (p: OwnedPalette) => p.palette.colores.length - p.worn.length;
   const groups = [
     { key: "complete", items: owned.filter((p) => p.complete) },
-    { key: "partial", items: owned.filter((p) => !p.complete) },
+    { key: "oneShort", items: owned.filter((p) => short(p) === 1) },
   ] as const;
+  const rest = owned.filter((p) => short(p) > 1);
 
   return (
     <PageContainer width="wide">
-      <SectionHeader title={tArmari("title")} className="!pb-4" />
-      <WardrobeTabs current="palettes" />
+      <SectionHeader title={t("title")} className="!pb-4" />
+      <PaletteTabs current="mine" />
       {owned.length === 0 ? (
         <EmptyState title={t("empty")} hint={t("emptyHint")} />
       ) : (
@@ -38,6 +40,17 @@ export default async function PaletesPage() {
                   <ChipGrid items={group.items} />
                 </Stack>
               ),
+          )}
+          {rest.length > 0 && (
+            <details className="group">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between border-y border-border font-serif type-subtitle text-text-secondary outline-none transition-colors duration-[var(--duration-base)] hover:text-text-primary focus-visible:ring-1 focus-visible:ring-focus-ring [&::-webkit-details-marker]:hidden">
+                {t("moreShort")}
+                <Icon name="chevron-down" size={16} className="transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="pt-6">
+                <ChipGrid items={rest} />
+              </div>
+            </details>
           )}
         </Stack>
       )}

@@ -452,13 +452,15 @@
     "candidate": "La prenda nueva"
   },
   "ownedPalettes": {
+    "title": "paletas",
     "tabs": {
-      "label": "Armario",
-      "pieces": "prendas",
-      "palettes": "paletas"
+      "mine": "las mías",
+      "dictionary": "diccionario"
     },
     "complete": "completas",
-    "partial": "a medias",
+    "oneShort": "te falta un color",
+    "moreShort": "te faltan dos o más",
+    "missing": "falta {colour}",
     "empty": "todavía no hay ninguna paleta.",
     "emptyHint": "hace falta una prenda de arriba, unos pantalones y unos zapatos de temporada que combinen.",
     "more": "ver más",
@@ -491,7 +493,7 @@
       "avui": "¿Qué me pongo?",
       "armari": "Armario",
       "bugaderia": "Lavandería",
-      "paleta": "Paletas",
+      "paletes": "Paletas",
       "maleta": "Hacer la maleta",
       "compra": "¿Qué me compro?"
     }

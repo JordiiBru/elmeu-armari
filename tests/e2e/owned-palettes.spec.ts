@@ -1,6 +1,6 @@
 import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
 
-// The palettes of the wardrobe at phone width: from the pieces to the
+// The palettes of the wardrobe at phone width: from the home page to the
 // chips, into one, an outfit saved there and opened in the builder.
 test.use({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
 
@@ -43,8 +43,8 @@ async function walk(page: Page, request: APIRequestContext) {
   });
   expect(imported.ok()).toBe(true);
 
-  await page.goto("/armari");
-  await page.getByRole("link", { name: "paletes", exact: true }).click();
+  await page.goto("/");
+  await page.getByRole("navigation").getByRole("link", { name: "Paletes", exact: true }).click();
   await page.waitForURL("**/paletes");
   await page.getByRole("link", { name: /^122/ }).click();
   await page.waitForURL("**/paletes/122");
