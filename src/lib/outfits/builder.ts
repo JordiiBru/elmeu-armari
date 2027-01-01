@@ -2,7 +2,7 @@ import type { Category, GarmentWithColors } from "@/lib/prendas/types";
 import type { PaletteMatch, SanzoPalette, SavedOutfit } from "./types";
 import { matchPieces, matchPiecesOn, paletteSetFor as enginePaletteSetFor } from "./engine";
 import { VOCABULARY_THRESHOLD } from "./color-matching";
-import { splitTops } from "./layers";
+import { isUnderLayer, layerOf, splitTops } from "./layers";
 
 // Every tap rescores every option, and snapping a colour walks the whole
 // vocabulary: a piece's palettes are read once per colour set, not once
@@ -29,9 +29,9 @@ function paletteSetFor(g: GarmentWithColors): Set<number> | "any" | null {
  * them) comes from here, through the engine's own measure — the builder
  * never runs a second colour search that could drift from the generator.
  *
- * A jersei and a samarreta share one slot, the top; a second one worn
- * with it, over or under, has a box of its own (LAYER) and counts like
- * any other piece of clothing. The coat (OUTER) is saved with the outfit
+ * A jersei and a samarreta share one slot, the top, which is always the
+ * outermost one; a second one worn under it has a box of its own (LAYER)
+ * and counts like any other piece of clothing. The coat (OUTER) is saved with the outfit
  * but never takes part in the palette (#177): a layer that comes on and
  * off during the day must not narrow the look. Accessories are optional
  * and many, and they do take part in the palette: a green bag on an
@@ -98,14 +98,21 @@ export function isPicked(picks: Picks, garment: GarmentWithColors): boolean {
 }
 
 /**
- * What can be tried in a box. Both boxes for tops offer every top, tees
- * over tees and sweaters over sweaters included: what goes with what is
- * the wearer's call. Only the piece already in the other box is left out.
+ * What can be tried in a box. TOP offers every top, and once something is
+ * worn under it only what goes over that piece. LAYER offers tees and
+ * shirts, none that would go over the top already on; a tee still goes
+ * under a tee, so that box is never a dead end. The piece a box holds is
+ * always offered, to take it off again.
  */
 export function candidatesFor(pool: GarmentWithColors[], picks: Picks, slot: Slot): GarmentWithColors[] {
-  const category = slot === "LAYER" ? "TOP" : slot;
-  const other = slot === "LAYER" ? picks.TOP : slot === "TOP" ? picks.LAYER : undefined;
-  return pool.filter((g) => slotOf(g.category) === category && g.id !== other?.id);
+  if (slot !== "TOP" && slot !== "LAYER") return pool.filter((g) => slotOf(g.category) === slot);
+  const { TOP: over, LAYER: under } = picks;
+  return pool.filter((g) => {
+    if (slotOf(g.category) !== "TOP") return false;
+    if (g.id === picks[slot]?.id) return true;
+    if (slot === "TOP") return !under || layerOf(g)! > layerOf(under)!;
+    return g.id !== over?.id && isUnderLayer(g) && (!over || layerOf(g)! <= layerOf(over)!);
+  });
 }
 
 /**

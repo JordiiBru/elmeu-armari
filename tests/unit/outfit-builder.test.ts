@@ -190,7 +190,7 @@ describe("builder and saved outfits", () => {
   it("rebuilds every pick from a saved outfit, both tops and the coat included", () => {
     const layered = saved("l", [sweater, shirt, pants, shoes], [greenBag, coat]);
     const picks = picksFromOutfit(layered);
-    expect([picks.TOP?.id, picks.LAYER?.id, picks.OUTER?.id]).toEqual(["shirt", "sweater", "coat"]);
+    expect([picks.TOP?.id, picks.LAYER?.id, picks.OUTER?.id]).toEqual(["sweater", "shirt", "coat"]);
     expect(picks.PANTS?.id).toBe("pants");
     expect(picks.ACCESSORIES.map((a) => a.id)).toEqual(["bag"]);
     expect(allPicked(picks)).toHaveLength(6);
@@ -206,21 +206,33 @@ describe("the second layer", () => {
   const pool = [tee, polo, camisa, overshirt, sweater, pants, coat];
   const ids = (picks: Picks, slot: "TOP" | "LAYER") => candidatesFor(pool, picks, slot).map((x) => x.id);
 
-  it("offers every other top, whatever is on", () => {
-    expect(ids({ ACCESSORIES: [], TOP: tee }, "LAYER")).toEqual(["polo", "camisa", "overshirt", "sweater"]);
-    expect(ids({ ACCESSORIES: [], TOP: sweater }, "LAYER")).toEqual(["tee", "polo", "camisa", "overshirt"]);
-    expect(ids(EMPTY_PICKS, "LAYER")).toEqual(["tee", "polo", "camisa", "overshirt", "sweater"]);
+  it("offers every top while nothing is worn under it, and only tees and shirts below", () => {
+    expect(ids(EMPTY_PICKS, "TOP")).toEqual(["tee", "polo", "camisa", "overshirt", "sweater"]);
+    expect(ids(EMPTY_PICKS, "LAYER")).toEqual(["tee", "polo", "camisa"]);
   });
 
-  it("never offers the same piece in both boxes, and swapping one box leaves the other alone", () => {
-    let picks = togglePick({ ACCESSORIES: [], TOP: tee }, camisa, "LAYER");
-    expect(ids(picks, "TOP")).not.toContain("camisa");
-    expect(ids(picks, "LAYER")).not.toContain("tee");
-    picks = togglePick(picks, polo, "TOP");
-    expect([picks.TOP?.id, picks.LAYER?.id]).toEqual(["polo", "camisa"]);
-    picks = togglePick(picks, sweater, "LAYER");
-    expect([picks.TOP?.id, picks.LAYER?.id]).toEqual(["polo", "sweater"]);
-    picks = togglePick(picks, sweater, "LAYER");
+  it("offers above only what goes over the piece below", () => {
+    expect(ids({ ACCESSORIES: [], LAYER: tee }, "TOP")).toEqual(["polo", "camisa", "overshirt", "sweater"]);
+    expect(ids({ ACCESSORIES: [], LAYER: camisa }, "TOP")).toEqual(["overshirt", "sweater"]);
+  });
+
+  it("offers below nothing that would go over the top, and never the same piece twice", () => {
+    const tee2 = top("tee2", "TEE");
+    const under = (on: GarmentWithColors) =>
+      candidatesFor([...pool, tee2], { ACCESSORIES: [], TOP: on }, "LAYER").map((x) => x.id);
+    expect(under(sweater)).toEqual(["tee", "polo", "camisa", "tee2"]);
+    expect(under(polo)).toEqual(["tee", "tee2"]);
+    expect(under(tee)).toEqual(["tee2"]);
+  });
+
+  it("always offers the piece a box holds, and swapping one box leaves the other alone", () => {
+    let picks: Picks = { ACCESSORIES: [], TOP: sweater, LAYER: overshirt };
+    expect(ids(picks, "LAYER")).toContain("overshirt");
+    picks = togglePick(picks, tee, "LAYER");
+    expect([picks.TOP?.id, picks.LAYER?.id]).toEqual(["sweater", "tee"]);
+    picks = togglePick(picks, camisa, "TOP");
+    expect([picks.TOP?.id, picks.LAYER?.id]).toEqual(["camisa", "tee"]);
+    picks = togglePick(picks, tee, "LAYER");
     expect(picks.LAYER).toBeUndefined();
   });
 

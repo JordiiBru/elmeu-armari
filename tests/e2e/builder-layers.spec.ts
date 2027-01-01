@@ -55,15 +55,20 @@ async function buildSaveAndTry(page: Page, request: APIRequestContext) {
 
   const box = (name: string) => page.getByRole("button", { name, exact: true });
 
-  await option(/^benzol green/i).click();
-  await expect(box("a dalt: Benzol Green")).toBeVisible();
-  // The layer box fills itself and leaves the top alone; the piece that is
-  // already on is not offered twice.
-  await box("una altra capa").click();
-  await expect(page.locator("#combinar [role=group]").getByRole("button", { name: /^benzol green/i })).toHaveCount(0);
   await option(/^carmine/i).click();
-  await expect(box("a dalt: Benzol Green")).toBeVisible();
-  await expect(box("capa: Carmine")).toBeVisible();
+  await expect(box("a dalt: Carmine")).toBeVisible();
+  // The layer box takes what goes under and leaves the top alone; the piece
+  // that is already on is not offered twice.
+  const offered = (name: RegExp) => page.locator("#combinar [role=group]").getByRole("button", { name });
+  await box("una altra capa").click();
+  await expect(offered(/^carmine/i)).toHaveCount(0);
+  await option(/^benzol green/i).click();
+  await expect(box("a dalt: Carmine")).toBeVisible();
+  await expect(box("capa: Benzol Green")).toBeVisible();
+  // With the tee under it, the top no longer offers the tee.
+  await box("a dalt: Carmine").click();
+  await expect(offered(/^carmine/i)).toHaveCount(1);
+  await expect(offered(/^benzol green/i)).toHaveCount(0);
 
   await box("abric").click();
   await option(/^english red/i).click();
@@ -86,7 +91,7 @@ async function buildSaveAndTry(page: Page, request: APIRequestContext) {
   await row.getByRole("button", { expanded: false }).first().click();
   await row.getByRole("button", { name: "provar-lo al combinador" }).click();
 
-  for (const name of ["a dalt: Benzol Green", "capa: Carmine", "abric: English Red"]) await expect(box(name)).toBeVisible();
+  for (const name of ["a dalt: Carmine", "capa: Benzol Green", "abric: English Red"]) await expect(box(name)).toBeVisible();
   // Recognised as saved: its number takes the save button's place.
   await expect(open).toBeVisible();
 
