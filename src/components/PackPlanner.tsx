@@ -405,6 +405,8 @@ export function PackPlanner({
         palettes,
         // Pressing again proposes looks not shown yet, while there are any.
         seen: base,
+        // And coming back another day is not the same suitcase again.
+        seed: Math.random(),
       });
       if (typeof next === "string") {
         setResult(next);
