@@ -451,6 +451,25 @@
     "newBadge": "nueva",
     "candidate": "La prenda nueva"
   },
+  "ownedPalettes": {
+    "title": "paletas",
+    "tabs": {
+      "mine": "las mías",
+      "dictionary": "diccionario"
+    },
+    "complete": "completas",
+    "oneShort": "te falta un color",
+    "moreShort": "te faltan dos o más",
+    "missing": "falta {colour}",
+    "empty": "todavía no hay ninguna paleta.",
+    "emptyHint": "hace falta una prenda de arriba, unos pantalones y unos zapatos de temporada que combinen.",
+    "more": "ver más",
+    "save": "guardar",
+    "saving": "guardando…",
+    "saved": "guardado",
+    "saveFailed": "no se ha podido guardar. vuelve a probar.",
+    "toBuilder": "al combinador"
+  },
   "menu": {
     "label": "Menú",
     "stats": "estadísticas",
@@ -474,7 +493,7 @@
       "avui": "¿Qué me pongo?",
       "armari": "Armario",
       "bugaderia": "Lavandería",
-      "paleta": "Paletas",
+      "paletes": "Paletas",
       "maleta": "Hacer la maleta",
       "compra": "¿Qué me compro?"
     }
@@ -516,7 +535,12 @@
     "sheetLabel": "Outfit {title}",
     "favorite": "añadir a favoritos",
     "tryInBuilder": "probarlo en el combinador",
-    "day": {"aria": "Día", "today": "hoy", "yesterday": "ayer", "other": "otro día"},
+    "day": {
+      "aria": "Día",
+      "today": "hoy",
+      "yesterday": "ayer",
+      "other": "otro día"
+    },
     "axisEmpty": "ningún outfit para este filtro todavía.",
     "plan": "planificar",
     "back": "volver",
@@ -597,8 +621,7 @@
     "noResults": "ningún color coincide.",
     "noResultsHint": "prueba con otro nombre en inglés.",
     "sheetLabel": "Combinaciones de {color}",
-    "sheetEmpty": "este color no forma parte de ninguna combinación catalogada.",
-    "unnamed": "sin nombre"
+    "sheetEmpty": "este color no forma parte de ninguna combinación catalogada."
   },
   "stats": {
     "title": "estadísticas",

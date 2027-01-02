@@ -12,6 +12,7 @@ import type {
 } from "@/lib/colors/matches";
 import { cutParts, optionLabel } from "@/lib/prendas/labels";
 import { PieceThumb } from "./PieceThumb";
+import { ColourChip } from "./ColourChip";
 import { Sheet, Text, TextButton, TextLink, Stack } from "@/components/ui";
 
 interface Props {
@@ -243,31 +244,16 @@ function ColourTable({ matches }: { matches: ColourMatch[] }) {
   const t = useTranslations("modal");
   return (
     <section className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-x-6">
+      <div className="grid grid-cols-2 gap-x-4">
         <Text variant="caption">{t("colorExact")}</Text>
         <Text variant="caption">{t("colorNearest")}</Text>
       </div>
-      <ul className="flex flex-col divide-y divide-border border-y border-border">
+      <ul className="flex flex-col gap-4">
         {matches.map((m, i) => (
-          <li key={`${m.hex}-${i}`} className="grid grid-cols-2 gap-x-6 py-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <Swatch hex={m.hex} />
-              <Text variant="mono" tone="secondary" as="span">
-                {m.hex.toUpperCase()}
-              </Text>
-            </div>
+          <li key={`${m.hex}-${i}`} className="grid grid-cols-2 gap-4">
+            <ColourChip hex={m.hex} name={m.hex.toUpperCase()} shape="aspect-[3/2]" />
             {m.anchor ? (
-              <div className="flex items-center gap-3 min-w-0">
-                <Swatch hex={m.anchor.hex} />
-                <span className="flex flex-col min-w-0">
-                  <span className="font-serif leading-tight truncate">
-                    {m.anchor.name}
-                  </span>
-                  <Text variant="mono" tone="secondary" as="span">
-                    {m.anchor.hex.toUpperCase()}
-                  </Text>
-                </span>
-              </div>
+              <ColourChip hex={m.anchor.hex} name={m.anchor.name} note={m.anchor.hex.toUpperCase()} shape="aspect-[3/2]" />
             ) : (
               <Text italic tone="secondary" className="font-serif self-center">
                 {t("outsideVocabulary")}

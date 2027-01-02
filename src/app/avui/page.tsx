@@ -9,7 +9,7 @@ import {
 } from "@/lib/outfits/service";
 import { findAllGarments } from "@/lib/prendas/service";
 import { getCurrentSeason } from "@/lib/prendas/season";
-import { EXTRA_CATEGORIES } from "@/lib/prendas/types";
+import { EXTRA_CATEGORIES, type GarmentWithColors } from "@/lib/prendas/types";
 import { isWearable, rankOutfitsForToday } from "@/lib/bugaderia/laundry";
 import {
   startOfWeek,
@@ -91,6 +91,24 @@ function WeekNav({
 }
 
 /**
+ * A look opened from `/paletes` (`?provar=<ids>&paleta=<id>`), or null.
+ * Only pieces of this wardrobe: an id that is not one of them drops the
+ * whole look rather than opening half of it.
+ */
+function lookToTry(
+  garments: GarmentWithColors[],
+  ids: string | undefined,
+  paletteParam: string | undefined,
+): { clothes: GarmentWithColors[]; paletteId: number } | null {
+  const paletteId = Number(paletteParam);
+  if (!ids || !palettes.some((p) => p.id === paletteId)) return null;
+  const byId = new Map(garments.map((g) => [g.id, g]));
+  const clothes = ids.split(",").map((id) => byId.get(id));
+  if (clothes.length === 0 || clothes.some((g) => !g)) return null;
+  return { clothes: clothes as GarmentWithColors[], paletteId };
+}
+
+/**
  * "Què em poso?" — the one place outfits live. The builder leads: build
  * a look piece by piece and watch its palette form, with every saved
  * outfit under it, narrowed by the same taps. The week closes the page:
@@ -99,9 +117,9 @@ function WeekNav({
 export default async function AvuiPage({
   searchParams,
 }: {
-  searchParams: Promise<{ start?: string }>;
+  searchParams: Promise<{ start?: string; provar?: string; paleta?: string }>;
 }) {
-  const { start: startParam } = await searchParams;
+  const { start: startParam, provar, paleta } = await searchParams;
   const [t, tWeek, locale] = await Promise.all([
     getTranslations("outfits"),
     getTranslations("week"),
@@ -137,6 +155,7 @@ export default async function AvuiPage({
   // toggle there), and numbers them off this same list.
   const allRanked = rankOutfitsForToday(allSaved, season);
   const numbers = catalogueNumbers(allSaved);
+  const initialLook = lookToTry(garments, provar, paleta);
   const committed = ranked.find((o) => o.id === todayOutfitId) ?? null;
 
   // The only real dead end is an empty wardrobe: with nothing to wear
@@ -178,6 +197,7 @@ export default async function AvuiPage({
         todayOutfitId={todayOutfitId}
         season={season}
         numbers={numbers}
+        initialLook={initialLook}
       >
         <Stack as="section" id="setmana" gap={5} className="scroll-mt-[84px]">
           <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 border-b border-border-strong">

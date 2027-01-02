@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import PaletteSheet from "@/components/PaletteSheet";
-import { Input, Card, Text, EmptyState } from "@/components/ui";
+import { ColourChip } from "@/components/ColourChip";
+import { Input, EmptyState } from "@/components/ui";
 
 type ColorEntry = {
   index: number;
@@ -60,23 +61,16 @@ export default function PaletaBrowser({
           hint={t("noResultsHint")}
         />
       ) : (
-        <div className="grid grid-cols-3 gap-x-4 gap-y-7 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 md:gap-x-6 md:gap-y-9">
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 md:gap-5 lg:grid-cols-6">
           {filtered.map((c) => (
-            <Card
+            <button
               key={c.index}
-              as="button"
-              interactive="clickable"
               type="button"
               onClick={() => setSelected(c)}
+              className="outline-none transition-transform duration-[var(--duration-base)] ease-[var(--ease-standard)] hover:-translate-y-0.5 focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background motion-reduce:transition-none"
             >
-              <div
-                className="aspect-square w-full transition-transform duration-[var(--duration-slow)] ease-[var(--ease-standard)] group-hover:-translate-y-1 group-active:translate-y-0"
-                style={{ backgroundColor: c.hex }}
-              />
-              <Text as="span" className="block pt-2 font-serif type-small leading-tight break-words">
-                {c.name}
-              </Text>
-            </Card>
+              <ColourChip hex={c.hex} name={c.name} note={c.hex.toUpperCase()} />
+            </button>
           ))}
         </div>
       )}

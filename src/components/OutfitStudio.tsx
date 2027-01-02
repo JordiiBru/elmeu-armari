@@ -23,6 +23,7 @@ import {
   completingAccessories,
   isPicked,
   picksFromOutfit,
+  picksFromPieces,
   savedContaining,
   scoreOptions,
   slotOf,
@@ -64,6 +65,7 @@ export function OutfitStudio({
   todayOutfitId,
   season,
   numbers,
+  initialLook = null,
   children,
 }: {
   /** The whole wardrobe. */
@@ -78,6 +80,10 @@ export function OutfitStudio({
   season: Season;
   /** Catalogue number of every saved outfit, in the order it was saved. */
   numbers: Record<string, number>;
+  /** A look opened from elsewhere, `/paletes`, already on the stage
+   * under the palette it was shown with, as a saved outfit is when it is
+   * tried. */
+  initialLook?: { clothes: GarmentWithColors[]; paletteId: number } | null;
   /** What follows the collection on the page: the week. */
   children?: React.ReactNode;
 }) {
@@ -86,11 +92,13 @@ export function OutfitStudio({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
-  const [picks, setPicks] = useState<Picks>(EMPTY_PICKS);
-  const [slot, setSlot] = useState<Slot>("TOP");
+  const [picks, setPicks] = useState<Picks>(() =>
+    initialLook ? picksFromPieces(initialLook.clothes) : EMPTY_PICKS,
+  );
+  const [slot, setSlot] = useState<Slot>(initialLook ? "ACCESSORIES" : "TOP");
   const [savedShown, setSavedShown] = useState(SAVED_PAGE);
   const [openRowId, setOpenRowId] = useState<string | null>(null);
-  const [chosenPalette, setChosenPalette] = useState<number | null>(null);
+  const [chosenPalette, setChosenPalette] = useState<number | null>(initialLook?.paletteId ?? null);
   const [seasonOnly, setSeasonOnly] = useState(true);
   const [cleanOnly, setCleanOnly] = useState(true);
   // On while pieces are picked: the collection answers "what have I
@@ -159,7 +167,9 @@ export function OutfitStudio({
   // makes it another outfit, judged by the engine from scratch. Kept
   // longer, it pinned a palette the new pieces do not share (grey jeans
   // shown as wearing its slate blue).
-  const [loaded, setLoaded] = useState<{ paletteId: number; clothes: string[] } | null>(null);
+  const [loaded, setLoaded] = useState<{ paletteId: number; clothes: string[] } | null>(() =>
+    initialLook ? { paletteId: initialLook.paletteId, clothes: initialLook.clothes.map((g) => g.id) } : null,
+  );
   const savedPalette = useMemo(() => {
     if (!loaded) return null;
     const ids = new Set([picks.TOP, picks.LAYER, picks.PANTS, picks.SHOES].map((g) => g?.id));

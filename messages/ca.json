@@ -451,6 +451,25 @@
     "newBadge": "nova",
     "candidate": "La peça nova"
   },
+  "ownedPalettes": {
+    "title": "paletes",
+    "tabs": {
+      "mine": "les meves",
+      "dictionary": "diccionari"
+    },
+    "complete": "completes",
+    "oneShort": "et falta un color",
+    "moreShort": "te'n falten dos o més",
+    "missing": "falta {colour}",
+    "empty": "encara no hi ha cap paleta.",
+    "emptyHint": "cal una part de dalt, uns pantalons i unes sabates de temporada que combinin.",
+    "more": "veure'n més",
+    "save": "desar",
+    "saving": "desant…",
+    "saved": "desat",
+    "saveFailed": "no s'ha pogut desar. torna-ho a provar.",
+    "toBuilder": "al combinador"
+  },
   "menu": {
     "label": "Menú",
     "stats": "estadístiques",
@@ -474,7 +493,7 @@
       "avui": "Què em poso?",
       "armari": "Armari",
       "bugaderia": "Bugaderia",
-      "paleta": "Paletes",
+      "paletes": "Paletes",
       "maleta": "Fer la maleta",
       "compra": "Què em compro?"
     }
@@ -516,7 +535,12 @@
     "sheetLabel": "Outfit {title}",
     "favorite": "afegir a preferits",
     "tryInBuilder": "provar-lo al combinador",
-    "day": {"aria": "Dia", "today": "avui", "yesterday": "ahir", "other": "un altre dia"},
+    "day": {
+      "aria": "Dia",
+      "today": "avui",
+      "yesterday": "ahir",
+      "other": "un altre dia"
+    },
     "axisEmpty": "cap outfit per aquest filtre encara.",
     "plan": "planificar",
     "back": "tornar",
@@ -597,8 +621,7 @@
     "noResults": "cap color coincideix.",
     "noResultsHint": "prova amb un altre nom en anglès.",
     "sheetLabel": "Combinacions de {color}",
-    "sheetEmpty": "aquest color no forma part de cap combinació catalogada.",
-    "unnamed": "sense nom"
+    "sheetEmpty": "aquest color no forma part de cap combinació catalogada."
   },
   "stats": {
     "title": "estadístiques",

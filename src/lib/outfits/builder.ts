@@ -295,11 +295,16 @@ export function savedContaining(outfits: SavedOutfit[], picks: Picks): SavedOutf
 /** Picks rebuilt from a saved outfit, to keep trying from it, with both
  * its tops and its coat. */
 export function picksFromOutfit(outfit: SavedOutfit): Picks {
-  const { top, layer } = splitTops(outfit.garments);
+  return picksFromPieces(outfit.garments, outfit.accessories);
+}
+
+/** Picks from loose pieces: the clothes, and what goes with them. */
+export function picksFromPieces(clothes: GarmentWithColors[], extras: GarmentWithColors[] = []): Picks {
+  const { top, layer } = splitTops(clothes);
   const picks: Picks = { ACCESSORIES: [] };
   if (top) picks.TOP = top;
   if (layer) picks.LAYER = layer;
-  for (const g of [...outfit.garments, ...outfit.accessories]) {
+  for (const g of [...clothes, ...extras]) {
     const slot = slotOf(g.category);
     if (!slot || slot === "TOP") continue;
     if (slot === "ACCESSORIES") picks.ACCESSORIES.push(g);

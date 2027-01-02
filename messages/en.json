@@ -451,6 +451,25 @@
     "newBadge": "new",
     "candidate": "The new piece"
   },
+  "ownedPalettes": {
+    "title": "palettes",
+    "tabs": {
+      "mine": "mine",
+      "dictionary": "dictionary"
+    },
+    "complete": "complete",
+    "oneShort": "one colour short",
+    "moreShort": "two or more short",
+    "missing": "missing {colour}",
+    "empty": "no palettes yet.",
+    "emptyHint": "it takes an in-season top, trousers and shoes that go together.",
+    "more": "see more",
+    "save": "save",
+    "saving": "saving…",
+    "saved": "saved",
+    "saveFailed": "could not save. try again.",
+    "toBuilder": "to the builder"
+  },
   "menu": {
     "label": "Menu",
     "stats": "statistics",
@@ -474,7 +493,7 @@
       "avui": "What do I wear?",
       "armari": "Wardrobe",
       "bugaderia": "Laundry",
-      "paleta": "Palettes",
+      "paletes": "Palettes",
       "maleta": "Pack a suitcase",
       "compra": "What should I buy?"
     }
@@ -516,7 +535,12 @@
     "sheetLabel": "Outfit {title}",
     "favorite": "add to favourites",
     "tryInBuilder": "try it in the builder",
-    "day": {"aria": "Day", "today": "today", "yesterday": "yesterday", "other": "another day"},
+    "day": {
+      "aria": "Day",
+      "today": "today",
+      "yesterday": "yesterday",
+      "other": "another day"
+    },
     "axisEmpty": "no outfit for this filter yet.",
     "plan": "plan",
     "back": "back",
@@ -597,8 +621,7 @@
     "noResults": "no colour matches.",
     "noResultsHint": "try another name in english.",
     "sheetLabel": "Combinations of {color}",
-    "sheetEmpty": "this colour is not part of any catalogued combination.",
-    "unnamed": "unnamed"
+    "sheetEmpty": "this colour is not part of any catalogued combination."
   },
   "stats": {
     "title": "statistics",
