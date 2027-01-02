@@ -5,29 +5,28 @@ import { CHIP_PAPER, CHIP_QUIET } from "./ColourChip";
  * A palette as a printed colour chip: its colours, always whole, and a
  * white margin with its number and names under them.
  *
- * With `worn`, the names are the colours the wardrobe has, and each one it
+ * With `missing`, the names are the colours the wardrobe has, and each one it
  * lacks gets a line of its own with its swatch: what is left to fill. The
  * block itself never changes, so a palette of three always reads as three.
  */
 export function PaletteChip({
   id,
   colors,
-  worn,
+  missing: gaps = [],
   highlight,
   large = false,
 }: {
   id: number;
   colors: { hex: string; name: string | null }[];
-  /** The colours the wardrobe wears, by position. */
-  worn?: number[];
+  /** The colours the wardrobe lacks, by position. */
+  missing?: number[];
   /** The colour this palette was reached from, in full ink. */
   highlight?: string;
   large?: boolean;
 }) {
   const t = useTranslations("ownedPalettes");
-  const has = (i: number) => !worn || worn.includes(i);
-  const owned = colors.filter((_, i) => has(i));
-  const missing = colors.filter((_, i) => !has(i));
+  const owned = colors.filter((_, i) => !gaps.includes(i));
+  const missing = colors.filter((_, i) => gaps.includes(i));
   const small = large ? "text-sm" : "text-[0.6875rem]";
   return (
     <span className={`${CHIP_PAPER} h-full`}>

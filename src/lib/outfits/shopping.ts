@@ -1,4 +1,4 @@
-import type { GarmentWithColors } from "@/lib/prendas/types";
+import type { Category, GarmentWithColors } from "@/lib/prendas/types";
 import { EXTRA_CATEGORIES } from "@/lib/prendas/types";
 import { namedColors, palettes as allPalettes } from "@/lib/colors";
 import type { OutfitGroup, SanzoPalette } from "./types";
@@ -102,7 +102,7 @@ export function isWearableIn(category: ShoppingCategory, hex: string): boolean {
 /** Closer than this to a piece you already own in the same category and
  * the new one is the same piece again. The membership threshold: inside
  * it, two colours live in the same palettes. */
-const DUPLICATE_DISTANCE = MEMBERSHIP_THRESHOLD;
+export const DUPLICATE_DISTANCE = MEMBERSHIP_THRESHOLD;
 
 /** Verdict thresholds. `GREAT_NEW_PALETTES` palettes nobody in the
  * wardrobe reaches today is a new way of dressing; `GOOD_PARTNER_SHARE`
@@ -158,7 +158,7 @@ const SHOES_OPTIONAL = true;
 /** The id the hypothetical piece carries inside the engine. */
 export const CANDIDATE_ID = "__candidate__";
 
-function hypothetical(category: ShoppingCategory, hex: string): GarmentWithColors {
+export function hypothetical(category: Category, hex: string): GarmentWithColors {
   const epoch = new Date(0);
   return {
     id: CANDIDATE_ID,

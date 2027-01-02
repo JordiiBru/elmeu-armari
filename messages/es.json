@@ -411,25 +411,17 @@
       "PANTS": "pantalones",
       "SHIRT": "camisetas",
       "SWEATER": "jerséis",
-      "SHOES": "zapatos"
+      "SHOES": "zapatos",
+      "ACCESSORI": "complemento"
     },
     "owned": "ya tienes {count}",
-    "yours": "lo que tienes",
     "needTop": "Añade una camiseta o un jersey para ver con qué combina.",
     "needPants": "Añade unos pantalones para ver con qué combina.",
     "thinking": "pensando…",
-    "family": {
-      "neutral": "neutro",
-      "earth": "tierra",
-      "green": "verde",
-      "blue": "azul",
-      "purple": "violeta",
-      "red": "rojo"
-    },
     "suggest": {
-      "title": "Colores para completar",
+      "title": "Recomendados",
       "more": "ver más",
-      "empty": "Ningún color nuevo combina con lo que tienes."
+      "empty": "No te falta ningún color para cerrar una paleta."
     },
     "check": {
       "title": "¿Uno en mente?",
@@ -715,7 +707,7 @@
       "compra": {
         "title": "¿qué me compro?",
         "p1": "Antes de comprar, mira qué te aportaría la prenda.",
-        "p2": "Elige si buscas pantalones, camisetas, jerséis o zapatos. La app prueba cada color del diccionario como si ya lo tuvieras y te dice cuáles abren paletas que hoy ningún outfit tuyo puede vestir, y con cuántas de tus prendas combinaría. Los que ya tienes quedan fuera, y de los que se parecen demasiado entre sí solo sale uno. Aquí basta con una parte de arriba y unos pantalones: los zapatos no hacen falta.",
+        "p2": "Los recomendados salen de las paletas a las que solo les falta un color: la prenda que las cierra, y debajo la paleta. Toca uno para ver los outfits que harías con tu ropa. Primero sale lo que cierra más. Un color no falta si ya lo tienes en alguna prenda, abrigos y complementos incluidos.",
         "p3": "No todos los colores valen para todo: en pantalones y zapatos solo se proponen neutros, tierras, verdes y azules apagados y rojos oscuros; en camisetas y jerséis, todo menos los más estridentes.",
         "p4": "Si ya tienes un color en la cabeza, elígelo (o sácalo de una foto) y te decimos si encaja, por qué, y con qué outfits lo llevarías. Abrigos y complementos no están porque no entran en las combinaciones de color."
       }
