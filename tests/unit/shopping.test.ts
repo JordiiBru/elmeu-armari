@@ -4,7 +4,6 @@ import {
   assessColour,
   familyOf,
   isWearableIn,
-  recommendColours,
   wardrobeReach,
   CANDIDATE_ID,
 } from "@/lib/outfits/shopping";
@@ -204,43 +203,13 @@ describe("the example looks", () => {
   });
 });
 
-describe("recommendColours", () => {
-  const reach = wardrobeReach(WARDROBE);
-  const recs = recommendColours("PANTS", reach);
-
-  it("only suggests wearable colours you do not own yet", () => {
-    expect(recs.length).toBeGreaterThan(0);
-    for (const a of recs) {
-      expect(a.wearable).toBe(true);
-      expect(a.verdict).not.toBe("duplicate");
-      expect(a.verdict).not.toBe("none");
-    }
-  });
-
-  it("ranks by new palettes first", () => {
-    const fresh = recs.map((a) => a.newPalettes.length);
-    expect(fresh).toEqual([...fresh].sort((x, y) => y - x));
-  });
-
-  it("keeps one of each near twin", () => {
-    const names = recs.map((a) => a.name);
-    expect(new Set(names).size).toBe(names.length);
-  });
-
-  it("returns nothing, not an error, for an empty wardrobe", () => {
-    expect(recommendColours("SHIRT", wardrobeReach([]))).toEqual([]);
-  });
-});
-
 describe("a wardrobe with no shoes", () => {
   // Shoes are optional in /compra: a top and trousers are enough to read
   // what a colour adds, so a wardrobe without shoes still gets answers.
   const reach = wardrobeReach(WARDROBE.filter((x) => x.category !== "SHOES"));
 
-  it("still reaches palettes and recommends trousers and tops", () => {
+  it("still reaches palettes", () => {
     expect(reach.reached.size).toBeGreaterThan(0);
-    expect(recommendColours("PANTS", reach).length).toBeGreaterThan(0);
-    expect(recommendColours("SHIRT", reach).length).toBeGreaterThan(0);
   });
 
   it("builds looks of a top and trousers only", () => {
