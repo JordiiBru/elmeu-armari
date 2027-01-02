@@ -34,7 +34,7 @@ export default async function PaletaPropiaPage({ params }: { params: Promise<{ i
     <PageContainer width="wide">
       <h1 className="sr-only">{entry.palette.nombre}</h1>
       <Stack gap={6} className="pt-2">
-        <PaletteChip id={entry.palette.id} colors={paletteColors(entry.palette)} worn={entry.worn} large />
+        <PaletteChip id={entry.palette.id} colors={paletteColors(entry.palette)} missing={entry.missing} large />
         <PaletteLooks
           palette={entry.palette}
           pieces={used.map((g) => byId.get(g)!)}

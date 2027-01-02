@@ -9,5 +9,5 @@ import { palettes } from "@/lib/colors";
 export const loadOwnedPalettes = cache(async (userId: string) => {
   const garments = await findAllGarments(userId);
   const pool = garments.filter((g) => !EXTRA_CATEGORIES.has(g.category));
-  return { pool, owned: ownedPalettes(pool, palettes) };
+  return { garments, pool, owned: ownedPalettes(pool, palettes, garments) };
 });

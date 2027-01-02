@@ -411,25 +411,17 @@
       "PANTS": "trousers",
       "SHIRT": "t-shirts",
       "SWEATER": "sweaters",
-      "SHOES": "shoes"
+      "SHOES": "shoes",
+      "ACCESSORI": "accessory"
     },
     "owned": "you have {count}",
-    "yours": "what you own",
     "needTop": "Add a shirt or a sweater to see what it goes with.",
     "needPants": "Add a pair of trousers to see what it goes with.",
     "thinking": "thinking…",
-    "family": {
-      "neutral": "neutral",
-      "earth": "earth",
-      "green": "green",
-      "blue": "blue",
-      "purple": "violet",
-      "red": "red"
-    },
     "suggest": {
-      "title": "Colours to complete",
+      "title": "Recommended",
       "more": "see more",
-      "empty": "No new colour goes with what you own."
+      "empty": "No palette is a single colour away."
     },
     "check": {
       "title": "One in mind?",
@@ -715,7 +707,7 @@
       "compra": {
         "title": "what should I buy?",
         "p1": "Before buying, see what the piece would bring.",
-        "p2": "Choose whether you are after trousers, t-shirts, sweaters or shoes. The app tries every colour in the dictionary as if you already owned it and tells you which ones open palettes no outfit of yours can wear today, and how many of your pieces it would go with. The ones you already own are left out, and of colours too alike only one is shown. Here a top and trousers are enough: shoes are not needed.",
+        "p2": "Recommendations come from the palettes that lack a single colour: the piece that closes them, and the palette under it. Tap one to see the outfits you would make with your own clothes. What closes most comes first. A colour is not missing if any piece of yours has it, coats and accessories included.",
         "p3": "Not every colour works for everything: for trousers and shoes only neutrals, earth tones, muted greens and blues and deep reds are suggested; for t-shirts and sweaters, everything except the loudest.",
         "p4": "If you already have a colour in mind, choose it (or take it from a photo) and we tell you whether it fits, why, and which outfits you would wear it in. Coats and accessories are not here because they take no part in colour matching."
       }

@@ -1,6 +1,6 @@
-import type { GarmentWithColors } from "@/lib/prendas/types";
+import type { Category, GarmentWithColors } from "@/lib/prendas/types";
 import { EXTRA_CATEGORIES } from "@/lib/prendas/types";
-import { namedColors, palettes as allPalettes } from "@/lib/colors";
+import { palettes as allPalettes } from "@/lib/colors";
 import type { OutfitGroup, SanzoPalette } from "./types";
 import { allOutfitGroupsForGarment, anchorFor, isWildcardGarment } from "./engine";
 import { hexToOklch, MEMBERSHIP_THRESHOLD, perceptualDistance } from "./color-matching";
@@ -102,7 +102,7 @@ export function isWearableIn(category: ShoppingCategory, hex: string): boolean {
 /** Closer than this to a piece you already own in the same category and
  * the new one is the same piece again. The membership threshold: inside
  * it, two colours live in the same palettes. */
-const DUPLICATE_DISTANCE = MEMBERSHIP_THRESHOLD;
+export const DUPLICATE_DISTANCE = MEMBERSHIP_THRESHOLD;
 
 /** Verdict thresholds. `GREAT_NEW_PALETTES` palettes nobody in the
  * wardrobe reaches today is a new way of dressing; `GOOD_PARTNER_SHARE`
@@ -158,7 +158,7 @@ const SHOES_OPTIONAL = true;
 /** The id the hypothetical piece carries inside the engine. */
 export const CANDIDATE_ID = "__candidate__";
 
-function hypothetical(category: ShoppingCategory, hex: string): GarmentWithColors {
+export function hypothetical(category: Category, hex: string): GarmentWithColors {
   const epoch = new Date(0);
   return {
     id: CANDIDATE_ID,
@@ -313,47 +313,4 @@ export function assessColour(
     examples,
   };
   return { ...base, verdict: verdictFor(base) };
-}
-
-/**
- * The dictionary colours worth buying in a category, best first: wearable
- * there, not a piece you already own, and not a near twin of a colour
- * already on the list (three burgundies are one suggestion). Ranked by
- * the palettes it opens that the wardrobe does not reach, then by how
- * many pieces it goes with. Never by outfit count: the engine caps its
- * ranking, so that number saturates.
- */
-export function recommendColours(
-  category: ShoppingCategory,
-  reach: WardrobeReach,
-  palettes: SanzoPalette[] = allPalettes,
-): Assessment[] {
-  return rankRecommendations(
-    candidateColours(category).map((hex) => assessColour(category, hex, reach, palettes)),
-  );
-}
-
-/** The dictionary colours wearable in a category: what `recommendColours`
- * assesses. Exposed so the page can assess them a few at a time and keep
- * a phone responsive (about a second of engine work per category). */
-export function candidateColours(category: ShoppingCategory): string[] {
-  return namedColors.filter((c) => isWearableIn(category, c.hex)).map((c) => c.hex);
-}
-
-/** Drops duplicates and dead ends, sorts, and keeps one of each near twin. */
-export function rankRecommendations(assessed: Assessment[]): Assessment[] {
-  const scored = assessed
-    .filter((a) => a.verdict !== "duplicate" && a.verdict !== "none")
-    .sort(
-      (a, b) =>
-        b.newPalettes.length - a.newPalettes.length ||
-        b.partners.length - a.partners.length ||
-        b.palettes.length - a.palettes.length,
-    );
-  const picked: Assessment[] = [];
-  for (const a of scored) {
-    if (picked.some((p) => perceptualDistance(p.hex, a.hex) < DUPLICATE_DISTANCE)) continue;
-    picked.push(a);
-  }
-  return picked;
 }

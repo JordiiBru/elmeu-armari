@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { ownedPalettes, varied, type Look } from "@/lib/outfits/owned-palettes";
 import { allOutfitGroupsForGarment } from "@/lib/outfits/engine";
+import { recommendPurchases } from "@/lib/outfits/purchases";
+import { CANDIDATE_ID, isWearableIn } from "@/lib/outfits/shopping";
 import { palettes } from "@/lib/colors";
 import type { Category, GarmentWithColors } from "@/lib/prendas/types";
 
@@ -90,7 +92,57 @@ describe("ownedPalettes", () => {
     expect(flags).toEqual([...flags].sort((a, b) => Number(b) - Number(a)));
   });
 
+  it("misses a colour only when no piece of the whole wardrobe has it", () => {
+    const pool = [g("shirt", "SHIRT", [CRIMSON]), g("pants", "PANTS", [AMBER]), g("white", "SHOES", [WHITE])];
+    const entry = ownedPalettes(pool, palettes).find((p) => p.palette.colores.includes(GREEN) && !p.complete)!;
+    const green = entry.palette.colores.indexOf(GREEN);
+    expect(entry.missing).toContain(green);
+    for (const category of ["OUTERWEAR", "ACCESSORI"] as const) {
+      const again = ownedPalettes(pool, palettes, [...pool, g("extra", category, [GREEN])]).find(
+        (p) => p.palette.id === entry.palette.id,
+      )!;
+      expect(again.missing).not.toContain(green);
+      expect(again.elsewhere).toContainEqual({ index: green, ids: ["extra"] });
+      expect(again.worn).toEqual(entry.worn);
+    }
+  });
+
   it("is empty without trousers", () => {
     expect(ownedPalettes(wardrobe.filter((x) => x.category !== "PANTS"), palettes)).toEqual([]);
+  });
+});
+
+describe("recommendPurchases", () => {
+  // Crimson and amber leave combination 122 without its green.
+  const pool = [g("shirt", "SHIRT", [CRIMSON]), g("pants", "PANTS", [AMBER]), g("white", "SHOES", [WHITE])];
+  const owned = ownedPalettes(pool, palettes);
+  const purchases = recommendPurchases(owned, pool);
+  const short = owned.filter((p) => p.missing.length === 1);
+
+  it("closes every palette a single colour away, and no other", () => {
+    expect(short.length).toBeGreaterThan(0);
+    const closed = new Set(purchases.flatMap((p) => p.closes.map((x) => x.id)));
+    expect([...closed].sort()).toEqual(short.map((p) => p.palette.id).sort());
+  });
+
+  it("recommends clothes only in colours worn in them, each colour once", () => {
+    for (const p of purchases) {
+      if (p.category !== "ACCESSORI") expect(isWearableIn(p.category, p.hex)).toBe(true);
+    }
+    expect(new Set(purchases.map((p) => p.category + p.hex)).size).toBe(purchases.length);
+  });
+
+  it("shows the new piece, and only one, in each of its looks", () => {
+    for (const p of purchases) {
+      expect(p.looks.length).toBeGreaterThan(0);
+      for (const look of p.looks) {
+        const fresh = [...look.garments, ...look.accessories].filter((x) => x.id === CANDIDATE_ID);
+        expect(fresh.map((x) => [x.category, x.colors[0].hex])).toEqual([[p.category, p.hex]]);
+      }
+    }
+  });
+
+  it("has nothing to say when nothing is a colour away", () => {
+    expect(recommendPurchases([], pool)).toEqual([]);
   });
 });

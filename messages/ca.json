@@ -411,25 +411,17 @@
       "PANTS": "pantalons",
       "SHIRT": "samarretes",
       "SWEATER": "jerseis",
-      "SHOES": "sabates"
+      "SHOES": "sabates",
+      "ACCESSORI": "complement"
     },
     "owned": "ja en tens {count}",
-    "yours": "el que tens",
     "needTop": "Afegeix una samarreta o un jersei per veure amb què combina.",
     "needPants": "Afegeix uns pantalons per veure amb què combina.",
     "thinking": "pensant…",
-    "family": {
-      "neutral": "neutre",
-      "earth": "terra",
-      "green": "verd",
-      "blue": "blau",
-      "purple": "violeta",
-      "red": "vermell"
-    },
     "suggest": {
-      "title": "Colors per completar",
+      "title": "Recomanats",
       "more": "veure'n més",
-      "empty": "Cap color nou combina amb el que tens."
+      "empty": "No et falta cap color per tancar una paleta."
     },
     "check": {
       "title": "En tens un al cap?",
@@ -715,7 +707,7 @@
       "compra": {
         "title": "què em compro?",
         "p1": "Abans de comprar, mira què t'aportaria la peça.",
-        "p2": "Tria si busques pantalons, samarretes, jerseis o sabates. L'app prova cada color del diccionari com si ja el tinguessis i et diu quins obren paletes que avui cap outfit teu pot vestir, i amb quantes de les teves peces combinaria. Els que ja tens queden fora, i dels que s'assemblen massa entre ells només en surt un. Aquí n'hi ha prou amb una peça de dalt i uns pantalons: les sabates no calen.",
+        "p2": "Els recomanats surten de les paletes a les quals només falta un color: la peça que les tanca, i a sota la paleta. Toca'n un per veure els outfits que faries amb la teva roba. Primer surt el que en tanca més. Un color no falta si ja el tens en alguna peça, abrics i complements inclosos.",
         "p3": "No tots els colors valen per a tot: en pantalons i sabates només es proposen neutres, terres, verds i blaus apagats i vermells foscos; en samarretes i jerseis, tot menys els més estridents.",
         "p4": "Si ja tens un color al cap, tria'l (o treu-lo d'una foto) i et diem si encaixa, per què, i amb quins outfits el portaries. Abrics i complements no hi són perquè no entren a les combinacions de color."
       }
