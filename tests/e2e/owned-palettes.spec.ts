@@ -4,7 +4,7 @@ import { test, expect, type APIRequestContext, type Page } from "@playwright/tes
 // chips, into one, an outfit saved there and opened in the builder.
 test.use({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
 
-const garment = (category: string, subtype: string, colour: string) => ({
+const garment = (category: string, subtype: string, colour: string, season = "ALL_YEAR") => ({
   category,
   subtype,
   texture: null,
@@ -12,7 +12,7 @@ const garment = (category: string, subtype: string, colour: string) => ({
   size: null,
   fit: null,
   length: category === "PANTS" ? "LONG" : null,
-  seasons: ["ALL_YEAR"],
+  seasons: [season],
   colors: [colour],
 });
 
@@ -30,13 +30,14 @@ test("a palette opens its outfits, and one is saved and taken to the builder", a
 });
 
 async function walk(page: Page, request: APIRequestContext) {
-  // Combination 122: crimson, amber and green.
+  // Combination 122: crimson, amber and green. Summer and winter together:
+  // palettes are read from the whole wardrobe, whatever today's season is.
   const imported = await request.post("/api/import?mode=merge", {
     data: {
       version: 3,
       garments: [
-        garment("SHIRT", "CAMISA", "#cd002d"),
-        garment("PANTS", "CHINO", "#fac55f"),
+        garment("SHIRT", "CAMISA", "#cd002d", "SUMMER"),
+        garment("PANTS", "CHINO", "#fac55f", "WINTER"),
         garment("SHOES", "SNEAKER", "#009087"),
       ],
     },
