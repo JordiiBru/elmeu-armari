@@ -300,6 +300,43 @@ describe("accessories steer the palette", () => {
   });
 });
 
+describe("closed palettes and variety", () => {
+  // Combination 122 is crimson, amber and green. Worn with green shoes the
+  // crimson shirt closes it; the green one leaves crimson out.
+  const CRIMSON = "#cd002d";
+  const AMBER = "#fac55f";
+  const GREEN = "#009087";
+  const pool = [g("green", "SHIRT", [GREEN]), g("crimson", "SHIRT", [CRIMSON]), g("amber", "PANTS", [AMBER])];
+  const oneDay = { end: isoToDay("2026-11-02"), pool, shoes: [g("greenShoes", "SHOES", [GREEN])] };
+
+  it("proposes the look that closes its palette, whatever the seed", () => {
+    for (let seed = 0; seed < 20; seed++) {
+      expect(ids(plan({ ...oneDay, seed }).days[0].outfit)).toContain("crimson");
+    }
+  });
+
+  it("gives the same plan for the same seed and others for other seeds", () => {
+    const week = { pool: [...shirts(6), ...pants(3)] };
+    const looks = (seed: number) => plan({ ...week, seed }).days.map((d) => d.look).join("|");
+    expect(looks(7)).toBe(looks(7));
+    expect(new Set(Array.from({ length: 10 }, (_, seed) => looks(seed))).size).toBeGreaterThan(5);
+  });
+
+  it("never packs more pieces for the sake of a palette or of chance", () => {
+    const week = { pool: [...pool, ...shirts(6), ...pants(3)], end: isoToDay("2026-11-07") };
+    for (let seed = 0; seed < 10; seed++) {
+      expect(plan({ ...week, seed }).packed.filter((x) => x.category === "PANTS")).toHaveLength(2);
+    }
+  });
+
+  it("with the fewest pieces, one pair of shoes does for the whole trip", () => {
+    const pairs = [g("w", "SHOES", [WHITE]), g("b", "SHOES", [BLACK]), g("t", "SHOES", [TEAL])];
+    for (let seed = 0; seed < 10; seed++) {
+      expect(plan({ shoes: pairs, seed }).packed.filter((x) => x.category === "SHOES")).toHaveLength(1);
+    }
+  });
+});
+
 describe("weatherFor", () => {
   it("reads the weather from the pieces packed", () => {
     expect(weatherFor([g("s", "SHIRT")])).toBe("hot");

@@ -406,7 +406,6 @@
     }
   },
   "compra": {
-    "title": "què em compro?",
     "what": "Què vols comprar",
     "category": {
       "PANTS": "pantalons",
@@ -455,7 +454,8 @@
     "title": "paletes",
     "tabs": {
       "mine": "les meves",
-      "dictionary": "diccionari"
+      "dictionary": "diccionari",
+      "shopping": "comprar"
     },
     "complete": "completes",
     "oneShort": "et falta un color",
@@ -494,8 +494,7 @@
       "armari": "Armari",
       "bugaderia": "Bugaderia",
       "paletes": "Paletes",
-      "maleta": "Fer la maleta",
-      "compra": "Què em compro?"
+      "maleta": "Fer la maleta"
     }
   },
   "outfits": {
@@ -711,7 +710,7 @@
         "p1": "Tria les dates i prem «fer la maleta»: tot l'armari hi entra d'entrada. Obre un tipus de peça per deixar alguna cosa a casa. L'app et proposa què posar-te cada dia, sense guardar res.",
         "p2": "El temps surt del que marques: amb abric, fred; amb jersei, mixt; sense cap dels dos, calor. Els accessoris que t'enduus trien la paleta del dia: si un look hi combina, guanya.",
         "p3": "Amb bugada, l'app renta cada dos dies i reutilitza les peces: samarretes i jerseis, un ús entre bugades; pantalons, tres. Sense bugada, aquests límits valen per a tot el viatge, i el dia diu què falta.",
-        "p4": "«Una altra proposta» canvia els looks sense afegir peces. Si toques alguna cosa del formulari, la llista torna a començar. Si el viatge comença avui, les peces brutes es queden a casa."
+        "p4": "Primer busca paletes tancades, amb tots els colors posats, i cada dia una de diferent. «Una altra proposta» canvia els looks sense afegir peces. Si toques alguna cosa del formulari, la llista torna a començar. Si el viatge comença avui, les peces brutes es queden a casa."
       },
       "compra": {
         "title": "què em compro?",

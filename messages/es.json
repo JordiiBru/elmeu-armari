@@ -406,7 +406,6 @@
     }
   },
   "compra": {
-    "title": "¿qué me compro?",
     "what": "Qué quieres comprar",
     "category": {
       "PANTS": "pantalones",
@@ -455,7 +454,8 @@
     "title": "paletas",
     "tabs": {
       "mine": "las mías",
-      "dictionary": "diccionario"
+      "dictionary": "diccionario",
+      "shopping": "comprar"
     },
     "complete": "completas",
     "oneShort": "te falta un color",
@@ -494,8 +494,7 @@
       "armari": "Armario",
       "bugaderia": "Lavandería",
       "paletes": "Paletas",
-      "maleta": "Hacer la maleta",
-      "compra": "¿Qué me compro?"
+      "maleta": "Hacer la maleta"
     }
   },
   "outfits": {
@@ -711,7 +710,7 @@
         "p1": "Elige las fechas y pulsa «hacer la maleta»: todo el armario entra de entrada. Abre un tipo de prenda para dejar algo en casa. La app te propone qué ponerte cada día, sin guardar nada.",
         "p2": "El tiempo sale de lo que marcas: con abrigo, frío; con jersey, mixto; sin ninguno de los dos, calor. Los accesorios que te llevas eligen la paleta del día: si un look combina con uno, gana.",
         "p3": "Con colada, la app lava cada dos días y reutiliza las prendas: camisetas y jerséis, un uso entre coladas; pantalones, tres. Sin colada, esos límites valen para todo el viaje, y el día dice qué falta.",
-        "p4": "«Otra propuesta» cambia los looks sin añadir prendas. Si tocas algo del formulario, la lista vuelve a empezar. Si el viaje empieza hoy, las prendas sucias se quedan en casa."
+        "p4": "Primero busca paletas cerradas, con todos los colores puestos, y cada día una distinta. «Otra propuesta» cambia los looks sin añadir prendas. Si tocas algo del formulario, la lista vuelve a empezar. Si el viaje empieza hoy, las prendas sucias se quedan en casa."
       },
       "compra": {
         "title": "¿qué me compro?",

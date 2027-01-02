@@ -406,7 +406,6 @@
     }
   },
   "compra": {
-    "title": "what should I buy?",
     "what": "What you want to buy",
     "category": {
       "PANTS": "trousers",
@@ -455,7 +454,8 @@
     "title": "palettes",
     "tabs": {
       "mine": "mine",
-      "dictionary": "dictionary"
+      "dictionary": "dictionary",
+      "shopping": "shopping"
     },
     "complete": "complete",
     "oneShort": "one colour short",
@@ -494,8 +494,7 @@
       "armari": "Wardrobe",
       "bugaderia": "Laundry",
       "paletes": "Palettes",
-      "maleta": "Pack a suitcase",
-      "compra": "What should I buy?"
+      "maleta": "Pack a suitcase"
     }
   },
   "outfits": {
@@ -711,7 +710,7 @@
         "p1": "Pick the dates and press the pack button: the whole wardrobe is in to begin with. Open a kind of piece to leave something at home. The app proposes what to wear each day, and saves nothing.",
         "p2": "The weather comes from what you tick: with a coat, cold; with a sweater, mixed; with neither, warm. Accessories you take choose the day's palette: a look that matches one wins.",
         "p3": "With laundry, the app washes every two days and reuses pieces: shirts and sweaters, one wear between washes; trousers, three. Without laundry those limits hold for the whole trip, and the day says what is missing.",
-        "p4": "Another proposal changes the looks without adding pieces. If you change anything in the form, the list starts again. If the trip starts today, dirty pieces stay home."
+        "p4": "It looks for closed palettes first, with every colour worn, and a different one each day. Another proposal changes the looks without adding pieces. If you change anything in the form, the list starts again. If the trip starts today, dirty pieces stay home."
       },
       "compra": {
         "title": "what should I buy?",

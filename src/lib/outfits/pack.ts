@@ -7,7 +7,7 @@
 
 import type { Category, GarmentWithColors } from "@/lib/prendas/types";
 import type { OutfitGroup, SanzoPalette } from "./types";
-import { generateOutfitGroups, generateOutfitGroupsForGarment, isGreyColour } from "./engine";
+import { allOutfitGroupsForGarment, generateOutfitGroupsForGarment, isGreyColour } from "./engine";
 import { suggestAccessories } from "./accessories";
 import { perceptualDistance } from "./color-matching";
 import { addDays, daysBetween, dayToISO } from "./week";
@@ -52,19 +52,34 @@ const TOPS = new Set<Category>(["SHIRT", "SWEATER"]);
 /** The engine never returns more than this many groups per call. */
 const ENGINE_LIMIT = 60;
 
-/** Weight of one extra (or repeated) piece against one place in the
- * engine's ranking: a piece always matters more than the colour order. */
-const PIECE_WEIGHT = 1000;
+// What a look costs, each weight above everything under it put together,
+// down to the palette: pieces, then weather, then not repeating a proposal,
+// then how closed the palette is.
 
-/** Price of a look the person has already been shown, against one place
- * in the engine's ranking (60 at most): an unseen look of the same number
- * of pieces always wins, but never one with more pieces. */
-const SEEN_WEIGHT = 100;
+/** One extra (or repeated) piece. */
+const PIECE_WEIGHT = 2000;
 
-/** Price of a palette no packed accessory completes, against one place in
- * the ranking: the accessories steer the choice of palette, but never add
- * a piece or outrank a look that has more pieces. */
-const NO_ACCESSORY_WEIGHT = 40;
+/** Shorts in the cold, a sweater in the heat: last, never excluded. */
+const OUT_OF_SEASON_WEIGHT = 800;
+
+/** A look the person has already been shown. */
+const SEEN_WEIGHT = 400;
+
+/** Each colour of the palette that neither the clothes nor a packed
+ * accessory wear: a closed palette is the look to propose. */
+const OPEN_COLOUR_WEIGHT = 40;
+
+/** A palette already worn on another day of the trip. */
+const PALETTE_AGAIN_WEIGHT = 60;
+
+/** A look no packed accessory goes with. */
+const NO_ACCESSORY_WEIGHT = 20;
+
+/** How much chance moves a look: most of it per palette, so that one with
+ * three looks comes up as often as one with three hundred. Under one open
+ * colour in all, so chance picks among equals and never opens a palette. */
+const PALETTE_CHANCE = 30;
+const LOOK_CHANCE = 8;
 
 export interface TripInput {
   /** First and last day of the trip, UTC-midnight day keys, inclusive. */
@@ -84,6 +99,9 @@ export interface TripInput {
   /** Looks (`TripDay.look`) from earlier proposals: "fer la maleta" again
    * proposes others while there are any. */
   seen?: ReadonlySet<string>;
+  /** Another number, another choice among equally good looks. The same one
+   * always gives the same plan; without it there is no chance at all. */
+  seed?: number;
 }
 
 /** Why a day has no outfit, most basic cause first. */
@@ -136,8 +154,12 @@ interface Candidate {
   clothes: GarmentWithColors[];
   shoes: GarmentWithColors;
   palette: SanzoPalette;
-  /** Position in the engine's ranking: lower is a better look. */
-  rank: number;
+  /** Colour distance to the palette: lower is a closer match. */
+  distance: number;
+  /** Colours of the palette the clothes leave unworn. */
+  open: number;
+  /** The palette and which of its colours are worn. */
+  worn: string;
   key: string;
 }
 
@@ -148,35 +170,51 @@ function clothesKey(garments: GarmentWithColors[]): string {
     .join(",");
 }
 
+/** Colours of its palette a group does not wear. */
+function openColours(group: OutfitGroup): number {
+  const { palette, colorAssignments } = group.palettes[0];
+  return palette.colores.length - new Set(colorAssignments.map((a) => a.paletteColorIndex)).size;
+}
+
+function wornKey(group: OutfitGroup): string {
+  const { palette, colorAssignments } = group.palettes[0];
+  return `${palette.id}:${[...new Set(colorAssignments.map((a) => a.paletteColorIndex))].sort().join()}`;
+}
+
 /**
- * The engine's groups, one per set of clothes. Shoes are part of a group,
- * but here they are a per-day choice among the pairs packed, so each set of
- * clothes keeps the pair with the closest colour match.
+ * Every look the pieces make: not the ranked list, which keeps 60 and, on a
+ * real wardrobe, drew 56 of them from two palettes. The same clothes with
+ * another pair of shoes are another candidate, under the same `key`.
  */
-function candidatesFrom(groups: OutfitGroup[]): Candidate[] {
-  const byKey = new Map<string, Candidate & { distance: number }>();
-  groups.forEach((group, rank) => {
-    const shoes = group.garments.find((g) => g.category === "SHOES");
-    const clothes = group.garments.filter((g) => CLOTHES.has(g.category));
-    if (!shoes || clothes.length === 0) return;
-    const key = clothesKey(clothes);
-    const existing = byKey.get(key);
-    if (!existing) {
-      byKey.set(key, {
+function looksOf(pieces: GarmentWithColors[], palettes: SanzoPalette[]): Candidate[] {
+  const looks: Candidate[] = [];
+  for (const pants of pieces) {
+    if (pants.category !== "PANTS") continue;
+    for (const group of allOutfitGroupsForGarment(pants, pieces, palettes)) {
+      const shoes = group.garments.find((g) => g.category === "SHOES");
+      const clothes = group.garments.filter((g) => CLOTHES.has(g.category));
+      if (!shoes) continue;
+      looks.push({
         clothes,
         shoes,
         palette: group.palettes[0].palette,
-        rank,
-        key,
         distance: group.bestDistance,
+        open: openColours(group),
+        worn: wornKey(group),
+        key: clothesKey(clothes),
       });
-    } else if (group.bestDistance < existing.distance) {
-      existing.shoes = shoes;
-      existing.palette = group.palettes[0].palette;
-      existing.distance = group.bestDistance;
     }
-  });
-  return [...byKey.values()];
+  }
+  return looks;
+}
+
+/** A number in [0, 1) that depends only on the text (FNV-1a). */
+function chance(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  // One more mix: texts that differ in the last character come out close.
+  h = Math.imul(h ^ (h >>> 15), 2246822507);
+  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
 }
 
 /** How far a coat sits from the day's palette: its worst coloured colour
@@ -251,47 +289,77 @@ export function planTrip(input: TripInput): TripPlan | TripError {
   const usedCoats = new Set<string>();
   const usedShoes = new Set<string>();
   const sinceWash = new Map<string, GarmentWithColors>();
-  const cache = new Map<string, Candidate[]>();
+  const usedPalettes = new Set<number>();
 
   const available = (g: GarmentWithColors) =>
     (wears.get(g.id) ?? 0) < (MAX_WEARS_BETWEEN_WASHES[g.category] ?? Infinity);
 
-  // The engine caps its answer, so it runs on what is still wearable today
-  // rather than once for the whole trip: a combination outside the first
-  // run's cap is not lost when the pieces in it are all that is left.
+  const all = shoes.length > 0 ? looksOf([...clothes, ...shoes], input.palettes) : [];
   const candidatesFor = (pieces: GarmentWithColors[]): Candidate[] => {
-    const key = clothesKey(pieces);
-    let found = cache.get(key);
+    const ids = new Set(pieces.map((g) => g.id));
+    const left = all.filter((c) => c.clothes.every((g) => ids.has(g.id)));
+    // The engine is more lenient with few pieces: ask it again before
+    // calling a day impossible.
+    return left.length > 0 || shoes.length === 0 ? left : looksOf([...pieces, ...shoes], input.palettes);
+  };
+
+  // Which accessories go with a look depends only on its palette and the
+  // colours already worn, and a few hundred of those cover thousands of looks.
+  const matches = new Map<string, { any: boolean; accent: boolean }>();
+  const accessoriesFor = (c: Candidate) => {
+    let found = matches.get(c.worn);
     if (!found) {
-      const { groups } = generateOutfitGroups(
-        [...pieces, ...shoes],
-        input.palettes,
-        ENGINE_LIMIT,
-        0,
-        sweaterInSeason,
-        shortsInSeason,
-      );
-      found = candidatesFrom(groups);
-      cache.set(key, found);
+      const list = suggestAccessories([...c.clothes, c.shoes], c.palette, accessories);
+      found = { any: list.length > 0, accent: list.some((m) => m.accent) };
+      matches.set(c.worn, found);
     }
     return found;
   };
 
-  // A palette the packed accessories complete wins over one they do not,
-  // so the suitcase's accessories choose the colour story of the day.
-  const completedByAccessory = (c: Candidate): boolean =>
-    suggestAccessories([...c.clothes, c.shoes], c.palette, accessories).length > 0;
+  /** What the palette of a look costs, whatever the day. */
+  const paletteCosts = new Map<Candidate, number>();
+  const paletteCost = (c: Candidate): number => {
+    const known = paletteCosts.get(c);
+    if (known !== undefined) return known;
+    const matching = accessoriesFor(c);
+    // One that brings a colour the clothes do not wear closes it a bit more.
+    const open = Math.max(0, c.open - (matching.accent ? 1 : 0));
+    const luck =
+      input.seed === undefined
+        ? 0
+        : PALETTE_CHANCE * chance(`${input.seed}:${c.palette.id}`) + LOOK_CHANCE * chance(`${input.seed}:${c.key}`);
+    const cost =
+      open * OPEN_COLOUR_WEIGHT +
+      (accessories.length > 0 && !matching.any ? NO_ACCESSORY_WEIGHT : 0) +
+      Math.min(c.distance, 100) / 10 +
+      luck;
+    paletteCosts.set(c, cost);
+    return cost;
+  };
+
+  const outOfSeason = (c: Candidate): boolean =>
+    c.clothes.some(
+      (g) =>
+        (!sweaterInSeason && g.category === "SWEATER") ||
+        (!shortsInSeason && g.category === "PANTS" && g.length === "SHORT"),
+    );
+
+  /** What a look adds to the suitcase: its own pieces not packed yet, and
+   * what comes with them, a layer and the first coat. */
+  const added = (c: Candidate): number =>
+    c.clothes.filter((g) => !used.has(g.id)).length +
+    (usedShoes.has(c.shoes.id) ? 0 : 1) +
+    (layerWanted(input.weather, c.clothes) ? 1 : 0) +
+    (coats.length > 0 && usedCoats.size === 0 && needsCoat(input.weather, c.clothes) ? 1 : 0);
 
   const cost = (c: Candidate): number => {
-    const fresh = c.clothes.filter((g) => !used.has(g.id)).length;
-    const pieces = input.mode === "minimize" ? fresh : c.clothes.length - fresh;
-    const accessoryPenalty =
-      accessories.length > 0 && !completedByAccessory(c) ? NO_ACCESSORY_WEIGHT : 0;
+    const pieces = input.mode === "minimize" ? added(c) : c.clothes.filter((g) => used.has(g.id)).length;
     return (
       pieces * PIECE_WEIGHT +
+      (outOfSeason(c) ? OUT_OF_SEASON_WEIGHT : 0) +
       (input.seen?.has(c.key) ? SEEN_WEIGHT : 0) +
-      accessoryPenalty +
-      c.rank
+      (usedPalettes.has(c.palette.id) ? PALETTE_AGAIN_WEIGHT : 0) +
+      paletteCost(c)
     );
   };
 
@@ -341,7 +409,7 @@ export function planTrip(input: TripInput): TripPlan | TripError {
       // minimize: a layer already packed wins; noRepeat: a new one wins.
       const reuse = used.has(layer.id);
       const penalty = (input.mode === "minimize" ? !reuse : reuse) ? PIECE_WEIGHT : 0;
-      const total = penalty + rank;
+      const total = penalty + openColours(group) * OPEN_COLOUR_WEIGHT + rank / 2;
       if (total < bestCost) {
         bestCost = total;
         best = { garments: group.garments, palette: group.palettes[0].palette };
@@ -355,15 +423,29 @@ export function planTrip(input: TripInput): TripPlan | TripError {
 
   dates.forEach((date, i) => {
     const wearable = clothes.filter(available);
-    let options = shoes.length > 0 ? candidatesFor(wearable) : [];
+    let options = candidatesFor(wearable);
+    // Two tops in one day only while the rest of the wash cycle keeps one a
+    // day, the same rule `addLayer` follows.
+    const topsLeft = wearable
+      .filter((g) => TOPS.has(g.category))
+      .reduce((sum, g) => sum + (MAX_WEARS_BETWEEN_WASHES[g.category] ?? 1) - (wears.get(g.id) ?? 0), 0);
+    if (topsLeft - 2 < cycleEnd(i + 1) - (i + 1)) {
+      const single = options.filter((c) => c.clothes.filter((g) => TOPS.has(g.category)).length === 1);
+      if (single.length > 0) options = single;
+    }
     if (input.mode === "noRepeat") {
       const unseen = options.filter((c) => !usedKeys.has(c.key));
       if (unseen.length > 0) options = unseen;
     }
-    const chosen = options.reduce<Candidate | null>(
-      (best, c) => (best === null || cost(c) < cost(best) ? c : best),
-      null,
-    );
+    let chosen: Candidate | null = null;
+    let lowest = Infinity;
+    for (const c of options) {
+      const price = cost(c);
+      if (price < lowest) {
+        lowest = price;
+        chosen = c;
+      }
+    }
 
     let missing: MissingPiece | null = null;
     if (!chosen) {
@@ -385,6 +467,7 @@ export function planTrip(input: TripInput): TripPlan | TripError {
 
     if (chosen && outfit) {
       usedKeys.add(chosen.key);
+      if (palette) usedPalettes.add(palette.id);
       usedShoes.add(chosen.shoes.id);
       for (const g of outfit.filter((x) => CLOTHES.has(x.category))) {
         used.add(g.id);
