@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { ownedPalettes, varied, type Look } from "@/lib/outfits/owned-palettes";
 import { allOutfitGroupsForGarment } from "@/lib/outfits/engine";
+import { fillsFor } from "@/lib/outfits/palette-gaps";
+import { CANDIDATE_ID } from "@/lib/outfits/shopping";
 import { palettes } from "@/lib/colors";
 import type { Category, GarmentWithColors } from "@/lib/prendas/types";
 
@@ -88,6 +90,39 @@ describe("ownedPalettes", () => {
     }
     const flags = owned.map((p) => p.complete);
     expect(flags).toEqual([...flags].sort((a, b) => Number(b) - Number(a)));
+  });
+
+  it("misses a colour only when no piece of the whole wardrobe has it", () => {
+    const pool = [g("shirt", "SHIRT", [CRIMSON]), g("pants", "PANTS", [AMBER]), g("white", "SHOES", [WHITE])];
+    const gapOf = (wardrobe: GarmentWithColors[]) =>
+      ownedPalettes(pool, palettes, wardrobe).find((p) => p.palette.colores.includes(GREEN) && !p.complete);
+    const entry = gapOf(pool)!;
+    const green = entry.palette.colores.indexOf(GREEN);
+    expect(entry.missing).toContain(green);
+    for (const category of ["OUTERWEAR", "ACCESSORI"] as const) {
+      const again = ownedPalettes(pool, palettes, [...pool, g("extra", category, [GREEN])]).find(
+        (p) => p.palette.id === entry.palette.id,
+      )!;
+      expect(again.missing).not.toContain(green);
+      expect(again.elsewhere).toContainEqual({ index: green, ids: ["extra"] });
+      expect(again.worn).toEqual(entry.worn);
+    }
+  });
+
+  it("fills a gap only with pieces that wear more of the palette, and an accessory last", () => {
+    for (const entry of ownedPalettes(wardrobe, palettes)) {
+      for (const index of entry.missing) {
+        const fills = fillsFor(entry, index, wardrobe);
+        expect(fills.at(-1)!.category).toBe("ACCESSORI");
+        for (const fill of fills) {
+          expect(fill.looks.length).toBeGreaterThan(0);
+          for (const look of fill.looks) {
+            const fresh = [...look.garments, ...look.accessories].filter((x) => x.id === CANDIDATE_ID);
+            expect(fresh.map((x) => [x.category, x.colors[0].hex])).toEqual([[fill.category, entry.palette.colores[index]]]);
+          }
+        }
+      }
+    }
   });
 
   it("is empty without trousers", () => {

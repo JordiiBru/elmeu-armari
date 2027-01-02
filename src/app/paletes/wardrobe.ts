@@ -14,5 +14,5 @@ export const loadOwnedPalettes = cache(async (userId: string) => {
     garments.filter((g) => !EXTRA_CATEGORIES.has(g.category)),
     { season: getCurrentSeason(), cleanOnly: false },
   );
-  return { pool, owned: ownedPalettes(pool, palettes) };
+  return { garments, pool, owned: ownedPalettes(pool, palettes, garments) };
 });

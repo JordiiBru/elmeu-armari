@@ -1,4 +1,4 @@
-import type { GarmentWithColors } from "@/lib/prendas/types";
+import type { Category, GarmentWithColors } from "@/lib/prendas/types";
 import { EXTRA_CATEGORIES } from "@/lib/prendas/types";
 import { namedColors, palettes as allPalettes } from "@/lib/colors";
 import type { OutfitGroup, SanzoPalette } from "./types";
@@ -158,7 +158,7 @@ const SHOES_OPTIONAL = true;
 /** The id the hypothetical piece carries inside the engine. */
 export const CANDIDATE_ID = "__candidate__";
 
-function hypothetical(category: ShoppingCategory, hex: string): GarmentWithColors {
+export function hypothetical(category: Category, hex: string): GarmentWithColors {
   const epoch = new Date(0);
   return {
     id: CANDIDATE_ID,

@@ -406,7 +406,7 @@
     }
   },
   "compra": {
-    "title": "what should I buy?",
+    "title": "should I buy it?",
     "what": "What you want to buy",
     "category": {
       "PANTS": "trousers",
@@ -415,25 +415,10 @@
       "SHOES": "shoes"
     },
     "owned": "you have {count}",
-    "yours": "what you own",
     "needTop": "Add a shirt or a sweater to see what it goes with.",
     "needPants": "Add a pair of trousers to see what it goes with.",
     "thinking": "thinking…",
-    "family": {
-      "neutral": "neutral",
-      "earth": "earth",
-      "green": "green",
-      "blue": "blue",
-      "purple": "violet",
-      "red": "red"
-    },
-    "suggest": {
-      "title": "Colours to complete",
-      "more": "see more",
-      "empty": "No new colour goes with what you own."
-    },
     "check": {
-      "title": "One in mind?",
       "pick": "choose a colour",
       "fromPhoto": "from a photo",
       "photoNone": "no colour in the photo",
@@ -461,6 +446,8 @@
     "oneShort": "one colour short",
     "moreShort": "two or more short",
     "missing": "missing {colour}",
+    "elsewhere": "{colour}, you have it here",
+    "shouldIBuy": "should I buy it?",
     "empty": "no palettes yet.",
     "emptyHint": "it takes an in-season top, trousers and shoes that go together.",
     "more": "see more",
@@ -494,8 +481,7 @@
       "armari": "Wardrobe",
       "bugaderia": "Laundry",
       "paletes": "Palettes",
-      "maleta": "Pack a suitcase",
-      "compra": "What should I buy?"
+      "maleta": "Pack a suitcase"
     }
   },
   "outfits": {
@@ -714,11 +700,11 @@
         "p4": "Another proposal changes the looks without adding pieces. If you change anything in the form, the list starts again. If the trip starts today, dirty pieces stay home."
       },
       "compra": {
-        "title": "what should I buy?",
+        "title": "should I buy it?",
         "p1": "Before buying, see what the piece would bring.",
-        "p2": "Choose whether you are after trousers, t-shirts, sweaters or shoes. The app tries every colour in the dictionary as if you already owned it and tells you which ones open palettes no outfit of yours can wear today, and how many of your pieces it would go with. The ones you already own are left out, and of colours too alike only one is shown. Here a top and trousers are enough: shoes are not needed.",
+        "p2": "In “Palettes”, what you lack shows on each chip. Open one and tap a missing colour: you will see which piece it would work in and the outfits you would wear it with. Only what no piece of yours has counts as missing: coats, accessories and clothes from other seasons are looked at too.",
         "p3": "Not every colour works for everything: for trousers and shoes only neutrals, earth tones, muted greens and blues and deep reds are suggested; for t-shirts and sweaters, everything except the loudest.",
-        "p4": "If you already have a colour in mind, choose it (or take it from a photo) and we tell you whether it fits, why, and which outfits you would wear it in. Coats and accessories are not here because they take no part in colour matching."
+        "p4": "If you already have a piece in front of you, open “should I buy it?”: choose what it is and its colour (or take it from a photo) and we tell you whether it fits, whether you already own one like it, and which outfits you would wear it in."
       }
     },
     "paletteExample": "One combination from the dictionary, n{id}: three colours the book pairs as good together."

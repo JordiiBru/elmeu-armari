@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { CHIP_PAPER, CHIP_QUIET } from "./ColourChip";
 
@@ -5,29 +6,31 @@ import { CHIP_PAPER, CHIP_QUIET } from "./ColourChip";
  * A palette as a printed colour chip: its colours, always whole, and a
  * white margin with its number and names under them.
  *
- * With `worn`, the names are the colours the wardrobe has, and each one it
- * lacks gets a line of its own with its swatch: what is left to fill. The
+ * With `missing`, the names are the colours the wardrobe has, and each one
+ * it lacks gets a line of its own with its swatch: what is left to fill. The
  * block itself never changes, so a palette of three always reads as three.
  */
 export function PaletteChip({
   id,
   colors,
-  worn,
+  missing: gaps = [],
   highlight,
   large = false,
+  children,
 }: {
   id: number;
   colors: { hex: string; name: string | null }[];
-  /** The colours the wardrobe wears, by position. */
-  worn?: number[];
+  /** The colours the wardrobe lacks, by position. */
+  missing?: number[];
   /** The colour this palette was reached from, in full ink. */
   highlight?: string;
   large?: boolean;
+  /** Stands in for the lines of missing colours, where they do something. */
+  children?: ReactNode;
 }) {
   const t = useTranslations("ownedPalettes");
-  const has = (i: number) => !worn || worn.includes(i);
-  const owned = colors.filter((_, i) => has(i));
-  const missing = colors.filter((_, i) => !has(i));
+  const owned = colors.filter((_, i) => !gaps.includes(i));
+  const missing = colors.filter((_, i) => gaps.includes(i));
   const small = large ? "text-sm" : "text-[0.6875rem]";
   return (
     <span className={`${CHIP_PAPER} h-full`}>
@@ -52,7 +55,7 @@ export function PaletteChip({
             </span>
           ))}
         </span>
-        {missing.length > 0 && (
+        {children ?? (missing.length > 0 && (
           <span className={`mt-auto flex flex-col gap-1 pt-2.5 font-medium leading-snug ${small}`}>
             {missing.map((c) => (
               <span key={c.hex} className="flex items-start gap-1.5">
@@ -65,7 +68,7 @@ export function PaletteChip({
               </span>
             ))}
           </span>
-        )}
+        ))}
       </span>
     </span>
   );

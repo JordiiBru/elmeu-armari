@@ -30,6 +30,11 @@ test("a palette opens its outfits, and one is saved and taken to the builder", a
 });
 
 async function walk(page: Page, request: APIRequestContext) {
+  // Shopping hangs from here: the button, and back up to the palettes.
+  await page.goto("/paletes");
+  await page.getByRole("link", { name: "m'ho compro?" }).click();
+  await page.waitForURL("**/compra");
+
   // Combination 122: crimson, amber and green.
   const imported = await request.post("/api/import?mode=merge", {
     data: {
@@ -63,3 +68,31 @@ async function walk(page: Page, request: APIRequestContext) {
   // Under the palette it was saved with, so the builder knows it.
   await expect(page.getByRole("button", { name: /^Obrir l'outfit n\d+/ })).toBeVisible();
 }
+
+test("a missing colour opens what to buy in it", async ({ page, request, baseURL }) => {
+  const ids = async () =>
+    new Set<string>(((await (await request.get("/api/export")).json()).garments as { id: string }[]).map((g) => g.id));
+  const before = await ids();
+  try {
+    const imported = await request.post("/api/import?mode=merge", {
+      data: {
+        version: 3,
+        garments: [
+          garment("SHIRT", "CAMISA", "#cd002d"),
+          garment("PANTS", "CHINO", "#fac55f"),
+          garment("SHOES", "SNEAKER", "#ffffff"),
+        ],
+      },
+    });
+    expect(imported.ok()).toBe(true);
+    await page.goto("/paletes");
+    await page.getByRole("link", { name: /falta/ }).first().click();
+    await page.waitForURL(/\/paletes\/\d+$/);
+    await page.getByRole("button", { name: /^falta/ }).first().click();
+    await expect(page.getByRole("dialog").getByRole("heading", { level: 3 }).last()).toBeVisible();
+  } finally {
+    for (const id of await ids()) {
+      if (!before.has(id)) await request.delete(`/api/garments/${id}`, { headers: { origin: baseURL! } });
+    }
+  }
+});

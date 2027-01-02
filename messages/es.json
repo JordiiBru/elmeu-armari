@@ -406,7 +406,7 @@
     }
   },
   "compra": {
-    "title": "¿qué me compro?",
+    "title": "¿me lo compro?",
     "what": "Qué quieres comprar",
     "category": {
       "PANTS": "pantalones",
@@ -415,25 +415,10 @@
       "SHOES": "zapatos"
     },
     "owned": "ya tienes {count}",
-    "yours": "lo que tienes",
     "needTop": "Añade una camiseta o un jersey para ver con qué combina.",
     "needPants": "Añade unos pantalones para ver con qué combina.",
     "thinking": "pensando…",
-    "family": {
-      "neutral": "neutro",
-      "earth": "tierra",
-      "green": "verde",
-      "blue": "azul",
-      "purple": "violeta",
-      "red": "rojo"
-    },
-    "suggest": {
-      "title": "Colores para completar",
-      "more": "ver más",
-      "empty": "Ningún color nuevo combina con lo que tienes."
-    },
     "check": {
-      "title": "¿Uno en mente?",
       "pick": "elige un color",
       "fromPhoto": "desde una foto",
       "photoNone": "ningún color en la foto",
@@ -461,6 +446,8 @@
     "oneShort": "te falta un color",
     "moreShort": "te faltan dos o más",
     "missing": "falta {colour}",
+    "elsewhere": "{colour}, ya lo tienes aquí",
+    "shouldIBuy": "¿me lo compro?",
     "empty": "todavía no hay ninguna paleta.",
     "emptyHint": "hace falta una prenda de arriba, unos pantalones y unos zapatos de temporada que combinen.",
     "more": "ver más",
@@ -494,8 +481,7 @@
       "armari": "Armario",
       "bugaderia": "Lavandería",
       "paletes": "Paletas",
-      "maleta": "Hacer la maleta",
-      "compra": "¿Qué me compro?"
+      "maleta": "Hacer la maleta"
     }
   },
   "outfits": {
@@ -714,11 +700,11 @@
         "p4": "«Otra propuesta» cambia los looks sin añadir prendas. Si tocas algo del formulario, la lista vuelve a empezar. Si el viaje empieza hoy, las prendas sucias se quedan en casa."
       },
       "compra": {
-        "title": "¿qué me compro?",
+        "title": "¿me lo compro?",
         "p1": "Antes de comprar, mira qué te aportaría la prenda.",
-        "p2": "Elige si buscas pantalones, camisetas, jerséis o zapatos. La app prueba cada color del diccionario como si ya lo tuvieras y te dice cuáles abren paletas que hoy ningún outfit tuyo puede vestir, y con cuántas de tus prendas combinaría. Los que ya tienes quedan fuera, y de los que se parecen demasiado entre sí solo sale uno. Aquí basta con una parte de arriba y unos pantalones: los zapatos no hacen falta.",
+        "p2": "En «Paletas», lo que te falta sale en cada ficha. Entra y toca un color que falta: verás en qué prenda te serviría y con qué outfits la llevarías. Solo falta lo que no tienes en ninguna prenda, ni en los abrigos, ni en los complementos, ni en la ropa de otra temporada.",
         "p3": "No todos los colores valen para todo: en pantalones y zapatos solo se proponen neutros, tierras, verdes y azules apagados y rojos oscuros; en camisetas y jerséis, todo menos los más estridentes.",
-        "p4": "Si ya tienes un color en la cabeza, elígelo (o sácalo de una foto) y te decimos si encaja, por qué, y con qué outfits lo llevarías. Abrigos y complementos no están porque no entran en las combinaciones de color."
+        "p4": "Si ya tienes una prenda delante, abre «¿me lo compro?»: elige qué es y el color (o sácalo de una foto) y te decimos si encaja, si ya tienes una igual, y con qué outfits la llevarías."
       }
     },
     "paletteExample": "Una combinación del diccionario, la n{id}: tres colores que el libro da por buenos juntos."

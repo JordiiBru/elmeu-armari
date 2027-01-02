@@ -8,8 +8,6 @@ import { anchorFor } from "@/lib/outfits/engine";
 import { suggestColours } from "@/lib/colors/from-photo";
 import {
   assessColour,
-  candidateColours,
-  rankRecommendations,
   wardrobeReach,
   CANDIDATE_ID,
   SHOPPING_CATEGORIES,
@@ -18,17 +16,10 @@ import {
   type ShoppingCategory,
   type WardrobeReach,
 } from "@/lib/outfits/shopping";
-import { ColourChip } from "./ColourChip";
-import { ColourStrip } from "./ColourStrip";
 import { PieceThumb } from "./PieceThumb";
 import { pieceLabel } from "./OutfitTile";
-import { Button, Heading, SegmentedControl, Stack, Text } from "@/components/ui";
+import { Heading, SegmentedControl, Stack, Text } from "@/components/ui";
 
-/** Colours listed at first, and added per "veure'n més". */
-const PAGE = 6;
-/** Colours assessed per tick: small enough that a phone keeps scrolling
- * while the list is worked out (a category is about a second of engine). */
-const BATCH = 6;
 /** Looks shown per colour: enough to see the idea, short on a phone. */
 const LOOKS = 3;
 /** Where the native picker opens: a mid grey, neither of the two colours
@@ -40,21 +31,6 @@ const BODY_ORDER: Category[] = ["OUTERWEAR", "SWEATER", "SHIRT", "PANTS", "SHOES
  * horizontal scroller. Four across fits a 375 px phone; on a desktop the
  * looks sit three to a row, so each keeps three pieces across. */
 const PIECE_GRID = "grid grid-cols-4 gap-2 md:grid-cols-3";
-
-/** A form or result section: a serif title over a strong rule, so it
- * never reads like the small-caps labels of the options inside it. */
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <Stack as="section" gap={5}>
-      <div className="border-b border-border-strong pb-3">
-        <Heading level="title" as="h2">
-          {title}
-        </Heading>
-      </div>
-      {children}
-    </Stack>
-  );
-}
 
 /** A palette as a band of flat colour, with a hairline under the colour
  * the new piece is worn as. */
@@ -134,34 +110,6 @@ function Looks({ a }: { a: Assessment }) {
         <Look key={ex.palette.id} example={ex} hex={a.hex} />
       ))}
     </ol>
-  );
-}
-
-/** A suggested colour: a chip, opened in place to show its looks. They take
- * the whole width under its row; the grid is dense, so the chips after it
- * close the gap. */
-function Suggestion({ a, open, onToggle }: { a: Assessment; open: boolean; onToggle: () => void }) {
-  const t = useTranslations("compra");
-  return (
-    <>
-      <li>
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={onToggle}
-          className={`h-full w-full outline-none focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background ${
-            open ? "ring-1 ring-border-strong ring-offset-4 ring-offset-background" : ""
-          }`}
-        >
-          <ColourChip hex={a.hex} name={a.name ?? a.hex.toUpperCase()} note={t(`family.${a.family}`)} />
-        </button>
-      </li>
-      {open && (
-        <li className="col-span-full py-4">
-          <Looks a={a} />
-        </li>
-      )}
-    </>
   );
 }
 
@@ -295,128 +243,39 @@ function missingFor(category: ShoppingCategory, reach: WardrobeReach): "needTop"
 export function ShoppingAdvisor({ garments }: { garments: GarmentWithColors[] }) {
   const t = useTranslations("compra");
   const [category, setCategory] = useState<ShoppingCategory>("PANTS");
-  const [shown, setShown] = useState(PAGE);
-  const [open, setOpen] = useState<string | null>(null);
   const [hex, setHex] = useState<string | null>(null);
   const [reach, setReach] = useState<WardrobeReach | null>(null);
-  const [recs, setRecs] = useState<Partial<Record<ShoppingCategory, Assessment[]>>>({});
 
   // The wardrobe's reach runs the engine once per piece: kept off the
-  // first paint, so the controls show before the numbers. A new wardrobe
-  // drops the lists worked out for the old one.
+  // first paint, so the controls show before the answer.
   useEffect(() => {
-    const id = setTimeout(() => {
-      setReach(wardrobeReach(garments));
-      setRecs({});
-    }, 0);
+    const id = setTimeout(() => setReach(wardrobeReach(garments)), 0);
     return () => clearTimeout(id);
   }, [garments]);
-
-  // Worked out a few colours per tick and kept per category, so going
-  // back to one is instant.
-  const cached = recs[category] !== undefined;
-  useEffect(() => {
-    if (!reach || cached) return;
-    let cancelled = false;
-    const hexes = candidateColours(category);
-    const done: Assessment[] = [];
-    let i = 0;
-    let timer: ReturnType<typeof setTimeout>;
-    const step = () => {
-      if (cancelled) return;
-      for (const h of hexes.slice(i, i + BATCH)) done.push(assessColour(category, h, reach));
-      i += BATCH;
-      if (i < hexes.length) timer = setTimeout(step, 0);
-      else setRecs((prev) => ({ ...prev, [category]: rankRecommendations(done) }));
-    };
-    timer = setTimeout(step, 0);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [category, reach, cached]);
 
   const assessment = useMemo(
     () => (reach && hex ? assessColour(category, hex, reach) : null),
     [reach, hex, category],
   );
 
-  // The colours already owned in this category, as one strip: what the
-  // suggestions are measured against.
-  const owned = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const g of garments) {
-      if (g.category !== category) continue;
-      for (const c of g.colors) counts.set(c.hex, (counts.get(c.hex) ?? 0) + 1);
-    }
-    return [...counts].map(([h, count]) => ({ hex: h, count }));
-  }, [garments, category]);
-
-  const list = recs[category];
   const missing = reach ? missingFor(category, reach) : null;
 
   return (
-    <Stack gap={9}>
-      <Stack gap={4}>
-        <SegmentedControl
-          ariaLabel={t("what")}
-          grid
-          columns={2}
-          value={category}
-          onChange={(c) => {
-            setCategory(c);
-            setShown(PAGE);
-            setOpen(null);
-          }}
-          options={SHOPPING_CATEGORIES.map((c) => ({ value: c, label: t(`category.${c}`) }))}
-        />
-        {owned.length > 0 && (
-          <Stack gap={2}>
-            <Text variant="caption" tone="secondary" as="p">
-              {t("yours")}
-            </Text>
-            <ColourStrip colours={owned} className="h-6" />
-          </Stack>
-        )}
-      </Stack>
-
-      <Section title={t("suggest.title")}>
-        {missing ? (
-          <Quiet>{t(missing)}</Quiet>
-        ) : !list ? (
-          <Quiet>{t("thinking")}</Quiet>
-        ) : list.length === 0 ? (
-          <Quiet>{t("suggest.empty")}</Quiet>
-        ) : (
-          <Stack gap={5}>
-            <ol className="grid grid-flow-row-dense grid-cols-3 gap-3 sm:grid-cols-4 md:gap-5 lg:grid-cols-6">
-              {list.slice(0, shown).map((a) => (
-                <Suggestion
-                  key={a.hex}
-                  a={a}
-                  open={open === a.hex}
-                  onToggle={() => setOpen(open === a.hex ? null : a.hex)}
-                />
-              ))}
-            </ol>
-            {shown < list.length && (
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => setShown((x) => x + PAGE)}
-                className="w-full sm:w-auto sm:min-w-48 sm:self-center"
-              >
-                {t("suggest.more")}
-              </Button>
-            )}
-          </Stack>
-        )}
-      </Section>
-
-      <Section title={t("check.title")}>
-        <ColourInput hex={hex} onChange={setHex} />
-        {hex && !missing && (assessment ? <Verdict a={assessment} /> : <Quiet>{t("thinking")}</Quiet>)}
-      </Section>
+    <Stack gap={8}>
+      <SegmentedControl
+        ariaLabel={t("what")}
+        grid
+        columns={2}
+        value={category}
+        onChange={setCategory}
+        options={SHOPPING_CATEGORIES.map((c) => ({ value: c, label: t(`category.${c}`) }))}
+      />
+      <ColourInput hex={hex} onChange={setHex} />
+      {missing ? (
+        <Quiet>{t(missing)}</Quiet>
+      ) : (
+        hex && (assessment ? <Verdict a={assessment} /> : <Quiet>{t("thinking")}</Quiet>)
+      )}
     </Stack>
   );
 }

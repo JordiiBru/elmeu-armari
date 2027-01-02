@@ -1,6 +1,6 @@
 import type { GarmentWithColors } from "@/lib/prendas/types";
 import type { SanzoPalette } from "./types";
-import { allOutfitGroupsForGarment } from "./engine";
+import { allOutfitGroupsForGarment, candidatesFor } from "./engine";
 
 /**
  * The palettes a wardrobe can already wear, and the outfits behind each.
@@ -24,6 +24,11 @@ export interface OwnedPalette {
   worn: number[];
   /** True when one look wears every colour. */
   complete: boolean;
+  /** Colours no piece of the wardrobe has: what is left to buy. */
+  missing: number[];
+  /** Colours no look wears but some piece has: a coat, an accessory,
+   * something from another season. */
+  elsewhere: { index: number; ids: string[] }[];
   /** Most varied first, see `varied`. */
   looks: Look[];
 }
@@ -60,9 +65,23 @@ export function varied(looks: Look[]): Look[] {
   return out;
 }
 
+/** Whether a piece has a colour, read the way the engine reads it. */
+function hasColour(garment: GarmentWithColors, hex: string): boolean {
+  const target = hex.toLowerCase();
+  return garment.colors.some((c) =>
+    candidatesFor(c.hex).some((r) => r.canonical.hex.toLowerCase() === target),
+  );
+}
+
 /** Each look sits under the one palette the engine leads with, so none is
- * counted twice. Complete palettes first, then the ones closest to it. */
-export function ownedPalettes(pool: GarmentWithColors[], palettes: SanzoPalette[]): OwnedPalette[] {
+ * counted twice. Palettes with nothing missing first, then the closest.
+ * `wardrobe` is everything owned, whatever its season or category: a colour
+ * you have in a coat is not one to go and buy. */
+export function ownedPalettes(
+  pool: GarmentWithColors[],
+  palettes: SanzoPalette[],
+  wardrobe: GarmentWithColors[] = pool,
+): OwnedPalette[] {
   const seen = new Set<string>();
   const byPalette = new Map<number, Look[]>();
   for (const pants of pool) {
@@ -84,12 +103,24 @@ export function ownedPalettes(pool: GarmentWithColors[], palettes: SanzoPalette[
       if (!looks) return [];
       const ordered = varied(looks);
       const worn = ordered[0].worn;
-      return [{ palette, worn, complete: worn.length === palette.colores.length, looks: ordered }];
+      const unworn = palette.colores.flatMap((hex, index) =>
+        worn.includes(index) ? [] : [{ index, ids: wardrobe.filter((g) => hasColour(g, hex)).map((g) => g.id) }],
+      );
+      return [
+        {
+          palette,
+          worn,
+          complete: unworn.length === 0,
+          missing: unworn.filter((u) => u.ids.length === 0).map((u) => u.index),
+          elsewhere: unworn.filter((u) => u.ids.length > 0),
+          looks: ordered,
+        },
+      ];
     })
     .sort(
       (a, b) =>
+        a.missing.length - b.missing.length ||
         Number(b.complete) - Number(a.complete) ||
-        a.palette.colores.length - a.worn.length - (b.palette.colores.length - b.worn.length) ||
         b.worn.length - a.worn.length ||
         a.palette.id - b.palette.id,
     );

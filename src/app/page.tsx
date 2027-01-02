@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
  * centre. Packing a suitcase is the app too, so it joins the column, and so
  * is deciding what to buy next.
  */
-const PRIMARY = ["avui", "armari", "paletes", "bugaderia", "maleta", "compra"] as const;
+const PRIMARY = ["avui", "armari", "paletes", "bugaderia", "maleta"] as const;
 
 const pickOne = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
 

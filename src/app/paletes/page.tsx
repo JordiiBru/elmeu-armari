@@ -10,23 +10,28 @@ import { loadOwnedPalettes } from "./wardrobe";
 
 export const dynamic = "force-dynamic";
 
-/** The palettes your clothes make, as a box of colour chips: the ones worn
- * whole, then the ones a single colour away. The rest are folded: two
+/** The palettes your clothes make, as a box of colour chips: the ones whose
+ * colours you all have, then the ones a single colour away. The rest are folded: two
  * colours short is hardly a palette you have. A chip opens its outfits. */
 export default async function PaletesPage() {
   const t = await getTranslations("ownedPalettes");
   const { owned } = await loadOwnedPalettes(await requireUserId());
-  const short = (p: OwnedPalette) => p.palette.colores.length - p.worn.length;
   const groups = [
-    { key: "complete", items: owned.filter((p) => p.complete) },
-    { key: "oneShort", items: owned.filter((p) => short(p) === 1) },
+    { key: "complete", items: owned.filter((p) => p.missing.length === 0) },
+    { key: "oneShort", items: owned.filter((p) => p.missing.length === 1) },
   ] as const;
-  const rest = owned.filter((p) => short(p) > 1);
+  const rest = owned.filter((p) => p.missing.length > 1);
 
   return (
     <PageContainer width="wide">
       <SectionHeader title={t("title")} className="!pb-4" />
       <PaletteTabs current="mine" />
+      <Link
+        href="/compra"
+        className="mb-8 flex h-11 items-center justify-center border border-border-strong px-5 type-small outline-none transition-colors duration-[var(--duration-base)] hover:bg-elevated focus-visible:ring-1 focus-visible:ring-focus-ring sm:w-fit"
+      >
+        {t("shouldIBuy")}
+      </Link>
       {owned.length === 0 ? (
         <EmptyState title={t("empty")} hint={t("emptyHint")} />
       ) : (
@@ -68,7 +73,7 @@ function ChipGrid({ items }: { items: OwnedPalette[] }) {
             href={`/paletes/${p.palette.id}`}
             className="block h-full outline-none transition-transform duration-[var(--duration-base)] ease-[var(--ease-standard)] hover:-translate-y-0.5 focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background motion-reduce:transition-none"
           >
-            <PaletteChip id={p.palette.id} colors={paletteColors(p.palette)} worn={p.worn} />
+            <PaletteChip id={p.palette.id} colors={paletteColors(p.palette)} missing={p.missing} />
           </Link>
         </li>
       ))}
